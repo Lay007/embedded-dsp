@@ -1,0 +1,49 @@
+# Embedded DSP
+
+**From Mathematical Models to Real-Time Embedded Systems**
+
+An open engineering project connecting digital signal processing theory, portable algorithms, embedded firmware, numerical verification, hardware measurements and reproducible performance evaluation.
+
+Russian overview: [README_RU.md](README_RU.md).
+
+## Scope
+
+- Mathematical models and independent numerical references.
+- Portable C/C++ kernels and optimized CMSIS-DSP implementations.
+- Real-time streaming, DMA, timers, memory architecture and scheduling.
+- Reproducible comparisons of numerical accuracy, execution time, memory and latency.
+- Practical audio and sensor applications, education and research.
+
+The initial hardware target is the STM32 NUCLEO-F767ZI (Cortex-M7). Other MCU and embedded CPU platforms are future targets, not current support claims.
+
+## Engineering workflow
+
+```text
+model -> golden vectors -> portable C/C++ -> target implementation
+      -> numerical verification -> hardware measurements -> report
+```
+
+MATLAB/Simulink is useful for modeling; Python/NumPy/SciPy and committed fixtures should make ordinary verification possible without a MATLAB license.
+
+## Start here
+
+- [Architecture](docs/architecture.md)
+- [Experiment methodology](docs/methodology.md)
+- [Roadmap](docs/roadmap.md)
+- [Contributing](CONTRIBUTING.md)
+- [Issues](https://github.com/Lay007/embedded-dsp/issues)
+
+## Related projects
+
+- [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase): portable C++ kernels and host benchmarks.
+- [zynq-sdr-course](https://github.com/Lay007/zynq-sdr-course): fixed-point, FPGA/HDL and SDR hardware verification.
+
+Prefer shared specifications and versioned test vectors rather than duplicating algorithms without a clear reason.
+
+## Status
+
+Project foundation. Firmware, hardware measurements and performance claims are not yet available. See the roadmap for planned deliverables.
+
+## License
+
+Project-owned code and documentation: [MIT](LICENSE). Third-party dependencies retain their own licenses.
