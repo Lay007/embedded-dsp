@@ -1,0 +1,13 @@
+/build/
+/out/
+CMakeUserPresets.json
+__pycache__/
+.pytest_cache/
+.venv/
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.obj
+*.asv
