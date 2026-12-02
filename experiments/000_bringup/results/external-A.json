@@ -37,7 +37,7 @@
       "instrument": "FNIRSI DSO-TC3",
       "probe_ratio": "1",
       "timebase_setting": "50 us/div",
-      "notes": "Display transcription; physical probe switch unconfirmed",
+      "notes": "Display transcription; probe has no switch; fixed attenuation unconfirmed",
       "observation_id": "A",
       "coupling": "DC",
       "vertical_scale_v_per_div": "1",
@@ -46,7 +46,8 @@
       "vmin_v": "-0.24",
       "vavg_v": "1.59",
       "vrms_v": "1.58",
-      "source": "figures/scope-dc-original.png"
+      "source": "figures/scope-dc-original.png",
+      "probe_switch": "NONE"
     }
   ],
   "interpretation": "PROVISIONAL: instrument uncertainty and probe setup require confirmation",

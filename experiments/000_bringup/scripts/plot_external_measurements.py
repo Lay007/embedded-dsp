@@ -35,7 +35,7 @@ def main():
     ax.spines[["top", "right"]].set_visible(False)
     fig.suptitle("216 MHz profile · TIM2 fixed dividers", x=0.04, ha="left",
                  fontsize=14, fontweight="bold")
-    fig.supxlabel("Different settings · probe switch and timebase accuracy unconfirmed", fontsize=9)
+    fig.supxlabel("Different settings · fixed probe attenuation and timebase accuracy unconfirmed", fontsize=9)
     for suffix in ("png", "svg"):
         destination = ROOT / "results/figures" / ("pwm-observations." + suffix)
         metadata = {"Date": None} if suffix == "svg" else {"Software": "Matplotlib"}

@@ -39,15 +39,15 @@ These are presentation copies cleaned with imagegen. Their displayed numbers and
 | Vpp | 3.67 V | 37.29 V |
 | Vmax / Vmin | 3.43 / −0.24 V | 17.77 / −19.52 V |
 | Vertical / horizontal scale | 1 V/div / 50 µs/div | 10 V/div / 50 µs/div |
-| Physical probe switch | Unconfirmed | Unconfirmed |
+| Probe hardware | No switch, attenuation unconfirmed | No switch, attenuation unconfirmed |
 | Difference from nominal PWM | +99 Hz, +1.4667% | +194 Hz, +2.8741% |
 | Frequency difference in ppm | +14,666.7 | +28,740.7 |
 
 ![Two oscilloscope readings compared with nominal PWM](figures/pwm-observations.png)
 
-The acquisition settings differ, so the readings are kept separate. Photo A shows a logic-level waveform close to the board supply. In photo B, AC coupling removes the DC component and the display applies X10 scaling. Its approximately tenfold Vpp calls for checking that the physical probe switch matches the instrument setting. A scaling mismatch is a hypothesis.
+The acquisition settings differ, so the readings are kept separate. Photo A shows a logic-level waveform close to the board supply. In photo B, AC coupling removes the DC component and the display applies X10 scaling. The operator confirmed that the probe has no attenuation switch. X1 and X10 in these photos are instrument menu settings. The approximately tenfold displayed Vpp is consistent with the menu scaling change. The probe's fixed attenuation still needs identification.
 
-For this clock tree, SYSCLK/TIM2=2 and (PSC+1)*(ARR+1)=16,000, so an external estimate would be `SYSCLK = f_PWM × 32,000`. The displayed frequencies give provisional estimates of 219.168 MHz and 222.208 MHz. The DSO-TC3 timebase accuracy is unknown, the physical probe setting is unconfirmed and there is one observation per setup. These estimates leave absolute CPU frequency and HSI accuracy open. [Calculation A](external-A.json) · [Calculation B](external-B.json).
+For this clock tree, SYSCLK/TIM2=2 and (PSC+1)*(ARR+1)=16,000, so an external estimate would be `SYSCLK = f_PWM × 32,000`. The displayed frequencies give provisional estimates of 219.168 MHz and 222.208 MHz. The DSO-TC3 timebase accuracy is unknown, the probe's fixed attenuation is unconfirmed and there is one observation per setup. These estimates leave absolute CPU frequency and HSI accuracy open. [Calculation A](external-A.json) · [Calculation B](external-B.json).
 
 ## How the check works
 
@@ -94,4 +94,4 @@ python experiments/000_bringup/scripts/plot_external_measurements.py
 python experiments/000_bringup/scripts/external_measurement.py --reports experiments/000_bringup/results/clock-216-fixed/reports.json --measurements experiments/000_bringup/results/external-measurements.csv --observation A --instrument FNIRSI-DSO-TC3 --output experiments/000_bringup/captures/external-A.json
 ```
 
-Next, match the physical probe setting to the display and take at least ten readings at unchanged DC settings. Record supply voltage, instrument firmware and display resolution. The [procedure](../clock-validation.md) gives the full connection and uncertainty method. The exact tinySA variant and direct inspection of the PCB-specific schematic are also pending.
+Next, identify the fixed attenuation from the probe marking and select the matching display setting and take at least ten readings at unchanged DC settings. Record supply voltage, instrument firmware and display resolution. The [procedure](../clock-validation.md) gives the full connection and uncertainty method. The exact tinySA variant and direct inspection of the PCB-specific schematic are also pending.
