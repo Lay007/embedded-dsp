@@ -1,0 +1,570 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiment 000 UART protocol 2 decoded report",
+  "type": "object",
+  "required": [
+    "DIAG",
+    "DSP",
+    "TIMING",
+    "CLOCK_CHECK",
+    "BOOT_OK",
+    "REGISTERS",
+    "CLOCK",
+    "PWM",
+    "MCO",
+    "HEALTH"
+  ],
+  "properties": {
+    "DIAG": {
+      "type": "object",
+      "required": [
+        "board",
+        "mcu",
+        "cpuid",
+        "device",
+        "revision",
+        "sysclk_hz",
+        "hclk_hz",
+        "core_hz",
+        "pclk1_hz",
+        "pclk2_hz",
+        "flash_kib",
+        "fpu",
+        "icache",
+        "dcache",
+        "dwt_available",
+        "dwt_enabled",
+        "dwt_running",
+        "reset_flags",
+        "clock_ok",
+        "protocol"
+      ],
+      "properties": {
+        "board": {
+          "type": "string"
+        },
+        "mcu": {
+          "type": "string"
+        },
+        "cpuid": {
+          "type": "integer"
+        },
+        "device": {
+          "type": "integer"
+        },
+        "revision": {
+          "type": "integer"
+        },
+        "sysclk_hz": {
+          "type": "integer"
+        },
+        "hclk_hz": {
+          "type": "integer"
+        },
+        "core_hz": {
+          "type": "integer"
+        },
+        "pclk1_hz": {
+          "type": "integer"
+        },
+        "pclk2_hz": {
+          "type": "integer"
+        },
+        "flash_kib": {
+          "type": "integer"
+        },
+        "fpu": {
+          "type": "integer"
+        },
+        "icache": {
+          "type": "integer"
+        },
+        "dcache": {
+          "type": "integer"
+        },
+        "dwt_available": {
+          "type": "integer"
+        },
+        "dwt_enabled": {
+          "type": "integer"
+        },
+        "dwt_running": {
+          "type": "integer"
+        },
+        "reset_flags": {
+          "type": "integer"
+        },
+        "clock_ok": {
+          "type": "integer"
+        },
+        "protocol": {
+          "const": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "DSP": {
+      "type": "object",
+      "required": [
+        "f32_ok",
+        "f32_x8",
+        "f32_reference_x8",
+        "q15_ok",
+        "q15",
+        "q15_reference"
+      ],
+      "properties": {
+        "f32_ok": {
+          "type": "integer"
+        },
+        "f32_x8": {
+          "type": "integer"
+        },
+        "f32_reference_x8": {
+          "type": "integer"
+        },
+        "q15_ok": {
+          "type": "integer"
+        },
+        "q15": {
+          "type": "integer"
+        },
+        "q15_reference": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TIMING": {
+      "type": "object",
+      "required": [
+        "overhead",
+        "nop",
+        "integer",
+        "float32",
+        "float64",
+        "dot_f32",
+        "dot_q15"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "workload",
+          "min",
+          "median",
+          "p95",
+          "p99",
+          "max",
+          "cycles"
+        ],
+        "properties": {
+          "workload": {
+            "type": "string"
+          },
+          "min": {
+            "type": "integer"
+          },
+          "median": {
+            "type": "integer"
+          },
+          "p95": {
+            "type": "integer"
+          },
+          "p99": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 32,
+            "maxItems": 32
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "CLOCK_CHECK": {
+      "type": "object",
+      "required": [
+        "interval_ms",
+        "cycles",
+        "expected_cycles",
+        "elapsed_us",
+        "within_2pct"
+      ],
+      "properties": {
+        "interval_ms": {
+          "type": "integer"
+        },
+        "cycles": {
+          "type": "integer"
+        },
+        "expected_cycles": {
+          "type": "integer"
+        },
+        "elapsed_us": {
+          "type": "integer"
+        },
+        "within_2pct": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BOOT_OK": {
+      "type": "object",
+      "required": [
+        "hclk_hz",
+        "tick_ms"
+      ],
+      "properties": {
+        "hclk_hz": {
+          "type": "integer"
+        },
+        "tick_ms": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "REGISTERS": {
+      "type": "object",
+      "required": [
+        "rcc_cr",
+        "rcc_pllcfgr",
+        "rcc_cfgr",
+        "rcc_dckcfgr1",
+        "rcc_dckcfgr2",
+        "pwr_cr1",
+        "pwr_csr1",
+        "flash_acr",
+        "systick_ctrl",
+        "systick_load",
+        "scb_cpacr",
+        "scb_ccr",
+        "dwt_ctrl",
+        "demcr",
+        "dbgmcu_cr",
+        "scb_scr"
+      ],
+      "properties": {
+        "rcc_cr": {
+          "type": "integer"
+        },
+        "rcc_pllcfgr": {
+          "type": "integer"
+        },
+        "rcc_cfgr": {
+          "type": "integer"
+        },
+        "rcc_dckcfgr1": {
+          "type": "integer"
+        },
+        "rcc_dckcfgr2": {
+          "type": "integer"
+        },
+        "pwr_cr1": {
+          "type": "integer"
+        },
+        "pwr_csr1": {
+          "type": "integer"
+        },
+        "flash_acr": {
+          "type": "integer"
+        },
+        "systick_ctrl": {
+          "type": "integer"
+        },
+        "systick_load": {
+          "type": "integer"
+        },
+        "scb_cpacr": {
+          "type": "integer"
+        },
+        "scb_ccr": {
+          "type": "integer"
+        },
+        "dwt_ctrl": {
+          "type": "integer"
+        },
+        "demcr": {
+          "type": "integer"
+        },
+        "dbgmcu_cr": {
+          "type": "integer"
+        },
+        "scb_scr": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CLOCK": {
+      "type": "object",
+      "required": [
+        "source",
+        "configured_hz",
+        "system_core_clock",
+        "sysclk_hz",
+        "hclk_hz",
+        "pclk1_hz",
+        "pclk2_hz",
+        "sws",
+        "pllsrc",
+        "pllm",
+        "plln",
+        "pllp",
+        "pllq",
+        "pll_input_hz",
+        "vco_hz",
+        "hsirdy",
+        "pllrdy",
+        "ahb_div",
+        "apb1_div",
+        "apb2_div",
+        "timpre",
+        "vos",
+        "oden",
+        "odrdy",
+        "odswen",
+        "odswrdy",
+        "flash_ws",
+        "systick_core",
+        "systick_reload",
+        "usart3_sel",
+        "usart3_hz"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "configured_hz": {
+          "type": "integer"
+        },
+        "system_core_clock": {
+          "type": "integer"
+        },
+        "sysclk_hz": {
+          "type": "integer"
+        },
+        "hclk_hz": {
+          "type": "integer"
+        },
+        "pclk1_hz": {
+          "type": "integer"
+        },
+        "pclk2_hz": {
+          "type": "integer"
+        },
+        "sws": {
+          "type": "integer"
+        },
+        "pllsrc": {
+          "type": "integer"
+        },
+        "pllm": {
+          "type": "integer"
+        },
+        "plln": {
+          "type": "integer"
+        },
+        "pllp": {
+          "type": "integer"
+        },
+        "pllq": {
+          "type": "integer"
+        },
+        "pll_input_hz": {
+          "type": "integer"
+        },
+        "vco_hz": {
+          "type": "integer"
+        },
+        "hsirdy": {
+          "type": "integer"
+        },
+        "pllrdy": {
+          "type": "integer"
+        },
+        "ahb_div": {
+          "type": "integer"
+        },
+        "apb1_div": {
+          "type": "integer"
+        },
+        "apb2_div": {
+          "type": "integer"
+        },
+        "timpre": {
+          "type": "integer"
+        },
+        "vos": {
+          "type": "integer"
+        },
+        "oden": {
+          "type": "integer"
+        },
+        "odrdy": {
+          "type": "integer"
+        },
+        "odswen": {
+          "type": "integer"
+        },
+        "odswrdy": {
+          "type": "integer"
+        },
+        "flash_ws": {
+          "type": "integer"
+        },
+        "systick_core": {
+          "type": "integer"
+        },
+        "systick_reload": {
+          "type": "integer"
+        },
+        "usart3_sel": {
+          "type": "integer"
+        },
+        "usart3_hz": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PWM": {
+      "type": "object",
+      "required": [
+        "instance",
+        "channel",
+        "gpio",
+        "af",
+        "mode",
+        "timer_hz",
+        "psc",
+        "arr",
+        "ccr",
+        "expected_millihz",
+        "duty_permille",
+        "cr1",
+        "ccmr1",
+        "ccer",
+        "dier",
+        "cnt1",
+        "cnt2"
+      ],
+      "properties": {
+        "instance": {
+          "type": "string"
+        },
+        "channel": {
+          "type": "integer"
+        },
+        "gpio": {
+          "type": "string"
+        },
+        "af": {
+          "type": "integer"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "timer_hz": {
+          "type": "integer"
+        },
+        "psc": {
+          "type": "integer"
+        },
+        "arr": {
+          "type": "integer"
+        },
+        "ccr": {
+          "type": "integer"
+        },
+        "expected_millihz": {
+          "type": "integer"
+        },
+        "duty_permille": {
+          "type": "integer"
+        },
+        "cr1": {
+          "type": "integer"
+        },
+        "ccmr1": {
+          "type": "integer"
+        },
+        "ccer": {
+          "type": "integer"
+        },
+        "dier": {
+          "type": "integer"
+        },
+        "cnt1": {
+          "type": "integer"
+        },
+        "cnt2": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MCO": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "divider",
+        "expected_hz",
+        "gpio",
+        "af"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "integer"
+        },
+        "divider": {
+          "type": "integer"
+        },
+        "expected_hz": {
+          "type": "integer"
+        },
+        "gpio": {
+          "type": "string"
+        },
+        "af": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HEALTH": {
+      "type": "object",
+      "required": [
+        "sequence",
+        "uptime_ms",
+        "rollover_ok",
+        "hardfault_active"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer"
+        },
+        "uptime_ms": {
+          "type": "integer"
+        },
+        "rollover_ok": {
+          "type": "integer"
+        },
+        "hardfault_active": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,32 @@
+﻿Reset_Handler () at experiments/000_bringup/exp000_bringup/Src\startup_stm32f767xx.S:56
+56	  ldr   r0, =_estack
+warning: could not convert 'main' from the host encoding (CP1252) to UTF-32.
+This normally should not happen, please file a bug report.
+Hardware assisted breakpoint 1 at 0x800184a: file experiments/000_bringup/exp000_bringup/Src/main.c, line 55.
+
+Breakpoint 1, main () at experiments/000_bringup/exp000_bringup/Src/main.c:55
+55	    const uint32_t reset_flags = RCC->CSR & 0xfe000000u;
+main + 6 in section .text
+Hardware assisted breakpoint 2 at 0x8001cd4: file experiments/000_bringup/exp000_bringup/Src/board.c, line 97.
+
+Breakpoint 2, board_toggle_led () at experiments/000_bringup/exp000_bringup/Src/board.c:97
+97	    GPIOB->ODR ^= GPIO_ODR_OD0;
+$1 = 216000000
+0x40020400:	0x00000281
+0x40020414:	0x00000000
+0x40000024:	0x000003d4
+
+Breakpoint 2, board_toggle_led () at experiments/000_bringup/exp000_bringup/Src/board.c:97
+97	    GPIOB->ODR ^= GPIO_ODR_OD0;
+0x40020414:	0x00000001
+0x40000024:	0x0000005f
+
+Breakpoint 2, board_toggle_led () at experiments/000_bringup/exp000_bringup/Src/board.c:97
+97	    GPIOB->ODR ^= GPIO_ODR_OD0;
+0x40020414:	0x00000000
+0x40000024:	0x0000021c
+0x40000028:	0x0000000f	0x000003e7
+0x40000034:	0x000001f4
+0xe000ed10:	0x00000000
+0xe0042004:	0x00000000
+[Inferior 1 (Remote target) detached]

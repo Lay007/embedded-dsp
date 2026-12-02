@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "reports": 14,
+  "parse_errors": 0,
+  "missing_reports": 0,
+  "unexpected_resets": 0,
+  "parameter_changes": 0,
+  "error": null,
+  "target_span_seconds": 13.0,
+  "host_elapsed_seconds": 14.073428200001217,
+  "dwt": {
+    "count": 14,
+    "mean": 6911984,
+    "standard_deviation": 0.0,
+    "minimum": 6911984,
+    "maximum": 6911984,
+    "expected": 6912000,
+    "absolute_error_cycles": 16,
+    "signed_error_cycles": -16,
+    "relative_error_percent": -0.0002314814814814815,
+    "overhead_minimum": 111,
+    "overhead_maximum": 149
+  }
+}

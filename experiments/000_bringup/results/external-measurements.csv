@@ -1,0 +1,3 @@
+profile_mhz,pwm_mode,measured_hz,period_us,duty_percent,vpp_v,supply_v,instrument,probe_ratio,timebase_setting,notes,observation_id,coupling,vertical_scale_v_per_div,physical_probe_ratio,vmax_v,vmin_v,vavg_v,vrms_v,source
+216,fixed,6849,146,50.7,3.67,,FNIRSI DSO-TC3,1,50 us/div,Display transcription; physical probe switch unconfirmed,A,DC,1,UNKNOWN,3.43,-0.24,1.59,1.58,figures/scope-dc-original.png
+216,fixed,6944,144,50.0,37.29,,FNIRSI DSO-TC3,10,50 us/div,Display transcription; physical probe switch unconfirmed,B,AC,10,UNKNOWN,17.77,-19.52,-0.88,13.20,figures/scope-ac-original.png

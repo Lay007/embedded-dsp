@@ -1,5 +1,7 @@
 # Architecture
 
+[Русский](architecture_RU.md)
+
 ## Design principles
 
 Separate mathematical specifications, portable DSP kernels, target adaptation, applications and evidence. Keep hardware dependencies out of the host reference path. Add directories when a real artifact needs them rather than committing empty scaffolding.
@@ -25,7 +27,7 @@ For Cortex-M7 DMA, verify memory accessibility for the specific DMA controller, 
 
 ## Toolchain
 
-Initial proposal: STM32CubeMX-generated startup/HAL with reproducible generation instructions, ARM GNU Toolchain, CMake/Ninja, ST-LINK/GDB. CMSIS-DSP is a pinned third-party dependency. MATLAB is optional for ordinary builds and tests; independent Python references and fixtures should suffice. Establish actual version pins during hardware bring-up.
+Experiment 000 uses STM32CubeIDE for VS Code, an STM32 startup file and device headers, ARM GNU Toolchain, CMake/Ninja and ST-LINK/GDB. CMSIS-Core and CMSIS-DSP are pinned. See the [Experiment 000 build guide](../experiments/000_bringup/README.md). MATLAB is optional for ordinary builds and tests. Independent Python references and fixtures should suffice.
 
 ## Cross-project reuse
 

@@ -1,6 +1,8 @@
 # NUCLEO-F767ZI
 
-Initial target platform. No firmware or measurements are present yet.
+[Русский](README_RU.md)
+
+Initial target platform. Experiment 000 contains diagnostic firmware, build instructions and observed results.
 
 Start with [Experiment 000: board bring-up](bringup.md).
 

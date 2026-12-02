@@ -1,5 +1,7 @@
 # Reproducible experiment methodology
 
+[Русский](methodology_RU.md)
+
 ## Experiment contract
 
 Each experiment records its question, hypothesis, mathematical definition, units, sample rate, numeric representation, coefficient order, initial state, block size, input generation seed, fixture format and acceptance criteria. Freeze the reference and tolerances before comparing implementations.

@@ -1,5 +1,7 @@
 # Roadmap
 
+[Русский](roadmap_RU.md)
+
 All milestones below are planned unless linked evidence explicitly states otherwise.
 
 | Milestone | Scope | Exit criteria |

@@ -1,0 +1,38 @@
+{
+  "git_head": "9db048ba65b6e28f55977bee4bca0a2a0e3c0a58",
+  "working_tree_dirty": true,
+  "flash_sha256": "59c10a6dbe4f1b23daf5755f352c73693c8689d426670c04acc90881a31cf084",
+  "flash_bytes": 41880,
+  "compiler": "arm-none-eabi-gcc (GNU Tools for STM32 15.3.rel2.20261015-0600) 15.3.1 20260627",
+  "cmake": "cmake version 4.4.4",
+  "ninja": "1.13.2",
+  "source_sha256": {
+    "experiments/000_bringup/exp000_bringup/cmake/components.cmake": "bd3ca45f13265afe58297c23db39592ccba61eb93c3d348a53ceac1f42c4e118",
+    "experiments/000_bringup/exp000_bringup/cmake/dependencies.cmake": "287e7f6dc26d6bea7a3a8d3146975062c16a48787982e076ddb64c462f731a95",
+    "experiments/000_bringup/exp000_bringup/cmake/files.cmake": "4a5f17db0607819be5910359c425e35592ef6a2170652d7b20d571d701e9f7bc",
+    "experiments/000_bringup/exp000_bringup/cmake/flags.cmake": "6a3a18fac1385f8452f8826290d4c9d6af3358ef32b0da226a9b1025059009f7",
+    "experiments/000_bringup/exp000_bringup/cmake/gcc-arm-none-eabi.cmake": "ffccc9f99255d5b8b24065f038479e6b45e3d4b06319669e24f083feeeb55078",
+    "experiments/000_bringup/exp000_bringup/cmake/target.cmake": "648dd88b8b079a2edac7e95c18bdfe62e26f8c9dbce5ec5d9aa67377abd6b904",
+    "experiments/000_bringup/exp000_bringup/CMakeLists.txt": "e5a2e396e05ff5e60184ab213908c1998c58d29187ee84b47161a6d307ba9bf9",
+    "experiments/000_bringup/exp000_bringup/CMakePresets.json": "8552f24a3ae7aeed01267df81e503d32fbe3875bfac0645ea2b044054dba6616",
+    "experiments/000_bringup/exp000_bringup/Inc/board.h": "134c71f5cd127c191fcd40b1fc6bd0a4dc3b4c2b0c8f15bdc27a9ff45dc08a3f",
+    "experiments/000_bringup/exp000_bringup/Inc/clock_validation.h": "ab2c0527677083d60f242dce7b833aad30732e76225e5c1a1d77d93587e48685",
+    "experiments/000_bringup/exp000_bringup/Inc/cycle_counter.h": "54f34fd580d78f80d5c2853dc39819b01e307de7bec4666c0fdb0023a8339360",
+    "experiments/000_bringup/exp000_bringup/Inc/smoke.h": "4768acc856eb6df568c540852a14de5b04f5b9eed4ad3f0d1d1740656db50e9e",
+    "experiments/000_bringup/exp000_bringup/Src/board.c": "3891fb999c7e3d8afbb0a3706339d738b433373b794db7c7d1157f4941f87dc6",
+    "experiments/000_bringup/exp000_bringup/Src/clock_validation.c": "f4445ed22c28fee06b4e75b091225eaaf68aa6a4010c2e283b8f7d283681754c",
+    "experiments/000_bringup/exp000_bringup/Src/cycle_counter.c": "48803c42915c9dfb4a16a73279a27224bda73186f106cf4248a7d3b1f3baad9b",
+    "experiments/000_bringup/exp000_bringup/Src/main.c": "29c1b30a60d8d791c62c3b17413f6f7c03fc66f47a76610479b1566197eada4f",
+    "experiments/000_bringup/exp000_bringup/Src/smoke.c": "8448d8712171b0d4ebc3b562ccfc3a85b9f40bbba8c837c41c061874cde5afdc",
+    "experiments/000_bringup/exp000_bringup/Src/startup_stm32f767xx.S": "ad1001c1201ad21b5f3e6947e3084736f3601c502d8af16dbbf40160774c0e62",
+    "experiments/000_bringup/exp000_bringup/Src/syscall.c": "c8e4fbb50d02efd8e5327e1c10d3e04980270d81540261afdd11e3e2bf8bd194",
+    "experiments/000_bringup/exp000_bringup/Src/sysmem.c": "3dbf64e712f54e6afb4c3adc3a98ccfca303eac57e52ac40073957ae4a4e8f4b",
+    "experiments/000_bringup/exp000_bringup/stm32f767xi_flash.ld": "6f10b7d406c98ff9b3685c1c80ddbfa7f0b5e9da63837db696f699cfb3ec06e1"
+  },
+  "configuration": {
+    "EXP000_CLOCK_MHZ": "16",
+    "EXP000_PWM_MODE": "constant",
+    "EXP000_MCO2": "OFF",
+    "CMAKE_BUILD_TYPE": "Debug"
+  }
+}

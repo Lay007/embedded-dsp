@@ -4,7 +4,7 @@
 
 An open engineering project connecting digital signal processing theory, portable algorithms, embedded firmware, numerical verification, hardware measurements and reproducible performance evaluation.
 
-Russian overview: [README_RU.md](README_RU.md).
+[Русский](README_RU.md)
 
 ## Scope
 
@@ -42,7 +42,7 @@ Prefer shared specifications and versioned test vectors rather than duplicating 
 
 ## Status
 
-Project foundation. Firmware, hardware measurements and performance claims are not yet available. See the roadmap for planned deliverables.
+Experiment 000 runs at nominal 16 and 216 MHz. Register checks, DSP smoke tests and a 612 s stability capture passed. Two external PWM photographs are recorded, with absolute clock accuracy still unresolved. [Experiment 000 guide](experiments/000_bringup/README.md).
 
 ## License
 

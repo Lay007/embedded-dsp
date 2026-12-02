@@ -1,8 +1,11 @@
-/build/
+build/
 /out/
+CMakeCache.txt
+CMakeFiles/
 CMakeUserPresets.json
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 .venv/
 *.elf
 *.hex
@@ -11,3 +14,8 @@ __pycache__/
 *.o
 *.obj
 *.asv
+*.swp
+/.vscode/
+/experiments/000_bringup/exp000_bringup/.vscode/c_cpp_properties.json
+/experiments/000_bringup/captures/
+/experiments/000_bringup/exp000_bringup/project-description.json
