@@ -2,7 +2,7 @@
 
 [Русский](README_RU.md) · [Reproduce](../README.md) · [Measurement procedure](../clock-validation.md)
 
-Both clock profiles run on the NUCLEO-F767ZI. Register checks, firmware execution and the 216 MHz stability test passed. The operator has now observed PWM on PA0 with a FNIRSI DSO-TC3. Absolute SYSCLK accuracy remains unresolved.
+Both clock profiles run on the NUCLEO-F767ZI. Register checks, firmware execution and the 216 MHz stability test passed. The FNIRSI DSO-TC3 observation confirms PWM on PA0 and its approximate frequency. Absolute SYSCLK accuracy was not assessed and is not an acceptance criterion for this bring-up.
 
 ## What is confirmed
 
@@ -16,7 +16,7 @@ Both clock profiles run on the NUCLEO-F767ZI. Register checks, firmware executio
 | FPU / I-Cache / D-Cache state | Enabled / disabled / disabled | Enabled / disabled / disabled |
 | Stability capture | PASS, 13 reports / 14 s | PASS, 622 reports / 612 s |
 | PWM waveform observed externally | NOT TESTED | PASS, photograph below |
-| Absolute SYSCLK frequency validation | NOT TESTED | NOT TESTED, uncertainty unresolved |
+| Absolute SYSCLK frequency accuracy | NOT ASSESSED, outside bring-up acceptance | NOT ASSESSED, outside bring-up acceptance |
 | MCO2 measurement | NOT TESTED, disabled | NOT TESTED, disabled |
 
 The configured 216 MHz profile uses HSI, PLL 16/432/2/9, voltage scale 1, OverDrive and seven Flash wait states. SWS confirms PLL selection. The board belongs to MB1137, with PCB revision pending. Silicon revision is Z. Under Reset with hardware reset at 950 kHz is the verified programming path. HotPlug is a known nonblocking limitation.
@@ -38,7 +38,7 @@ The photograph is a presentation copy cleaned with imagegen. Its displayed numbe
 | Vmax / Vmin | 3.43 / −0.24 V |
 | Vertical / horizontal scale | 1 V/div / 50 µs/div |
 
-The photograph confirms a PWM waveform at the selected output. X1 is an instrument menu setting; the probe has no attenuation switch and its fixed attenuation remains unconfirmed. The DSO-TC3 timebase accuracy is unknown, so this observation does not establish absolute SYSCLK accuracy.
+The photograph confirms a PWM waveform at the selected output and gives an approximate frequency reading. The operator considers an error of about 5% plausible for this instrument. This is a working assumption, not a verified specification, uncertainty bound or pass threshold. The observation is used as a qualitative bring-up check; the difference from nominal is not attributed to HSI. X1 is an instrument menu setting; the probe has no attenuation switch and its fixed attenuation remains unconfirmed.
 
 ## How the check works
 
@@ -66,4 +66,4 @@ The [earlier records](history.md) retain the audit, tool versions, build sizes, 
 
 Windows and WSL builds passed. Local parser tests, Ruff, JSON Schema validation of all 662 protocol 2 reports and documentation checks passed. The capture manifests retain the base Git commit and dirty-tree status from the time of testing.
 
-Next, identify the fixed attenuation from the probe marking and select the matching display setting. Take at least ten readings at unchanged DC settings. Record supply voltage, instrument firmware and display resolution. The [procedure](../clock-validation.md) gives the full connection and uncertainty method. The exact tinySA variant and direct inspection of the PCB-specific schematic are also pending.
+Further oscilloscope observations are optional for this bring-up. Identify the probe's fixed attenuation before interpreting voltage readings. A separate assessment of absolute clock accuracy would require an independent frequency reference with known uncertainty. The [procedure](../clock-validation.md) describes further measurements. The exact tinySA variant and direct inspection of the PCB-specific schematic are also pending.
