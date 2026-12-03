@@ -52,7 +52,7 @@ The monitor rejects decode errors, sequence gaps, uptime resets and parameter ch
 
 ## FNIRSI DSO-TC3 procedure
 
-Two external display observations are now recorded in the [results](results/README.md). Their acquisition settings differ. A repeated series with matched probe attenuation and a frequency uncertainty estimate remains pending. Check external modules WM8960, INMP441 and MPU6050 and remove any connection loading PA0. With power disconnected, verify the standard PA0 routing and identify pin 1 before counting contacts.
+The [report](results/README.md) includes the first external PWM photograph, taken with DC coupling and display X1. Both original observations are retained in the measurement records. A repeated series with matched probe attenuation and a frequency uncertainty estimate remains pending. Check external modules WM8960, INMP441 and MPU6050 and remove any connection loading PA0. With power disconnected, verify the standard PA0 routing and identify pin 1 before counting contacts.
 
 Connect the oscilloscope ground clip to CN10-27 GND and probe tip to CN10-29 D32/PA0. Use the oscilloscope input, a high-impedance probe and DC coupling. Start with a 1× probe and matching attenuation setting, 1 V/div, rising-edge trigger around 1.5 V and Normal or Auto trigger. Expect roughly 0–3.3 V, around 3.3 Vpp under a light load and 50% duty. Actual amplitude depends on supply, load and probe.
 

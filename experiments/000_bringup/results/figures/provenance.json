@@ -10,28 +10,12 @@
       "source": "scope-dc-original.png",
       "tool": "built-in imagegen",
       "prompt": "Use case: precise photo edit for an engineering measurement report.\nEdit target: the FIRST of the two user photos, the landscape FNIRSI DSO-TC3 photo whose screen shows X1, DC, frequency 6.849kHz.\nPlease make a minimally cleaned, tightly framed documentary photo of this exact oscilloscope screen with a little dark bezel around it. Crop distracting desk and device bottom, gently correct perspective, slightly reduce glare only where doing so preserves visible content. Keep it photographic.\nCRITICAL invariants: retain every original screen number, unit, label, grid line, trace shape and measured waveform position. Do not synthesize, replace, sharpen into different letters, smooth out, or redraw the screen. Preserve the screen content as faithfully as possible.\nVisible text must remain Vmax:3.43V, Vmin:-0.24V, Vavg:1.59V, Vrms:1.58V, Vpp:3.67V, Fre:6.849kHz, Dut:50.7%, Cyc:0.146ms. Bottom settings 1V X1 50us DC RUN. Auto at top.\nKeep the original small reflections and imperfections if needed to retain evidence. No invented detail, no added captions, no watermark. Output a single cleaned documentary photo."
-    },
-    {
-      "file": "scope-ac-clean.png",
-      "source": "scope-ac-original.png",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: precise photo edit for an engineering measurement report.\nEdit target: the original user photo of FNIRSI DSO-TC3 displaying X10 and AC, with frequency 6.944kHz and Vpp 37.29V. If a recent cleaned X1/DC photo is present, that is not the target.\nMake the smallest possible cleanup: crop away distracting desk and lower body, retain a little black bezel, gently correct perspective and reduce glare only where this leaves the original display content intact. Keep realistic original photographic appearance.\nCRITICAL invariants: preserve the original oscilloscope screen with every number, trace, grid, unit and measurement exactly unchanged. Do not redraw, interpolate away or improve any display detail. Preserve display artifacts as evidence.\nExact visible values are Vmax:17.77V, Vmin:-19.52V, Vavg:-0.88V, Vrms:13.20V, Vpp:37.29V, Fre:6.944kHz, Dut:50.0%, Cyc:0.144ms. Bottom settings 10V X10 50us AC RUN. Auto at top.\nNo annotations, fabricated detail or watermark. Output a single minimally cleaned documentary photo."
     }
   ],
   "checks": "Displayed numerical readings and acquisition settings visually compared with the originals. Retouched images are presentation copies. Original photos and CSV transcriptions are the measurement sources.",
-  "plot": {
-    "files": [
-      "pwm-observations.png",
-      "pwm-observations.svg"
-    ],
-    "script": "../../scripts/plot_external_measurements.py",
-    "data": "../external-measurements.csv",
-    "aggregation": "None. Two separate readings with different acquisition settings."
-  },
   "sha256": {
     "scope-dc-original.png": "58cab012f3dbef2586854713ca596c181ed8b02be1a2ac890f7cf71e9156c930",
     "scope-ac-original.png": "6fef3dcbebf561584b9797bfbf1e6fd7561918fc3fdc8739762cf7b2caec06e6",
-    "scope-dc-clean.png": "8ec5d1806888c71963c6626b867ed1826da6ea00216c889f1558a0168581fb90",
-    "scope-ac-clean.png": "014b56a1db142118e3bf17b59227e4cb41f6682c5eb79b41fc8c816f8be386f2"
+    "scope-dc-clean.png": "8ec5d1806888c71963c6626b867ed1826da6ea00216c889f1558a0168581fb90"
   }
 }

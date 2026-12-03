@@ -42,7 +42,7 @@ Prefer shared specifications and versioned test vectors rather than duplicating 
 
 ## Status
 
-Experiment 000 runs at nominal 16 and 216 MHz. Register checks, DSP smoke tests and a 612 s stability capture passed. Two external PWM photographs are recorded, with absolute clock accuracy still unresolved. [Experiment 000 guide](experiments/000_bringup/README.md).
+Experiment 000 runs at nominal 16 and 216 MHz. Register checks, DSP smoke tests and a 612 s stability capture passed. The report includes an external PWM photograph, with absolute clock accuracy still unresolved. [Experiment 000 guide](experiments/000_bringup/README.md).
 
 ## License
 
