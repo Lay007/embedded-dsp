@@ -6,3 +6,4 @@
 - Run `python tools/check_docs.py` after editing documentation.
 - Keep firmware build and parser testing commands in the Experiment 000 README. Record actual hardware evidence and keep ST-LINK serial numbers, private flash backups and machine-specific paths out of the repository.
 - Obtain approval before changing target Flash, option bytes or ST-LINK firmware.
+- Before implementing an experiment, document its plan in English and Russian: engineering question, hypothesis, fixed configuration, stimuli, procedure, acceptance criteria, required connections and evidence limits. Keep planned work distinct from measured results.

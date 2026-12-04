@@ -4,6 +4,8 @@
 
 ## Experiment contract
 
+Write the experiment plan before implementation and target execution. State the engineering question, falsifiable hypothesis, fixed configuration, controlled variables, stimulus generation, required connections, acquisition sequence, acceptance criteria and retained artifacts. Identify what the setup cannot verify. Keep the plan alongside the experiment, link it from the directory README, and record intentional revisions rather than rewriting acceptance criteria after observing results.
+
 Each experiment records its question, hypothesis, mathematical definition, units, sample rate, numeric representation, coefficient order, initial state, block size, input generation seed, fixture format and acceptance criteria. Freeze the reference and tolerances before comparing implementations.
 
 Use independently generated reference vectors (MATLAB or Python/NumPy/SciPy); record version, seed, script, byte order, scaling and checksum. Cover impulse, DC, tones, noise, zero input, boundaries and saturation where applicable. Compare with absolute/relative tolerances or a specified bit-exact fixed-point contract.
