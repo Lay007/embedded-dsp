@@ -1,0 +1,41 @@
+name: Experiment 002 checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify ownership and evidence analyzer
+        run: |
+          python -m pip install ruff==0.15.1
+          python -m ruff check experiments/002_adc_dma/scripts
+          python -m unittest discover -s experiments/002_adc_dma/scripts -v
+          cmake -S experiments/002_adc_dma -B experiments/002_adc_dma/build/host
+          cmake --build experiments/002_adc_dma/build/host
+          experiments/002_adc_dma/build/host/exp002_adc_dma
+
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM compiler and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
+      - name: Build target ELF and inspect DMA memory
+        run: |
+          cmake -S experiments/002_adc_dma -B experiments/002_adc_dma/build/target -G Ninja -DEXP002_TARGET=ON
+          cmake --build experiments/002_adc_dma/build/target
+          arm-none-eabi-size experiments/002_adc_dma/build/target/exp002_adc_dma.elf
+          arm-none-eabi-objdump -h experiments/002_adc_dma/build/target/exp002_adc_dma.elf
