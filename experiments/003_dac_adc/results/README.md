@@ -6,6 +6,8 @@
 
 ## Setup and provenance
 
+The PASS above applies to the first baseline capture. A later repeat with the DSO-TC3 connection reported by the operator was rejected by the unchanged source-structure gate; see [scope-connected repeat](#scope-connected-repeat).
+
 NUCLEO-F767ZI / MB1137, silicon Rev Z (`0x451`, revision `0x1001`); PCB revision unknown. Nominal 216 MHz core, 48 kHz sampling, FPU on, caches off, 31-tap CMSIS-DSP FIR, block 64. The operator confirmed the installed **ST Zio CN7-17 / D24 (PA4) → CN10-29 / D32 (PA0)** jumper. These access the same MCU signals as the plan's CN11 pins; firmware and frozen acceptance remained unchanged. [UM1974 table 19](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo-144-boards-mb1137-stmicroelectronics.pdf#page=63).
 
 Firmware source: `2c6f154afcb08bfaa203672faa3a385fe5bd5f52`, clean worktree at capture. GNU Arm 15.3.1, `-O2`, no fast-math/FMA contraction/LTO. Approved programming and verification passed through Under Reset / hardware reset / 950 kHz with ST-LINK V2J49M36. [Programming log](hardware/programmer.txt) excludes the probe serial number. [Execution metadata](hardware/execution.json), [raw record](hardware/uart.ndjson), [summary](hardware/summary.json) and [capture-time source/build manifest](hardware/manifest.json) retain the evidence. ELF SHA-256: `d849b656f3a887c4e16657be21e973b83c9126e7674a15e6af63c4a8f3a7fda8`.
@@ -39,6 +41,20 @@ Cycles for copy, normalization, FIR and finite-value checks with interrupts enab
 Nearest-rank p99 equals the maximum for 64 observations. The largest service interval, 19,833 cycles (nominal 91.82 µs), stayed below 288,000 cycles per block (1333.33 µs). Acquisition took 85/86/85 MCU milliseconds; UART export followed the stop. Each case ended with exactly 64 produced/claimed/processed blocks and `adc_stop_ndtr=128`. Informational stop-induced DMA flags remain in the raw record; they did not create extra acquired blocks.
 
 The built ELF contains text/data/BSS of 20,304 / 8 / 47,856 bytes, including DMA storage and linker heap/stack reservation. `.dma_buffers` starts at `0x20029380`; aligned ADC and DAC data start at `0x200293A0` and `0x200294E0` in SRAM1. Stack high-water usage was not measured.
+
+## Scope-connected repeat
+
+After the operator reported completing the scope setup, UART `R` repeated the same three bursts without a Flash change. The [full raw capture](scope-01-rejected/uart.ndjson), [diagnostic breakdown](scope-01-rejected/diagnostic.json) and [source/build manifest](scope-01-rejected/manifest.json) are retained as **TARGET FAIL**. Each case produced 4096 pairs with zero acquisition/accounting errors; all 12,288 FIR outputs passed numerical comparison (maximum absolute error 2.21e-7, rounded upward).
+
+| Case | Source-fit RMS residual, codes | Frozen maximum |
+| --- | ---: | ---: |
+| Step | 33.66 | 32 |
+| 1 kHz | 33.34 | 32 |
+| Two tones | 33.91 | 32 |
+
+All fitted source lags were zero and gains/offsets remained within bounds. The repeat nevertheless fails the fixed RMS criterion; it is not substituted for the accepted baseline. Probe/ground coupling or a changed bench condition are hypotheses, not established causes. No threshold or firmware was changed, and no physical control comparison has yet isolated the cause.
+
+**EXTERNAL observation: NOT TESTED**, pending a scope image. The proposed connection is tip on D24/CN7-17 and ground on CN10-27, retaining the D24→D32 loopback. Requested initial settings were DC, ×1, 1 V/div, 200 µs/div, Single, rising edge. Actual screen settings and whether the instrument used battery or USB power remain unconfirmed. The scope observes the DAC/ADC node; FIR output is retained in RAM, not driven to another pin. Before another run, inspect the image and grounding/power arrangement. Any comparison with/without the probe must use separate captures and the unchanged criteria.
 
 ## Verification and limits
 
