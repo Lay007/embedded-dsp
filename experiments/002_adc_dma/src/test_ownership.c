@@ -39,6 +39,21 @@ int main(void)
     assert(stream_done(&s));
     invariant(&s);
     assert(s.gaps == s.overwritten);
+    // Replay the captured overload pattern: an almost-expired half must not
+    // be claimed; the next boundary must count its loss before recovery.
+    stream_reset(&s);
+    assert(stream_boundary(&s, 0, 1000));
+    assert(!stream_copy_window(271000, 1000, 288000, 64000));
+    assert(s.claimed == 0 && s.ready == 1);
+    assert(stream_boundary(&s, 1, 289000));
+    assert(stream_copy_window(290000, 289000, 288000, 64000));
+    assert(stream_take(&s, 1, &sequence, &gap) && sequence == 2 && gap == 1);
+    assert(stream_done(&s) && s.overwritten == 1 && s.gaps == 1);
+    invariant(&s);
+    assert(stream_copy_window(223999, 0, 288000, 64000));
+    assert(!stream_copy_window(224000, 0, 288000, 64000));
+    assert(stream_copy_window(100, UINT32_MAX - 100, 288000, 64000));
+    assert(!stream_copy_window(100, 0, 64000, 64000));
     assert(!stream_boundary(&s, 1, 5) && s.order_errors == 1);
     invariant(&s);
 
@@ -56,6 +71,6 @@ int main(void)
         }
         invariant(&s);
     }
-    puts("Ownership checks passed: normal, overwrite, inflight, ordering, NDTR and 100000 interleavings");
+    puts("Ownership checks passed: normal, overwrite, inflight, ordering, NDTR, stale admission and 100000 interleavings");
     return 0;
 }

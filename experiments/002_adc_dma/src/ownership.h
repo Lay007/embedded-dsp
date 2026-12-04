@@ -17,4 +17,5 @@ bool stream_boundary(stream_ownership *state, uint32_t half, uint32_t cycles);
 bool stream_take(stream_ownership *state, uint32_t half, uint32_t *sequence, uint32_t *gap);
 bool stream_done(stream_ownership *state);
 int stream_inactive_half(uint32_t ndtr);
+bool stream_copy_window(uint32_t now, uint32_t completed, uint32_t period, uint32_t reserve);
 #endif

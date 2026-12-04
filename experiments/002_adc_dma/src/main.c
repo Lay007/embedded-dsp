@@ -76,6 +76,10 @@ static void report(const char *type)
     json_field(&line, "copy_rejects", health.copy_rejects);
     json_field(&line, "max_copy_cycles", health.max_copy_cycles);
     json_field(&line, "max_irq_delta", health.max_irq_delta);
+    json_field(&line, "stop_flags_before", health.stop_flags_before);
+    json_field(&line, "stop_flags_after", health.stop_flags_after);
+    json_field(&line, "stop_ndtr", health.stop_ndtr);
+    json_field(&line, "stale_deferred", health.stale_deferred);
     json_field(&line, "filter_resets", filter_resets); json_field(&line, "finite_errors", finite_errors);
     json_field(&line, "range_errors", range_errors); json_field(&line, "deadline_misses", deadline_misses);
     json_field(&line, "min_cycles", snapshot.processed ? minimum_cycles : 0);

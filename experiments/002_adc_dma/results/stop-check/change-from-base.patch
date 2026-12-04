@@ -1,0 +1,41 @@
+--- a/experiments/002_adc_dma/src/acquisition.c
++++ b/experiments/002_adc_dma/src/acquisition.c
+@@ -9 +9 @@
+-static bool running;
++static volatile bool running;
+@@ -55,0 +56,3 @@
++    if (!running) {
++        return;
++    }
+@@ -158,2 +161,12 @@
+-    ADC1->CR2 &= ~(ADC_CR2_ADON | ADC_CR2_DMA);
+-    DMA2_Stream0->CR &= ~DMA_SxCR_EN;
++    const uint32_t mask = __get_PRIMASK();
++    __disable_irq();
++    acquisition.stop_flags_before = DMA2->LISR & 0x3du;
++    if (acquisition.stop_flags_before) {
++        DMA2_Stream0_IRQHandler();
++    }
++    acquisition.stop_ndtr = DMA2_Stream0->NDTR;
++    // EN clearing can set TCIF for an aborted, partial transfer. It is not a
++    // completed half-buffer. Drain genuine events first, then suppress this IRQ.
++    running = false;
++    DMA2_Stream0->CR &= ~(DMA_SxCR_EN | DMA_SxCR_HTIE | DMA_SxCR_TCIE |
++                         DMA_SxCR_TEIE | DMA_SxCR_DMEIE);
+@@ -162 +175,5 @@
+-    running = false;
++    acquisition.stop_flags_after = DMA2->LISR & 0x3du;
++    DMA2->LIFCR = 0x3du;
++    NVIC_ClearPendingIRQ(DMA2_Stream0_IRQn);
++    ADC1->CR2 &= ~(ADC_CR2_ADON | ADC_CR2_DMA);
++    __set_PRIMASK(mask);
+--- a/experiments/002_adc_dma/src/acquisition.h
++++ b/experiments/002_adc_dma/src/acquisition.h
+@@ -10,0 +11 @@
++    volatile uint32_t stop_flags_before, stop_flags_after, stop_ndtr;
+--- a/experiments/002_adc_dma/src/main.c
++++ b/experiments/002_adc_dma/src/main.c
+@@ -78,0 +79,3 @@
++    json_field(&line, "stop_flags_before", health.stop_flags_before);
++    json_field(&line, "stop_flags_after", health.stop_flags_after);
++    json_field(&line, "stop_ndtr", health.stop_ndtr);

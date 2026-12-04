@@ -6,7 +6,7 @@
 
 stream_ownership ownership;
 acquisition_health acquisition;
-static bool running;
+static volatile bool running;
 static struct {
     uint32_t before[8];
     volatile uint16_t samples[STREAM_SAMPLES];
@@ -53,6 +53,9 @@ void DMA2_Stream0_IRQHandler(void)
 {
     const uint32_t flags = DMA2->LISR & 0x3du;
     DMA2->LIFCR = flags;
+    if (!running) {
+        return;
+    }
     if (flags & 0xdu) {
         ++acquisition.dma_errors;
         halt_triggers();
@@ -155,11 +158,25 @@ void acquisition_stop(void)
     halt_triggers();
     const uint32_t start = board_tick_ms();
     while (board_tick_ms() - start < 1u) { __NOP(); }
-    ADC1->CR2 &= ~(ADC_CR2_ADON | ADC_CR2_DMA);
-    DMA2_Stream0->CR &= ~DMA_SxCR_EN;
+    const uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    acquisition.stop_flags_before = DMA2->LISR & 0x3du;
+    if (acquisition.stop_flags_before) {
+        DMA2_Stream0_IRQHandler();
+    }
+    acquisition.stop_ndtr = DMA2_Stream0->NDTR;
+    // EN clearing can set TCIF for an aborted, partial transfer. It is not a
+    // completed half-buffer. Drain genuine events first, then suppress this IRQ.
+    running = false;
+    DMA2_Stream0->CR &= ~(DMA_SxCR_EN | DMA_SxCR_HTIE | DMA_SxCR_TCIE |
+                         DMA_SxCR_TEIE | DMA_SxCR_DMEIE);
     while (DMA2_Stream0->CR & DMA_SxCR_EN) { __NOP(); }
     __DSB();
-    running = false;
+    acquisition.stop_flags_after = DMA2->LISR & 0x3du;
+    DMA2->LIFCR = 0x3du;
+    NVIC_ClearPendingIRQ(DMA2_Stream0_IRQn);
+    ADC1->CR2 &= ~(ADC_CR2_ADON | ADC_CR2_DMA);
+    __set_PRIMASK(mask);
 }
 
 bool acquisition_copy(uint16_t output[STREAM_BLOCK], uint32_t *sequence,
@@ -171,6 +188,18 @@ bool acquisition_copy(uint16_t output[STREAM_BLOCK], uint32_t *sequence,
     int half = running ? stream_inactive_half(DMA2_Stream0->NDTR) :
         (ownership.ready & 1u ? 0 : 1);
     if (half < 0 || !(ownership.ready & (1u << half)) || (DMA2->LISR & 0x3du)) {
+        __set_PRIMASK(mask);
+        return false;
+    }
+    if (running && !stream_copy_window(start, ownership.completed_at[half],
+                                       STREAM_PERIOD_CYCLES, STREAM_COPY_RESERVE_CYCLES)) {
+        // Leave a stale half pending: the next genuine DMA boundary accounts
+        // for its overwrite. Do not hide it by clearing readiness or its gap.
+        const uint32_t candidate = ownership.sequence[half];
+        if (candidate != acquisition.last_deferred) {
+            ++acquisition.stale_deferred;
+            acquisition.last_deferred = candidate;
+        }
         __set_PRIMASK(mask);
         return false;
     }

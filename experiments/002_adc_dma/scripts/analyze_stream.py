@@ -101,7 +101,8 @@ def analyze(raw, capture):
             if (record['produced'] != record['claimed'] + record['overwritten'] + pending or
                     record['claimed'] != record['processed'] + record['inflight']):
                 raise ValueError('Block accounting mismatch')
-            if phase == 'normal' and any(record[key] != 0 for key in ('overwritten', 'gaps', 'filter_resets')):
+            if phase == 'normal' and any(record.get(key, 0) != 0 for key in
+                                         ('overwritten', 'gaps', 'filter_resets', 'stale_deferred')):
                 raise ValueError('Unexpected loss in normal phase')
             if bucket['statuses']:
                 previous = bucket['statuses'][-1]

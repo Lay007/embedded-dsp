@@ -56,3 +56,8 @@ int stream_inactive_half(uint32_t ndtr)
     }
     return ndtr > STREAM_BLOCK ? 1 : 0;
 }
+
+bool stream_copy_window(uint32_t now, uint32_t completed, uint32_t period, uint32_t reserve)
+{
+    return period > reserve && now - completed < period - reserve;
+}

@@ -1,0 +1,8 @@
+﻿ST-LINK FW  : V2J49M36
+Device ID   : 0x451
+Revision ID : Rev Z
+Memory Programming ...
+Download in Progress:
+File download complete
+Time elapsed during download operation: 00:00:00.711
+Download verified successfully

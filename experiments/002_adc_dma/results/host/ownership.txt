@@ -1,1 +1,1 @@
-Ownership checks passed: normal, overwrite, inflight, ordering, NDTR and 100000 interleavings
+Ownership checks passed: normal, overwrite, inflight, ordering, NDTR, stale admission and 100000 interleavings

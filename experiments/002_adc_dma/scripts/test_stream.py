@@ -5,7 +5,7 @@ import math
 import struct
 import unittest
 
-from analyze_stream import analyze, f32, sample_error, VECTORS, validate_configuration
+from analyze_stream import analyze, f32, sample_error, ROOT, VECTORS, validate_configuration
 
 
 def configuration():
@@ -42,7 +42,7 @@ def record(phase, elapsed, kind='status'):
                 min_cycles=18000, max_cycles=22000, sum_cycles=(produced - lost) * 20000,
                 max_service_cycles=25000, adc_min=1498, adc_max=1502,
                 adc_sum=(produced - lost) * 64 * 1500, last_sequence=produced,
-                telemetry_drops=0, guards=True)
+                telemetry_drops=0, stale_deferred=int(lost > 0), guards=True)
 
 
 def session():
@@ -65,6 +65,21 @@ def encoded(records):
 
 
 class StreamTests(unittest.TestCase):
+    def test_replay_retained_hardware_failures(self):
+        for name in ('smoke', 'stop-check'):
+            directory = ROOT / 'experiments/002_adc_dma/results' / name
+            with self.subTest(run=name), self.assertRaisesRegex(ValueError, 'Streaming error'):
+                analyze((directory / 'uart.ndjson').read_bytes(),
+                        json.loads((directory / 'capture.json').read_bytes()))
+
+    def test_replay_verified_hardware_smoke(self):
+        directory = ROOT / 'experiments/002_adc_dma/results/smoke-verified'
+        result = analyze((directory / 'uart.ndjson').read_bytes(),
+                         json.loads((directory / 'capture.json').read_bytes()))
+        self.assertEqual(result['run_kind'], 'SMOKE')
+        self.assertEqual(result['phases']['normal']['final']['overwritten'], 0)
+        self.assertEqual(result['phases']['overload']['final']['gaps'], 4)
+
     def test_hardware_mapping(self):
         good = configuration()
         validate_configuration(good)
@@ -98,11 +113,13 @@ class StreamTests(unittest.TestCase):
 
     def test_rejects_loss_missing_statuses_and_failed_control(self):
         capture = dict(requested_normal_seconds=10, normal_begin_s=0.1, finish_command_s=10.1, normal_end_s=10.2)
-        for mutation in ('normal_loss', 'dma_error', 'missing_status', 'bad_accounting',
+        for mutation in ('normal_loss', 'normal_deferral', 'dma_error', 'missing_status', 'bad_accounting',
                          'no_injection', 'no_drop', 'no_end', 'restart', 'duplicate_sample'):
             broken = session()
             if mutation == 'normal_loss':
                 broken[3]['overwritten'] = 1
+            elif mutation == 'normal_deferral':
+                broken[3]['stale_deferred'] = 1
             elif mutation == 'dma_error':
                 broken[3]['dma_errors'] = 1
             elif mutation == 'missing_status':
