@@ -1,0 +1,11 @@
+{
+  "generator_python": "3.13.17",
+  "generator_platform": "Windows",
+  "sha256": {
+    "experiments/003_dac_adc/contract.json": "7e4640e7035acb565c112ff0af6d17b7bf9425d8a00fe7386f35258a000d3a45",
+    "tests/vectors/001_fir/vectors.json": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2",
+    "experiments/003_dac_adc/scripts/generate_stimuli.py": "ceddac254a4c9ae5c22df85fc6e0c930d56fd1f063f23cac3a8675eba593a59a",
+    "tests/vectors/003_dac_adc/stimuli.json": "179e55aa6a2a4d8aaf5f1fd52c4646bb02f52cd1fb5d57af17db3d6227ebd7ab",
+    "tests/vectors/003_dac_adc/stimuli.h": "1cb99ad12749ca24f2b8a3a0acd69c883b2069635c41f64ec74d6049e12ca1f7"
+  }
+}

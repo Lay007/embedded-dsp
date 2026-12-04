@@ -20,4 +20,5 @@ __pycache__/
 /experiments/000_bringup/captures/
 /experiments/001_fir/captures/
 /experiments/002_adc_dma/captures/
+/experiments/003_dac_adc/captures/
 /experiments/000_bringup/exp000_bringup/project-description.json

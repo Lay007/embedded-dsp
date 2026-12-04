@@ -30,7 +30,7 @@ The machine-readable [contract](contract.json) fixes parameters and thresholds b
 | DMA | DAC: DMA1 Stream5/channel 7; ADC: DMA2 Stream0/channel 0; SRAM1 buffers |
 | Export | Retain the entire burst in RAM; transmit after acquisition stops |
 
-DAC output-buffer settling and ADC sampling are allowed for by the programmed offset; their actual analog settling error is not calibrated here. PA13/PA14 and other GPIOs retain their configuration. The DAC holding register is preloaded with table element 0; the DMA table is rotated to start at element 1 so source indexing is explicit. A terminal ADC block count stops the timer before export.
+DAC output-buffer settling and ADC sampling are allowed for by the programmed offset; their actual analog settling error is not calibrated here. PA13/PA14 and other GPIOs retain their configuration. The DAC holding register is preloaded with table element 0; the DMA table is rotated to start at element 1 so source indexing is explicit. Preload CNT with ARR so the first timer tick updates DAC before the first ADC compare event. A terminal ADC block count stops the timer before export.
 
 ## Stimuli and controls
 

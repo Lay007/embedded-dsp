@@ -8,3 +8,7 @@
 /experiments/002_adc_dma/** text eol=lf
 /experiments/002_adc_dma/results/*/uart.ndjson -text
 /experiments/002_adc_dma/results/*/programmer.txt -text whitespace=cr-at-eol
+/experiments/003_dac_adc/** text eol=lf
+/tests/vectors/003_dac_adc/** text eol=lf
+/experiments/003_dac_adc/results/*/uart.ndjson -text
+/experiments/003_dac_adc/results/*/programmer.txt -text whitespace=cr-at-eol
