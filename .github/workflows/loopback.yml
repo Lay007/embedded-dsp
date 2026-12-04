@@ -12,8 +12,8 @@ jobs:
   host:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Verify frozen contract, stimuli and analyzer
@@ -22,11 +22,14 @@ jobs:
           python experiments/003_dac_adc/scripts/generate_stimuli.py --verify
           python -m ruff check experiments/003_dac_adc/scripts
           python -m unittest discover -s experiments/003_dac_adc/scripts -v
+      - name: Replay retained hardware evidence without a board
+        run: |
+          python experiments/003_dac_adc/scripts/analyze_loopback.py --input experiments/003_dac_adc/results/hardware/uart.ndjson --output experiments/003_dac_adc/captures/ci-replay
 
   firmware:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install ARM compiler and Ninja
         run: |
           sudo apt-get update

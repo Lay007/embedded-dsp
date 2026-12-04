@@ -120,6 +120,8 @@ The dot products use four samples with exactly representable float32 values and 
 
 ## Troubleshooting
 
+CI's Ubuntu 24.04 Newlib package can omit `PRId64` despite including `<inttypes.h>`. Q63 telemetry uses standard `%lld` with matching `long long` arguments. This build-portability workaround retains recorded hardware evidence unchanged. See [CI coverage and reproduction](../../docs/ci.md).
+
 - HotPlug fails during device identification. Use Under Reset with hardware reset at 950 kHz. [SWD observations](results/README.md).
 - Missing SWD target. Check target voltage, CN1 cable and the ST-LINK-to-target jumpers. Close other debug sessions.
 - Missing UART. Confirm the port belongs to ST-LINK, close other serial monitors, check the PD8/PD9 routing and resume or reset the MCU after debugging.

@@ -142,11 +142,12 @@ void smoke_report(bool dwt_running)
     if (!dwt_running) {
         return;
     }
+    // Use a matching long long conversion when packaged Newlib omits PRId64.
     printf("DSP,f32_ok=%u,f32_x8=%ld,f32_reference_x8=%ld,"
-           "q15_ok=%u,q15=%" PRId64 ",q15_reference=%" PRId64 "\r\n",
+           "q15_ok=%u,q15=%lld,q15_reference=%lld\r\n",
            measured_f32 == reference_f32, (long)(measured_f32 * 8.0f),
            (long)(reference_f32 * 8.0f), measured_q15 == reference_q15,
-           (int64_t)measured_q15, (int64_t)reference_q15);
+           (long long)measured_q15, (long long)reference_q15);
 
     for (unsigned int i = 0; i < sizeof workloads / sizeof workloads[0]; ++i) {
         report_cycles(workloads[i].name, workloads[i].cycles);
