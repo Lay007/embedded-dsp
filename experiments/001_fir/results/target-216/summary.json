@@ -1,0 +1,734 @@
+{
+  "status": "PASS",
+  "evidence_level": "TARGET",
+  "configuration": {
+    "type": "begin",
+    "experiment": 1,
+    "protocol": 1,
+    "platform": "NUCLEO-F767ZI",
+    "sequence": 1,
+    "clock_ok": true,
+    "compiler": "15.3.1 20260627",
+    "fixture_sha256": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2",
+    "core_hz": 216000000,
+    "reset_flags": 67108864,
+    "rcc_cr": 50364803,
+    "rcc_pllcfgr": 687893520,
+    "rcc_cfgr": 37898,
+    "pwr_cr1": 245760,
+    "pwr_csr1": 212992,
+    "flash_acr": 7,
+    "scb_ccr": 262656,
+    "scb_cpacr": 15728640,
+    "systick_ctrl": 65543,
+    "systick_load": 215999,
+    "dwt_ctrl": 1073741825,
+    "primask": 0,
+    "backend_bytes": 792,
+    "benchmark_buffers_bytes": 1024
+  },
+  "atol": 2e-06,
+  "rtol": 2e-05,
+  "checks": [
+    {
+      "implementation": "c",
+      "case": "zero",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "zero",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "zero",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "zero",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "zero",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "impulse",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "impulse",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "impulse",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "impulse",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "impulse",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "step",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "c",
+      "case": "step",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "c",
+      "case": "step",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "c",
+      "case": "step",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "c",
+      "case": "step",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "c",
+      "case": "tones",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 7.587962036481599e-08,
+      "rms_error": 2.2969936994307578e-08
+    },
+    {
+      "implementation": "c",
+      "case": "tones",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 7.587962036481599e-08,
+      "rms_error": 2.2969936994307578e-08
+    },
+    {
+      "implementation": "c",
+      "case": "tones",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 7.587962036481599e-08,
+      "rms_error": 2.2969936994307578e-08
+    },
+    {
+      "implementation": "c",
+      "case": "tones",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 7.587962036481599e-08,
+      "rms_error": 2.2969936994307578e-08
+    },
+    {
+      "implementation": "c",
+      "case": "tones",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 7.587962036481599e-08,
+      "rms_error": 2.2969936994307578e-08
+    },
+    {
+      "implementation": "c",
+      "case": "noise",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 1.4464858233420586e-07,
+      "rms_error": 2.2305744675240116e-08
+    },
+    {
+      "implementation": "c",
+      "case": "noise",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 1.4464858233420586e-07,
+      "rms_error": 2.2305744675240116e-08
+    },
+    {
+      "implementation": "c",
+      "case": "noise",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 1.4464858233420586e-07,
+      "rms_error": 2.2305744675240116e-08
+    },
+    {
+      "implementation": "c",
+      "case": "noise",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 1.4464858233420586e-07,
+      "rms_error": 2.2305744675240116e-08
+    },
+    {
+      "implementation": "c",
+      "case": "noise",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 1.4464858233420586e-07,
+      "rms_error": 2.2305744675240116e-08
+    },
+    {
+      "implementation": "c",
+      "case": "boundaries",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.437602651358e-10
+    },
+    {
+      "implementation": "c",
+      "case": "boundaries",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.437602651358e-10
+    },
+    {
+      "implementation": "c",
+      "case": "boundaries",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.437602651358e-10
+    },
+    {
+      "implementation": "c",
+      "case": "boundaries",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.437602651358e-10
+    },
+    {
+      "implementation": "c",
+      "case": "boundaries",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.437602651358e-10
+    },
+    {
+      "implementation": "c",
+      "case": "asymmetric",
+      "block": 1,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "asymmetric",
+      "block": 16,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "asymmetric",
+      "block": 64,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "asymmetric",
+      "block": 128,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "c",
+      "case": "asymmetric",
+      "block": 0,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "zero",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "zero",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "zero",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "zero",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "zero",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "impulse",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "impulse",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "impulse",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "impulse",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "impulse",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "step",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "cmsis",
+      "case": "step",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "cmsis",
+      "case": "step",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "cmsis",
+      "case": "step",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "cmsis",
+      "case": "step",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 4.819594323635101e-08,
+      "rms_error": 8.104773210836244e-09
+    },
+    {
+      "implementation": "cmsis",
+      "case": "tones",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 7.587962042032714e-08,
+      "rms_error": 2.29084984114242e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "tones",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 7.587962042032714e-08,
+      "rms_error": 2.29084984114242e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "tones",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 7.587962042032714e-08,
+      "rms_error": 2.29084984114242e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "tones",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 7.587962042032714e-08,
+      "rms_error": 2.29084984114242e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "tones",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 7.587962042032714e-08,
+      "rms_error": 2.29084984114242e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "noise",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 9.018077740119423e-08,
+      "rms_error": 1.9928003081638295e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "noise",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 9.018077740119423e-08,
+      "rms_error": 1.9928003081638295e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "noise",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 9.018077740119423e-08,
+      "rms_error": 1.9928003081638295e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "noise",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 9.018077740119423e-08,
+      "rms_error": 1.9928003081638295e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "noise",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 9.018077740119423e-08,
+      "rms_error": 1.9928003081638295e-08
+    },
+    {
+      "implementation": "cmsis",
+      "case": "boundaries",
+      "block": 1,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.088054817988356e-10
+    },
+    {
+      "implementation": "cmsis",
+      "case": "boundaries",
+      "block": 16,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.088054817988356e-10
+    },
+    {
+      "implementation": "cmsis",
+      "case": "boundaries",
+      "block": 64,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.088054817988356e-10
+    },
+    {
+      "implementation": "cmsis",
+      "case": "boundaries",
+      "block": 128,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.088054817988356e-10
+    },
+    {
+      "implementation": "cmsis",
+      "case": "boundaries",
+      "block": 0,
+      "samples": 542,
+      "max_abs_error": 7.334165275096893e-09,
+      "rms_error": 6.088054817988356e-10
+    },
+    {
+      "implementation": "cmsis",
+      "case": "asymmetric",
+      "block": 1,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "asymmetric",
+      "block": 16,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "asymmetric",
+      "block": 64,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "asymmetric",
+      "block": 128,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    },
+    {
+      "implementation": "cmsis",
+      "case": "asymmetric",
+      "block": 0,
+      "samples": 68,
+      "max_abs_error": 0.0,
+      "rms_error": 0.0
+    }
+  ],
+  "timings": [
+    {
+      "implementation": "empty",
+      "block": 16,
+      "repetitions": 101,
+      "cycles": {
+        "min": 116,
+        "median": 116,
+        "p95": 116,
+        "p99": 116,
+        "max": 197
+      },
+      "cycles_per_sample": 7.25,
+      "estimated_block_us": 0.5370370370370371,
+      "estimated_utilization_percent": 0.16111111111111112
+    },
+    {
+      "implementation": "c",
+      "block": 16,
+      "repetitions": 101,
+      "cycles": {
+        "min": 18205,
+        "median": 18205,
+        "p95": 18298,
+        "p99": 18299,
+        "max": 18299
+      },
+      "cycles_per_sample": 1137.8125,
+      "estimated_block_us": 84.2824074074074,
+      "estimated_utilization_percent": 25.28472222222222
+    },
+    {
+      "implementation": "cmsis",
+      "block": 16,
+      "repetitions": 101,
+      "cycles": {
+        "min": 3559,
+        "median": 3559,
+        "p95": 3559,
+        "p99": 3559,
+        "max": 3559
+      },
+      "cycles_per_sample": 222.4375,
+      "estimated_block_us": 16.47685185185185,
+      "estimated_utilization_percent": 4.9430555555555555
+    },
+    {
+      "implementation": "empty",
+      "block": 64,
+      "repetitions": 101,
+      "cycles": {
+        "min": 116,
+        "median": 116,
+        "p95": 116,
+        "p99": 116,
+        "max": 116
+      },
+      "cycles_per_sample": 1.8125,
+      "estimated_block_us": 0.5370370370370371,
+      "estimated_utilization_percent": 0.04027777777777778
+    },
+    {
+      "implementation": "c",
+      "block": 64,
+      "repetitions": 101,
+      "cycles": {
+        "min": 70739,
+        "median": 70739,
+        "p95": 70842,
+        "p99": 70847,
+        "max": 70847
+      },
+      "cycles_per_sample": 1105.296875,
+      "estimated_block_us": 327.4953703703704,
+      "estimated_utilization_percent": 24.562152777777776
+    },
+    {
+      "implementation": "cmsis",
+      "block": 64,
+      "repetitions": 101,
+      "cycles": {
+        "min": 12641,
+        "median": 12641,
+        "p95": 12641,
+        "p99": 12729,
+        "max": 12733
+      },
+      "cycles_per_sample": 197.515625,
+      "estimated_block_us": 58.523148148148145,
+      "estimated_utilization_percent": 4.389236111111111
+    },
+    {
+      "implementation": "empty",
+      "block": 128,
+      "repetitions": 101,
+      "cycles": {
+        "min": 116,
+        "median": 116,
+        "p95": 116,
+        "p99": 116,
+        "max": 116
+      },
+      "cycles_per_sample": 0.90625,
+      "estimated_block_us": 0.5370370370370371,
+      "estimated_utilization_percent": 0.02013888888888889
+    },
+    {
+      "implementation": "c",
+      "block": 128,
+      "repetitions": 101,
+      "cycles": {
+        "min": 140747,
+        "median": 140840,
+        "p95": 140855,
+        "p99": 140855,
+        "max": 140856
+      },
+      "cycles_per_sample": 1100.3125,
+      "estimated_block_us": 652.0370370370371,
+      "estimated_utilization_percent": 24.45138888888889
+    },
+    {
+      "implementation": "cmsis",
+      "block": 128,
+      "repetitions": 101,
+      "cycles": {
+        "min": 24745,
+        "median": 24745,
+        "p95": 24825,
+        "p99": 24835,
+        "max": 24837
+      },
+      "cycles_per_sample": 193.3203125,
+      "estimated_block_us": 114.56018518518519,
+      "estimated_utilization_percent": 4.296006944444445
+    }
+  ],
+  "max_abs_error": 1.4464858233420586e-07,
+  "timing_scope": "Kernel call, state maintenance, barriers and DWT overhead; no subtraction",
+  "limits": "No streaming/DMA, hard WCET, calibrated clock or stack high-water measurement"
+}

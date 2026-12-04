@@ -1,0 +1,7 @@
+# Keep hashed Experiment 001 sources and fixtures identical across checkouts.
+/algorithms/fir/** text eol=lf
+/experiments/001_fir/** text eol=lf
+/tests/vectors/001_fir/** text eol=lf
+# Preserve captured evidence byte for byte, including its original line endings.
+/experiments/001_fir/results/*/uart.ndjson -text
+/experiments/001_fir/results/*/programmer.txt -text whitespace=cr-at-eol

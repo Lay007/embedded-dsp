@@ -1,0 +1,46 @@
+name: Experiment 001 checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify frozen fixtures and analyzer
+        run: |
+          python experiments/001_fir/scripts/generate_vectors.py --verify
+          python -m unittest discover -s experiments/001_fir/scripts -v
+      - name: Build and run both FIR implementations with sanitizers
+        run: |
+          cmake -S experiments/001_fir -B experiments/001_fir/build/host -DEXP001_SANITIZE=ON
+          cmake --build experiments/001_fir/build/host --parallel 2
+          mkdir -p experiments/001_fir/captures/host
+          ASAN_OPTIONS=detect_leaks=1 experiments/001_fir/build/host/exp001_fir > experiments/001_fir/captures/host/uart.ndjson
+          python experiments/001_fir/scripts/analyze.py --input experiments/001_fir/captures/host/uart.ndjson --output experiments/001_fir/captures/host --elf experiments/001_fir/build/host/exp001_fir
+
+  firmware:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        clock: [16, 216]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM compiler and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
+      - name: Build target ELF
+        run: |
+          cmake -S experiments/001_fir -B experiments/001_fir/build/target -G Ninja -DEXP001_TARGET=ON -DEXP001_CLOCK_MHZ=${{ matrix.clock }}
+          cmake --build experiments/001_fir/build/target
+          arm-none-eabi-size experiments/001_fir/build/target/exp001_fir.elf

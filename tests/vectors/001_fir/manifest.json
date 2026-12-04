@@ -1,0 +1,9 @@
+{
+  "generator_python": "3.13.17",
+  "generator_platform": "Windows",
+  "sha256": {
+    "experiments/001_fir/scripts/generate_vectors.py": "68f47902839ddf86f0408423bb2dfe56511ac86f4a352109e679c74260d3fb53",
+    "tests/vectors/001_fir/vectors.json": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2",
+    "tests/vectors/001_fir/fixtures.h": "ee40f9cdbc84800600cef5997cc9a5834536b9606ee75133eb6bc78381ba25b7"
+  }
+}

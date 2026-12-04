@@ -44,6 +44,8 @@ Prefer shared specifications and versioned test vectors rather than duplicating 
 
 Experiment 000 runs at nominal 16 and 216 MHz. Register checks, DSP smoke tests and a 612 s stability capture passed. An external PWM photograph provides a qualitative waveform check and an approximate frequency reading. Absolute clock accuracy was not assessed. [Experiment 000 guide](experiments/000_bringup/README.md).
 
+Experiment 001 checks a float32 FIR against an independent reference. Portable C and CMSIS-DSP passed host tests and target runs at 16 and 216 MHz; raw DWT timings are recorded. [Experiment 001 results](experiments/001_fir/results/README.md).
+
 ## License
 
 Project-owned code and documentation: [MIT](LICENSE). Third-party dependencies retain their own licenses.

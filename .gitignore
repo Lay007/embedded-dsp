@@ -18,4 +18,5 @@ __pycache__/
 /.vscode/
 /experiments/000_bringup/exp000_bringup/.vscode/c_cpp_properties.json
 /experiments/000_bringup/captures/
+/experiments/001_fir/captures/
 /experiments/000_bringup/exp000_bringup/project-description.json

@@ -1,0 +1,156 @@
+{
+  "base_commit": "4a3fcb3c7b239ab05725c1a471e78d7e83d609d8",
+  "dirty": true,
+  "source_sha256": {
+    "algorithms/fir/fir_f32.c": "262a208d803d33c0d38897a67e8087564e93d8eef23c30e570801fb1c3d1d6ab",
+    "algorithms/fir/fir_f32.h": "2be370d6b11556df9c08812c07fb0497479846e0d931d0d02d900340cb660c96",
+    "experiments/001_fir/src/backend.c": "350d8196aef5d601357c6b674c9d69088359a5d4819e0544bc69a9f178fb427f",
+    "experiments/001_fir/src/backend.h": "5b5f10fe5c284375a90d65a4c20b24d5527a26ec8867b4870c6d0e655cee19f5",
+    "experiments/001_fir/src/main_host.c": "3e79af4339e694bca7d278cb792c1245e3028403059e9fe66477922a3c60976d",
+    "experiments/001_fir/src/main_target.c": "a5cd8bea6a6e342e23f2bcb3e7c1c687be58016bd6a133a218c1bed36365638b",
+    "experiments/001_fir/src/suite.c": "b692359b201a5ab01c04dc591b22c6cbd63d0bc6202c3cb89401b4cdb6af83da",
+    "experiments/001_fir/scripts/analyze.py": "793793f743813908a6eefec04fa8cb0f1fb161f3349abcc031bc081f3fe87c08",
+    "experiments/001_fir/scripts/generate_vectors.py": "68f47902839ddf86f0408423bb2dfe56511ac86f4a352109e679c74260d3fb53",
+    "experiments/001_fir/scripts/test_fir.py": "3d1fa94a28ef3684e0a1766d8242dc9f3feed560da1b391caecb19902881dc95",
+    "experiments/001_fir/CMakeLists.txt": "cee44a0d96e674b64be2cf016fb4c23da7e7721da1fdbab4a53f6deb8e11d0b1",
+    "tests/vectors/001_fir/fixtures.h": "ee40f9cdbc84800600cef5997cc9a5834536b9606ee75133eb6bc78381ba25b7",
+    "tests/vectors/001_fir/manifest.json": "b4315ceb227bf44dbe51bdd35959f2348b31c855b4da3787cea4082118a2bcb1",
+    "tests/vectors/001_fir/README.md": "d0eb4a5ede7df36b1e0ce33a0ac5628fc4d72f424bb821d0a3227cbbdb7808b3",
+    "tests/vectors/001_fir/README_RU.md": "b0f64392cf9964f517756d50fd16d4d9a79ddcd147304caad368683c1c96b128",
+    "tests/vectors/001_fir/vectors.json": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2",
+    "experiments/000_bringup/exp000_bringup/cmake/components.cmake": "bd3ca45f13265afe58297c23db39592ccba61eb93c3d348a53ceac1f42c4e118",
+    "experiments/000_bringup/exp000_bringup/cmake/dependencies.cmake": "287e7f6dc26d6bea7a3a8d3146975062c16a48787982e076ddb64c462f731a95",
+    "experiments/000_bringup/exp000_bringup/cmake/files.cmake": "4a5f17db0607819be5910359c425e35592ef6a2170652d7b20d571d701e9f7bc",
+    "experiments/000_bringup/exp000_bringup/cmake/flags.cmake": "0733a742c4bde1333a0ec504a59b5c5cfd66743d7738863f7f6bd142942af892",
+    "experiments/000_bringup/exp000_bringup/cmake/gcc-arm-none-eabi.cmake": "ffccc9f99255d5b8b24065f038479e6b45e3d4b06319669e24f083feeeb55078",
+    "experiments/000_bringup/exp000_bringup/cmake/target.cmake": "648dd88b8b079a2edac7e95c18bdfe62e26f8c9dbce5ec5d9aa67377abd6b904",
+    "experiments/000_bringup/exp000_bringup/Src/board.c": "3891fb999c7e3d8afbb0a3706339d738b433373b794db7c7d1157f4941f87dc6",
+    "experiments/000_bringup/exp000_bringup/Src/cycle_counter.c": "48803c42915c9dfb4a16a73279a27224bda73186f106cf4248a7d3b1f3baad9b",
+    "experiments/000_bringup/exp000_bringup/Src/syscall.c": "c8e4fbb50d02efd8e5327e1c10d3e04980270d81540261afdd11e3e2bf8bd194",
+    "experiments/000_bringup/exp000_bringup/Src/sysmem.c": "3dbf64e712f54e6afb4c3adc3a98ccfca303eac57e52ac40073957ae4a4e8f4b",
+    "experiments/000_bringup/exp000_bringup/Src/startup_stm32f767xx.S": "ad1001c1201ad21b5f3e6947e3084736f3601c502d8af16dbbf40160774c0e62",
+    "experiments/000_bringup/exp000_bringup/Inc/board.h": "134c71f5cd127c191fcd40b1fc6bd0a4dc3b4c2b0c8f15bdc27a9ff45dc08a3f",
+    "experiments/000_bringup/exp000_bringup/Inc/clock_validation.h": "ab2c0527677083d60f242dce7b833aad30732e76225e5c1a1d77d93587e48685",
+    "experiments/000_bringup/exp000_bringup/Inc/cycle_counter.h": "54f34fd580d78f80d5c2853dc39819b01e307de7bec4666c0fdb0023a8339360",
+    "experiments/000_bringup/exp000_bringup/Inc/smoke.h": "4768acc856eb6df568c540852a14de5b04f5b9eed4ad3f0d1d1740656db50e9e",
+    "experiments/000_bringup/exp000_bringup/stm32f767xi_flash.ld": "6f10b7d406c98ff9b3685c1c80ddbfa7f0b5e9da63837db696f699cfb3ec06e1"
+  },
+  "raw_sha256": "a364af02ad5d16814d06b971143944f6731bcdaa95321ed9a017ace3d8310c1b",
+  "executable_sha256": "23c50bcf7847fc4692cdddaa1c9158dd30232f9156a3d16df968a7a912f265a9",
+  "compiled_sources": [
+    {
+      "source": "experiments/001_fir/src/backend.c",
+      "sha256": "350d8196aef5d601357c6b674c9d69088359a5d4819e0544bc69a9f178fb427f",
+      "flags": [
+        "-DARM_MATH_LOOPUNROLL",
+        "-D__GNUC_PYTHON__",
+        "-std=gnu11",
+        "-O2",
+        "-g",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-lto",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    },
+    {
+      "source": "experiments/001_fir/src/suite.c",
+      "sha256": "b692359b201a5ab01c04dc591b22c6cbd63d0bc6202c3cb89401b4cdb6af83da",
+      "flags": [
+        "-DARM_MATH_LOOPUNROLL",
+        "-D__GNUC_PYTHON__",
+        "-std=gnu11",
+        "-O2",
+        "-g",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-lto",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    },
+    {
+      "source": "algorithms/fir/fir_f32.c",
+      "sha256": "262a208d803d33c0d38897a67e8087564e93d8eef23c30e570801fb1c3d1d6ab",
+      "flags": [
+        "-DARM_MATH_LOOPUNROLL",
+        "-D__GNUC_PYTHON__",
+        "-std=gnu11",
+        "-O2",
+        "-g",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-lto",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    },
+    {
+      "source": "experiments/001_fir/src/main_host.c",
+      "sha256": "3e79af4339e694bca7d278cb792c1245e3028403059e9fe66477922a3c60976d",
+      "flags": [
+        "-DARM_MATH_LOOPUNROLL",
+        "-D__GNUC_PYTHON__",
+        "-std=gnu11",
+        "-O2",
+        "-g",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-lto",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    },
+    {
+      "source": "dependency/arm_fir_f32.c",
+      "sha256": "b74a792a385d0ec28802b98b26eb9e7add6acd558972d8c89738772647353d74",
+      "flags": [
+        "-DARM_MATH_LOOPUNROLL",
+        "-D__GNUC_PYTHON__",
+        "-std=gnu11",
+        "-O2",
+        "-g",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-lto",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    },
+    {
+      "source": "dependency/arm_fir_init_f32.c",
+      "sha256": "59d7ece85f3125bef98bf258079bf9a070b1104a103b89a98fc75d95d2591adc",
+      "flags": [
+        "-DARM_MATH_LOOPUNROLL",
+        "-D__GNUC_PYTHON__",
+        "-std=gnu11",
+        "-O2",
+        "-g",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-lto",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fstack-usage",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    }
+  ]
+}
