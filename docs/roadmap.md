@@ -19,7 +19,7 @@ All milestones below are planned unless linked evidence explicitly states otherw
 
 ## Immediate priorities
 
-The [Experiment 001 report](../experiments/001_fir/results/README.md) records the first FIR host/target comparison and DWT timings at 16 and 216 MHz. ADC/DMA streaming remains untested.
+The [Experiment 001 report](../experiments/001_fir/results/README.md) records the first FIR host/target comparison and DWT timings at 16 and 216 MHz. [Experiment 002](../experiments/002_adc_dma/results/README.md) validates internal ADC/DMA/FIR streaming and overload detection; external-input and audio-interface tests remain pending.
 
 P0: board bring-up and pinned toolchain; DWT timing; host FIR reference and tests; CMSIS-DSP target comparison after the timing harness is validated.
 

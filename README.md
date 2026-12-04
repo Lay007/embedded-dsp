@@ -46,6 +46,8 @@ Experiment 000 runs at nominal 16 and 216 MHz. Register checks, DSP smoke tests 
 
 Experiment 001 checks a float32 FIR against an independent reference. Portable C and CMSIS-DSP passed host tests and target runs at 16 and 216 MHz; raw DWT timings are recorded. [Experiment 001 results](experiments/001_fir/results/README.md).
 
+Experiment 002 verified timer-triggered internal ADC sampling, circular DMA and FIR processing for over 600 host seconds without recorded block loss. Deliberate overload was detected and processing resumed. [Experiment 002 results](experiments/002_adc_dma/results/README.md).
+
 ## License
 
 Project-owned code and documentation: [MIT](LICENSE). Third-party dependencies retain their own licenses.
