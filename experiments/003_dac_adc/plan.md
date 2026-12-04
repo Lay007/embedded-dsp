@@ -32,6 +32,8 @@ The machine-readable [contract](contract.json) fixes parameters and thresholds b
 
 DAC output-buffer settling and ADC sampling are allowed for by the programmed offset; their actual analog settling error is not calibrated here. PA13/PA14 and other GPIOs retain their configuration. The DAC holding register is preloaded with table element 0; the DMA table is rotated to start at element 1 so source indexing is explicit. Preload CNT with ARR so the first timer tick updates DAC before the first ADC compare event. A terminal ADC block count stops the timer before export.
 
+Execution note: the operator used **CN7-17 / D24 → CN10-29 / D32** through ST Zio. [UM1974 table 19, pages 63–64](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo-144-boards-mb1137-stmicroelectronics.pdf#page=63) maps these to the same PA4 → PA0 signals. The frozen contract retains the originally proposed CN11 access labels; the MCU configuration, stimuli and acceptance thresholds are unchanged. Actual evidence is in the [report](results/README.md).
+
 ## Stimuli and controls
 
 | Case | DAC command sequence | Purpose |

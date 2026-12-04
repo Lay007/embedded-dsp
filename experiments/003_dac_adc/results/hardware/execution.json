@@ -1,0 +1,29 @@
+{
+  "date_user_context": "2026-12-04",
+  "evidence_level": "TARGET",
+  "attempt": 1,
+  "operator_reported_connection": {
+    "connector_family": "ST Zio",
+    "dac": "CN7-17 / D24 / PA4",
+    "adc": "CN10-29 / D32 / PA0",
+    "original_plan_aliases": "CN11-32 / PA4 -> CN11-28 / PA0",
+    "mapping_source": "UM1974 Rev. 11, table 19, pages 63-64; table 21, page 70"
+  },
+  "approval": "Operator explicitly approved replacing Experiment 002 with Experiment 003 and testing at 216 MHz",
+  "programming": {
+    "transport": "SWD",
+    "mode": "Under Reset",
+    "reset": "HWrst",
+    "frequency_khz": 950,
+    "verify": true,
+    "exit_code": 0,
+    "stlink_firmware": "V2J49M36"
+  },
+  "source_commit": "2c6f154afcb08bfaa203672faa3a385fe5bd5f52",
+  "source_dirty_at_capture": false,
+  "raw_sha256": "29857b582774c2b2b6f817bc2d634ae65b9bc34b6d23876d3845755d088a5ae1",
+  "executable_sha256": "d849b656f3a887c4e16657be21e973b83c9126e7674a15e6af63c4a8f3a7fda8",
+  "post_run_state": "Firmware waits for R at nominal 216 MHz with TIM2/ADC/DAC acquisition stopped and DAC disabled",
+  "pcb_revision": "UNKNOWN",
+  "absolute_frequency_amplitude_calibration": "NOT TESTED"
+}

@@ -1,20 +1,47 @@
 # Experiment 003 results
 
-[Русский](README_RU.md) · [Plan and acceptance](../plan.md)
+[Русский](README_RU.md) · [Plan and acceptance](../plan.md) · [Reproduction](../README.md)
 
-Status: ready for the first physical run. Pin availability is confirmed by the operator; wiring and Flash approval are pending. No Experiment 003 firmware has been written to the target.
+**TARGET PASS.** The first physical run completed the step, 1 kHz and two-tone cases: 64 sequential blocks and 4096 ADC/FIR pairs each, 12,288 pairs in total. Every output passed an independent binary64 convolution of the recorded ADC codes. All registered ADC/DAC/DMA errors, lost/overwritten blocks, sequence errors, guard failures, stale-block deferrals, telemetry drops and service-deadline misses were zero. No failed target attempt preceded this run.
 
-| Evidence | Status |
-| --- | --- |
-| Plan and frozen acceptance contract | Documented |
-| Frozen stimuli / analyzer | HOST PASS: checksums, Ruff and seven Python tests |
-| Synthetic complete-record protocol | [MODEL PASS](model/summary.json): three cases, 12,288 pairs |
-| Target firmware | BUILD PASS: GNU Arm 15.3.1, SRAM1 placement inspected |
-| Dynamic physical loopback | NOT TESTED |
-| FIR response and delay on recorded ADC input | NOT TESTED |
+## Setup and provenance
 
-The model's largest absolute FIR residual is 2.86e-8. Its input is synthetic, its output is a rounded reference convolution and its timing fields are placeholders. This tests analysis and protocol handling; it does not execute CMSIS-DSP or measure a board. [Raw MODEL record](model/uart.ndjson) and [source manifest](model/manifest.json) retain this distinction.
+NUCLEO-F767ZI / MB1137, silicon Rev Z (`0x451`, revision `0x1001`); PCB revision unknown. Nominal 216 MHz core, 48 kHz sampling, FPU on, caches off, 31-tap CMSIS-DSP FIR, block 64. The operator confirmed the installed **ST Zio CN7-17 / D24 (PA4) → CN10-29 / D32 (PA0)** jumper. These access the same MCU signals as the plan's CN11 pins; firmware and frozen acceptance remained unchanged. [UM1974 table 19](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo-144-boards-mb1137-stmicroelectronics.pdf#page=63).
 
-The built ELF contains 20,304 bytes of text, 8 bytes of initialized data and 47,856 bytes of BSS, including DMA storage and the linker heap/stack reservation. The `.dma_buffers` section starts at `0x20029380` with 32-byte alignment. These are build observations, not runtime results. Reproduction commands are in the [experiment entry](../README.md).
+Firmware source: `2c6f154afcb08bfaa203672faa3a385fe5bd5f52`, clean worktree at capture. GNU Arm 15.3.1, `-O2`, no fast-math/FMA contraction/LTO. Approved programming and verification passed through Under Reset / hardware reset / 950 kHz with ST-LINK V2J49M36. [Programming log](hardware/programmer.txt) excludes the probe serial number. [Execution metadata](hardware/execution.json), [raw record](hardware/uart.ndjson), [summary](hardware/summary.json) and [capture-time source/build manifest](hardware/manifest.json) retain the evidence. ELF SHA-256: `d849b656f3a887c4e16657be21e973b83c9126e7674a15e6af63c4a8f3a7fda8`.
 
-The first physical run will assess source structure, complete-record FIR agreement, response, delay and error counters against the unchanged [contract](../contract.json). Absolute frequency/amplitude calibration and enabled-cache operation remain outside acceptance.
+## Numerical response
+
+| Case | Maximum absolute FIR error | Response relative to recorded ADC input |
+| --- | ---: | --- |
+| Step | 2.23e-7 | Input edge 1024, output half-step 1039; delay 15 samples |
+| 1 kHz | 2.32e-7 | Gain 1.00369; phase delay 14.9999 samples |
+| 1 + 12 kHz | 1.90e-7 | 1 kHz gain 1.00379, delay 14.9991; 12 kHz gain 0.00111346 (-59.07 dB) |
+
+The frozen coefficient model gives gains 1.003675 at 1 kHz and 0.00108998 (-59.25 dB) at 12 kHz, with 15-sample delay at 1 kHz. Measured results satisfy the original 0.9..1.1 passband ratio, ≤0.01 stopband ratio and delay limits. Fifteen samples correspond to nominal 312.5 µs of FIR delay, not total acquisition/block/export latency.
+
+All source-fit lags were zero. Fitted source-to-ADC gain was 1.00275..1.00335, offset -5.52..-4.39 codes, RMS residual 17.10..19.48 codes; all met the gross wiring/structure gate. The residual's cause was not isolated and it is not an ENOB or calibrated noise measurement.
+
+![Measured step response and two-tone spectrum](figures/loopback.png)
+
+The figure uses actual ADC input and MCU output. The spectrum is a rectangular 3072-point DFT of samples 1024..4095; nominal tones fall on bins. Finite-record leakage and the captured input variation remain present. Normalized codes and nominal frequency axes do not imply voltage/frequency calibration or an SNR measurement. [SVG](figures/loopback.svg) · [Plot script](../scripts/plot_loopback.py) · [Plot provenance](figures/provenance.json).
+
+## Observed processing time
+
+Cycles for copy, normalization, FIR and finite-value checks with interrupts enabled, 64 observations per case. These are not isolated kernel timings.
+
+| Case | Min | Median | p95 | p99 / max | Maximum ISR-to-completion interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Step | 18,375 | 18,590 | 19,180 | 19,182 | 19,817 |
+| 1 kHz | 18,375 | 18,589 | 18,592 | 19,181 | 19,754 |
+| Two tones | 18,375 | 18,599 | 19,166 | 19,166 | 19,833 |
+
+Nearest-rank p99 equals the maximum for 64 observations. The largest service interval, 19,833 cycles (nominal 91.82 µs), stayed below 288,000 cycles per block (1333.33 µs). Acquisition took 85/86/85 MCU milliseconds; UART export followed the stop. Each case ended with exactly 64 produced/claimed/processed blocks and `adc_stop_ndtr=128`. Informational stop-induced DMA flags remain in the raw record; they did not create extra acquired blocks.
+
+The built ELF contains text/data/BSS of 20,304 / 8 / 47,856 bytes, including DMA storage and linker heap/stack reservation. `.dma_buffers` starts at `0x20029380`; aligned ADC and DAC data start at `0x200293A0` and `0x200294E0` in SRAM1. Stack high-water usage was not measured.
+
+## Verification and limits
+
+Frozen hashes, seven analyzer tests on Windows and WSL, Ruff, the ARM build, offline replay of the retained TARGET record and documentation checks passed. The plot was visually inspected. [MODEL data](model/summary.json) remains separately labelled; its timing fields are synthetic, and it is not target evidence. Remote GitHub Actions was not run in this session.
+
+This is one finite dynamic loopback run, complementing Experiment 002's long-stream evidence. Shared clocks/references do not establish absolute frequency/amplitude accuracy. Analog settling, ENOB/THD/SNR, anti-aliasing, enabled caches, audio output and hard WCET remain unverified. After the run the firmware waits for `R` at nominal 216 MHz with acquisition stopped and DAC disabled. Disconnect power before moving the jumper.

@@ -1,0 +1,13 @@
+{
+  "source": "experiments/003_dac_adc/results/hardware/uart.ndjson",
+  "raw_sha256": "29857b582774c2b2b6f817bc2d634ae65b9bc34b6d23876d3845755d088a5ae1",
+  "script": "experiments/003_dac_adc/scripts/plot_loopback.py",
+  "script_sha256": "ccbd22c181002dc19f6aca3ab0a06e797107dcddea9004864d13a0fb0924d6af",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.3",
+  "notes": "TARGET records only; ADC codes normalized by 4095, no voltage/frequency calibration",
+  "files": {
+    "loopback.png": "788b33d24e9b56155aaa5f2897e91186f5c5d668ae4a24139eda2b634773c019",
+    "loopback.svg": "3a7ffac42059a723e1148c08053d39569a936e6eec8d6fd043cad08b8e422587"
+  }
+}

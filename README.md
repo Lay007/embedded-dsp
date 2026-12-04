@@ -48,6 +48,8 @@ Experiment 001 checks a float32 FIR against an independent reference. Portable C
 
 Experiment 002 verified timer-triggered internal ADC sampling, circular DMA and FIR processing for over 600 host seconds without recorded block loss. Deliberate overload was detected and processing resumed. [Experiment 002 results](experiments/002_adc_dma/results/README.md).
 
+Experiment 003 passed a physical DAC-to-ADC loopback with step, 1 kHz and two-tone inputs. All 12,288 FIR outputs matched an independent reference using the acquired ADC codes; response, delay and block integrity passed. [Experiment 003 results and figure](experiments/003_dac_adc/results/README.md).
+
 ## License
 
 Project-owned code and documentation: [MIT](LICENSE). Third-party dependencies retain their own licenses.

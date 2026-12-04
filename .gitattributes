@@ -12,3 +12,6 @@
 /tests/vectors/003_dac_adc/** text eol=lf
 /experiments/003_dac_adc/results/*/uart.ndjson -text
 /experiments/003_dac_adc/results/*/programmer.txt -text whitespace=cr-at-eol
+/experiments/003_dac_adc/results/figures/*.png -text
+# Retain Matplotlib SVG bytes and its generated path whitespace.
+/experiments/003_dac_adc/results/figures/*.svg -text -whitespace
