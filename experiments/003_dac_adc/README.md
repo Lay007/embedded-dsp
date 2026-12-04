@@ -8,7 +8,7 @@ The first physical run passed all three cases at nominal 216 MHz. The operator i
 
 ## Build and host verification
 
-The implementation reuses the pinned startup/clock/DWT support from Experiment 000 and the unchanged ownership, UART transmitter and SRAM1 linker from Experiment 002. New code owns the DAC, external ADC trigger and full-record capture. Seven Python tests cover the independent oracle, phase-delay gate, disconnected input, allowed source lag, frozen data hashes and corrupted protocol/output records.
+The implementation reuses the pinned startup/clock/DWT support from Experiment 000 and the unchanged ownership, UART transmitter and SRAM1 linker from Experiment 002. New code owns the DAC, external ADC trigger and full-record capture. Nine Python tests cover the independent oracle, phase-delay gate, disconnected input, allowed source lag, frozen data hashes, corrupted protocol/output records and reset-triggered host capture.
 
 From the repository root:
 
@@ -48,3 +48,15 @@ python experiments/003_dac_adc/scripts/plot_loopback.py --input experiments/003_
 ```
 
 The script rejects MODEL evidence and records raw/plot hashes and plotting versions. The figure compares acquired input with MCU output; its axes use normalized codes and nominal frequency, not calibrated volts/hertz. See the [plan](plan.md) for acceptance and limitations.
+
+## Scope capture using the RESET button
+
+The existing target firmware does not acquire automatically on reset: it emits `ready` and waits for `R`. The host option below waits for a fresh Experiment 003 `ready` with `setup=true`, then sends exactly one `R`. This enables manual RESET to start a scope capture without changing Flash. It ignores an older session before fresh readiness and refuses to start after failed setup.
+
+```powershell
+python experiments/003_dac_adc/scripts/analyze_loopback.py --port COMx --after-reset --output experiments/003_dac_adc/captures/reset-01 --elf experiments/003_dac_adc/build/target/exp003_dac_adc.elf
+```
+
+Start the command and wait for its readiness-wait message. Arm DSO-TC3 Single with a rising edge, DC, ×1, 1 V/div and 200 µs/div, with the tip on D24 and ground on CN10-27. Then press **RESET** on the Nucleo once, not the user button. The host launches the three existing bursts and retains UART data; it does not change their 4096-sample length or fixed acceptance. A Single capture may catch DAC startup rather than the intended step edge; identify the event from the image before interpreting it. FIR output remains in RAM.
+
+The tool allows 120 seconds to wait for reset and another 120 seconds after readiness for acquisition/export. It exits after one session. For another attempt, use a fresh output directory and rearm the tool and scope. Reset during an active capture can invalidate it. Raw UART data is retained even when validation fails; scope-connected residual failures remain failures. Host tests passed; a physical button-triggered capture is pending.

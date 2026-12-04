@@ -263,15 +263,19 @@ def encode(records):
     return ('\n'.join(json.dumps(r, separators=(',', ':')) for r in records) + '\n').encode()
 
 
-def capture_live(port_name, destination):
+def capture_live(port_name, destination, after_reset=False):
     import serial
     raw, buffer = bytearray(), bytearray()
     started = time.monotonic()
     ended = False
+    command_sent = not after_reset
     try:
         with serial.Serial(port_name, 115200, timeout=0.5) as port:
             port.reset_input_buffer()
-            port.write(b'R')
+            if after_reset:
+                print('Waiting for a fresh Experiment 003 ready frame; arm Single, then press RESET.', flush=True)
+            else:
+                port.write(b'R')
             while time.monotonic() - started < 120:
                 chunk = port.read(port.in_waiting or 1)
                 raw.extend(chunk)
@@ -283,7 +287,18 @@ def capture_live(port_name, destination):
                         record = json.loads(line)
                     except ValueError:
                         continue
-                    if isinstance(record, dict) and record.get('type') == 'end':
+                    if not isinstance(record, dict):
+                        continue
+                    if not command_sent and record.get('type') == 'ready' and record.get('experiment') == 3:
+                        if record.get('setup') is not True:
+                            raise ValueError('Target setup failed after RESET; acquisition was not started')
+                        # Keep this fresh frame and bytes following it, excluding an older run.
+                        raw = bytearray(line + b'\n' + buffer)
+                        port.write(b'R')
+                        command_sent = True
+                        started = time.monotonic()
+                        print('RESET ready received; sent R and started one three-case capture.', flush=True)
+                    if command_sent and record.get('type') == 'end':
                         ended = True
                 if ended:
                     break
@@ -327,8 +342,11 @@ def main():
     source.add_argument('--model', action='store_true', help='Generate explicitly synthetic protocol data')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--elf', type=Path)
+    parser.add_argument('--after-reset', action='store_true', help='Wait for fresh target ready before sending R; requires --port')
     args = parser.parse_args()
-    raw = capture_live(args.port, args.output) if args.port else (args.input.read_bytes() if args.input else encode(model_records()))
+    if args.after_reset and not args.port:
+        parser.error('--after-reset requires --port')
+    raw = capture_live(args.port, args.output, args.after_reset) if args.port else (args.input.read_bytes() if args.input else encode(model_records()))
     save(raw, args.output, args.elf)
 
 

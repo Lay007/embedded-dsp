@@ -2,10 +2,15 @@ import copy
 import hashlib
 import json
 import math
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from analyze_loopback import (CONTRACT, FIR, ROOT, STIMULI, analyze, encode,
-                              evaluate_case, f32, model_records, reference)
+                              capture_live, evaluate_case, f32, model_records, reference)
 
 
 class LoopbackTests(unittest.TestCase):
@@ -90,6 +95,62 @@ class LoopbackTests(unittest.TestCase):
         self.assertEqual(x[0], f32(4095 * f32(1 / 4095)))
         self.assertEqual(y, [x[0] * 0.5, x[0] * -0.25, 0])
         self.assertTrue(math.isfinite(x[0]))
+
+    def test_reset_capture_waits_for_fresh_ready_and_ignores_old_session(self):
+        payload = encode(self.records)
+        ready = encode([dict(type='ready', experiment=3, setup=True)])
+        stale = encode([self.records[0], self.records[-1]])
+        test = self
+
+        class Port:
+            in_waiting = 0
+
+            def __init__(self):
+                self.chunks = iter([stale, ready + payload[:150], payload[150:]])
+                self.reads = 0
+                self.writes = []
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                pass
+
+            def reset_input_buffer(self):
+                pass
+
+            def read(self, size):
+                self.reads += 1
+                return next(self.chunks)
+
+            def write(self, value):
+                test.assertEqual(self.reads, 2, 'R must follow a fresh ready, not an old end')
+                self.writes.append(value)
+
+        port = Port()
+        with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'serial': SimpleNamespace(Serial=lambda *a, **k: port)}):
+            raw = capture_live('TEST', Path(folder), after_reset=True)
+            self.assertEqual(raw, ready + payload)
+            self.assertEqual((Path(folder) / 'uart.ndjson').read_bytes(), raw)
+            self.assertEqual(port.writes, [b'R'])
+            self.assertEqual(analyze(raw)['evidence_level'], 'MODEL')
+
+    def test_reset_capture_rejects_failed_setup_without_sending_command(self):
+        ready = encode([dict(type='ready', experiment=3, setup=False)])
+        writes = []
+        port = SimpleNamespace(reset_input_buffer=lambda: None, in_waiting=0,
+                               read=lambda size: ready, write=writes.append)
+        class Context:
+            def __enter__(self):
+                return port
+
+            def __exit__(self, *args):
+                pass
+        with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'serial': SimpleNamespace(Serial=lambda *a, **k: Context())}):
+            with self.assertRaisesRegex(ValueError, 'setup failed'):
+                capture_live('TEST', Path(folder), after_reset=True)
+            self.assertEqual(writes, [])
+            self.assertEqual((Path(folder) / 'uart.ndjson').read_bytes(), ready)
 
 
 if __name__ == '__main__':
