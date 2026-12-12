@@ -50,6 +50,16 @@ Experiment 002 verified timer-triggered internal ADC sampling, circular DMA and 
 
 Experiment 003 passed a physical DAC-to-ADC loopback with step, 1 kHz and two-tone inputs. All 12,288 FIR outputs matched an independent reference using the acquired ADC codes; response, delay and block integrity passed. [Experiment 003 results and figure](experiments/003_dac_adc/results/README.md).
 
+## Optional host check with shared FIR vectors
+
+Place [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase/tree/e584fae/verification/vectors/fir_q15) alongside this checkout. From the repository root, use Python 3 and a C11 compiler (cc or an MSVC developer shell).
+
+```sh
+python tests/check_shared_fir.py ../cpp-dsp-showcase/verification/vectors/fir_q15
+```
+
+The test runs the portable float32 kernel with blocks of 1, 2 and 5 samples. It appends one fewer zero than the tap count to include the convolution tail. Each output must match the float64 reference within 1e-6 absolute error. This host check excludes Q15 saturation, CMSIS-DSP and board timing.
+
 ## License
 
 Project-owned code and documentation: [MIT](LICENSE). Third-party dependencies retain their own licenses.
