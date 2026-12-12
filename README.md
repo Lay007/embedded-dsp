@@ -50,15 +50,17 @@ Experiment 002 verified timer-triggered internal ADC sampling, circular DMA and 
 
 Experiment 003 passed a physical DAC-to-ADC loopback with step, 1 kHz and two-tone inputs. All 12,288 FIR outputs matched an independent reference using the acquired ADC codes; response, delay and block integrity passed. [Experiment 003 results and figure](experiments/003_dac_adc/results/README.md).
 
-## Optional host check with shared FIR vectors
+## Shared float32 and Q15 FIR verification
 
-Place [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase/tree/e584fae/verification/vectors/fir_q15) alongside this checkout. From the repository root, use Python 3 and a C11 compiler (cc or an MSVC developer shell).
+Place [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase/tree/cc8ef78e171dbe10abab724c673d65c0833166cf) beside this checkout. Run from the embedded-dsp root with Python 3, C11 and C++17 compilers (cc and c++ on Linux or an MSVC developer shell).
 
 ```sh
-python tests/check_shared_fir.py ../cpp-dsp-showcase/verification/vectors/fir_q15
+python tests/check_shared_fir.py ../cpp-dsp-showcase/verification/vectors/fir_q15 --cpp ../cpp-dsp-showcase --report fir-report.json
 ```
 
-The test runs the portable float32 kernel with blocks of 1, 2 and 5 samples. It appends one fewer zero than the tap count to include the convolution tail. Each output must match the float64 reference within 1e-6 absolute error. This host check excludes Q15 saturation, CMSIS-DSP and board timing.
+The runner builds the C streaming kernels and C++ batch convolutions in a temporary directory. It compares 117 full-convolution samples across seven cases at block sizes 1, 2, 5, 16 and 64. Each stream starts twice with cleared history and ends with M−1 zeros for M taps. Both implementations must agree sample by sample. The unclipped float32 result must also be within 1e-6 of the float64 CSV reference. Q1.15 uses an int64 accumulator, one rounding step with ties away from zero, and saturation to [−32768, 32767]. Every Q15 code must match exactly.
+
+Omit `--cpp` and its path for C versus CSV only. The host adapter accepts at most 64 taps and 256 outputs per case. The JSON report records the case sizes and maximum errors on success. These checks do not measure CMSIS-DSP, target timing or hardware behavior.
 
 ## License
 
