@@ -50,6 +50,8 @@ Experiment 002 verified timer-triggered internal ADC sampling, circular DMA and 
 
 Experiment 003 passed a physical DAC-to-ADC loopback with step, 1 kHz and two-tone inputs. All 12,288 FIR outputs matched an independent reference using the acquired ADC codes; response, delay and block integrity passed. [Experiment 003 results and figure](experiments/003_dac_adc/results/README.md).
 
+The [DSO-TC3 study](experiments/003_dac_adc/results/scope-study/final_report.md) is complete. All 20 runs passed the original gates. Residual RMS rose by 4.19..4.35 dB with the probe relative to the initial control and fell below it after disconnection. The [audit](experiments/003_dac_adc/audit.md) confirms the calculations. The earlier separate failure remains on record. The causes of the increase and first-sample excursion remain open.
+
 ## Shared float32 and Q15 FIR verification
 
 Place [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase/tree/cc8ef78e171dbe10abab724c673d65c0833166cf) beside this checkout. Run from the embedded-dsp root with Python 3, C11 and C++17 compilers (cc and c++ on Linux or an MSVC developer shell).

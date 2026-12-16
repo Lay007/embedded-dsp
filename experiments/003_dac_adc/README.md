@@ -2,27 +2,21 @@
 
 [Русский](README_RU.md) · [Engineering plan](plan.md) · [Results](results/README.md)
 
+**Status. Baseline and supplementary DSO-TC3 cycle complete.** The baseline passed, an earlier separate probe repeat failed and all 20 subsequent A/B/C/A2 runs passed the original checks. The [independent audit](audit.md) confirms the calculations. The causes of the RMS change and first-sample excursion remain open.
+
+The additional DSO-TC3 control study has a separate [pre-implementation plan](scope_plan.md), [capture/diagnostic guide](scope_study.md) and [evidence report](results/scope-study/README.md). The original contract and acceptance remain unchanged.
+
+The complete A/B/C/A2 cycle and publication figures are in the [final report](results/scope-study/final_report.md). The [startup investigation proposal](startup_plan.md) is separate planned work.
+
 Acquire a contiguous dynamic input/output record for the existing 31-tap FIR using the MCU DAC and an external jumper. The [plan](plan.md) and [contract](contract.json) define the hypotheses, stimuli, sequence, acceptance criteria and limits before implementation.
 
 The first physical run passed all three cases at nominal 216 MHz. The operator installed the loopback through ST Zio: **CN7-17 / D24 (PA4) → CN10-29 / D32 (PA0)**. These are the same MCU signals as the originally proposed CN11-32 → CN11-28 connection. Flash programming and verification were separately approved and completed. See the [measured results and figure](results/README.md).
 
 ## Build and host verification
 
-The implementation reuses the pinned startup/clock/DWT support from Experiment 000 and the unchanged ownership, UART transmitter and SRAM1 linker from Experiment 002. New code owns the DAC, external ADC trigger and full-record capture. Nine Python tests cover the independent oracle, phase-delay gate, disconnected input, allowed source lag, frozen data hashes, corrupted protocol/output records and reset-triggered host capture.
+The implementation reuses the pinned startup/clock/DWT support from Experiment 000 and the unchanged ownership, UART transmitter and SRAM1 linker from Experiment 002. New code owns the DAC, external ADC trigger and full-record capture. Nine original Python tests cover the independent oracle, phase-delay gate, disconnected input, allowed source lag, frozen data hashes, corrupted protocol/output records and reset-triggered host capture.
 
-From the repository root:
-
-```powershell
-python experiments/003_dac_adc/scripts/generate_stimuli.py --verify
-python -m unittest discover -s experiments/003_dac_adc/scripts -v
-python experiments/003_dac_adc/scripts/analyze_loopback.py --model --output experiments/003_dac_adc/captures/model
-$bundles = "$env:LOCALAPPDATA/stm32cube/bundles"
-$env:Path = "$bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;$bundles/ninja/1.13.2+st.1/bin;$env:Path"
-cmake -S experiments/003_dac_adc -B experiments/003_dac_adc/build/target -G Ninja
-cmake --build experiments/003_dac_adc/build/target
-arm-none-eabi-size experiments/003_dac_adc/build/target/exp003_dac_adc.elf
-python tools/check_docs.py
-```
+See [Experiment 000](../000_bringup/README.md#experiment-003-host-checks) for build, parser test and NumPy audit commands.
 
 Python tests/model use only the standard library; Linux/WSL Python 3.12+ is also supported. Use the three `FETCHCONTENT_SOURCE_DIR_*` source directories from [Experiment 000](../000_bringup/README.md) for offline CMake builds. Frozen [stimuli and provenance](../../tests/vectors/003_dac_adc/README.md) must not be regenerated to hide an implementation failure. MODEL records are explicitly labelled and cannot substitute for hardware evidence.
 

@@ -101,6 +101,29 @@ python experiments/000_bringup/scripts/uart.py check --clock 16 experiments/000_
 
 Отчёт включает DIAG, DSP, семь строк TIMING, CLOCK_CHECK и BOOT_OK. DIAG содержит CPUID, идентификатор и ревизию MCU, размер Flash, тактовые частоты, состояния FPU, кэшей и DWT. Поле `reset_flags` содержит биты источника сброса из RCC_CSR до их очистки. BOOT_OK передаёт настроенную частоту HCLK и метку времени SysTick.
 
+## Проверки хоста Experiment 003
+
+Запускайте из корня репозитория после изменения парсера петли или дополнительных средств исследования щупа. Эти проверки не обращаются к плате и не программируют её. Рисунки требуют `experiments/003_dac_adc/requirements-plots.txt`, живой захват требует его `requirements.txt`. Команды захвата находятся в [дополнительном руководстве](../003_dac_adc/scope_study_RU.md).
+
+```powershell
+python experiments/003_dac_adc/scripts/generate_stimuli.py --verify
+python -m unittest discover -s experiments/003_dac_adc/scripts -v
+python experiments/003_dac_adc/scripts/analyze_loopback.py --model --output experiments/003_dac_adc/captures/model
+$bundles = "$env:LOCALAPPDATA/stm32cube/bundles"
+$env:Path = "$bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;$bundles/ninja/1.13.2+st.1/bin;$env:Path"
+cmake -S experiments/003_dac_adc -B experiments/003_dac_adc/build/target -G Ninja
+cmake --build experiments/003_dac_adc/build/target
+arm-none-eabi-size experiments/003_dac_adc/build/target/exp003_dac_adc.elf
+python tools/check_docs.py
+```
+
+Для независимой проверки без платы запустите в отдельном окружении Python 3.12 с NumPy той же версии, что и в CI. Проверка также прошла на Python 3.13 с NumPy 2.5.3. Сборка выше не записывает Flash.
+
+```powershell
+python -m pip install numpy==1.26.4
+python experiments/003_dac_adc/scripts/audit_scope.py
+```
+
 ## Ожидаемые значения тактирования
 
 | Режим | SYSCLK/HCLK | PCLK1 | PCLK2 | Такты ожидания Flash |

@@ -8,6 +8,8 @@
 
 The PASS above applies to the first baseline capture. A later repeat with the DSO-TC3 connection reported by the operator was rejected by the unchanged source-structure gate; see [scope-connected repeat](#scope-connected-repeat).
 
+The later [controlled DSO-TC3 study](scope-study/README.md) completed five repetitions each without a probe, with ground only, with a battery-powered probe and after disconnecting it. See the [final A/B/C/A2 report](scope-study/final_report.md) for power/PSD and recovery limits. Those captures retain separate configuration, acceptance and diagnostic evidence; the historical rejected repeat below remains FAIL.
+
 NUCLEO-F767ZI / MB1137, silicon Rev Z (`0x451`, revision `0x1001`); PCB revision unknown. Nominal 216 MHz core, 48 kHz sampling, FPU on, caches off, 31-tap CMSIS-DSP FIR, block 64. The operator confirmed the installed **ST Zio CN7-17 / D24 (PA4) → CN10-29 / D32 (PA0)** jumper. These access the same MCU signals as the plan's CN11 pins; firmware and frozen acceptance remained unchanged. [UM1974 table 19](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo-144-boards-mb1137-stmicroelectronics.pdf#page=63).
 
 Firmware source: `2c6f154afcb08bfaa203672faa3a385fe5bd5f52`, clean worktree at capture. GNU Arm 15.3.1, `-O2`, no fast-math/FMA contraction/LTO. Approved programming and verification passed through Under Reset / hardware reset / 950 kHz with ST-LINK V2J49M36. [Programming log](hardware/programmer.txt) excludes the probe serial number. [Execution metadata](hardware/execution.json), [raw record](hardware/uart.ndjson), [summary](hardware/summary.json) and [capture-time source/build manifest](hardware/manifest.json) retain the evidence. ELF SHA-256: `d849b656f3a887c4e16657be21e973b83c9126e7674a15e6af63c4a8f3a7fda8`.
@@ -52,9 +54,9 @@ After the operator reported completing the scope setup, UART `R` repeated the sa
 | 1 kHz | 33.34 | 32 |
 | Two tones | 33.91 | 32 |
 
-All fitted source lags were zero and gains/offsets remained within bounds. The repeat nevertheless fails the fixed RMS criterion; it is not substituted for the accepted baseline. Probe/ground coupling or a changed bench condition are hypotheses, not established causes. No threshold or firmware was changed, and no physical control comparison has yet isolated the cause.
+All fitted source lags were zero and gains/offsets remained within bounds. The repeat nevertheless fails the fixed RMS criterion; it is not substituted for the accepted baseline. Probe/ground coupling or a changed bench condition are hypotheses, not established causes. No threshold or firmware was changed. At the time of this repeat no physical control comparison had been performed; the later controlled study has not yet isolated the cause.
 
-**EXTERNAL observation: NOT TESTED**, pending a scope image. The proposed connection is tip on D24/CN7-17 and ground on CN10-27, retaining the D24→D32 loopback. Requested initial settings were DC, ×1, 1 V/div, 200 µs/div, Single, rising edge. Actual screen settings and whether the instrument used battery or USB power remain unconfirmed. The scope observes the DAC/ADC node; FIR output is retained in RAM, not driven to another pin. Before another run, inspect the image and grounding/power arrangement. Any comparison with/without the probe must use separate captures and the unchanged criteria.
+**EXTERNAL observation: NOT TESTED**, pending a scope image. The proposed connection was tip on D24/CN7-17 and ground on CN10-27, retaining the D24→D32 loopback. Requested initial settings were DC, ×1, 1 V/div, 200 µs/div, Single, rising edge. For this historical repeat, actual screen settings and whether the instrument used battery or USB power remain unconfirmed. Later operator-confirmed settings belong to the separate controlled study, not this old record. The scope observes the DAC/ADC node; FIR output is retained in RAM, not driven to another pin. Comparisons with/without the probe retain separate captures and unchanged criteria.
 
 ## Verification and limits
 

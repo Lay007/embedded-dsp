@@ -101,6 +101,29 @@ python experiments/000_bringup/scripts/uart.py check --clock 16 experiments/000_
 
 A complete report has DIAG, DSP, seven TIMING rows, CLOCK_CHECK and BOOT_OK. DIAG includes CPUID, device ID, revision, Flash size, clock configuration, FPU, cache state and DWT state. `reset_flags` is the raw reset-source bit mask from RCC_CSR before the firmware clears the flags. BOOT_OK reports the configured HCLK and the SysTick heartbeat timestamp.
 
+## Experiment 003 host checks
+
+Run from the repository root after changing the loopback parser or supplementary scope tooling. These checks do not access or program the board. Optional figures require `experiments/003_dac_adc/requirements-plots.txt`; live capture requires its `requirements.txt`. See the [supplementary guide](../003_dac_adc/scope_study.md) for acquisition commands.
+
+```powershell
+python experiments/003_dac_adc/scripts/generate_stimuli.py --verify
+python -m unittest discover -s experiments/003_dac_adc/scripts -v
+python experiments/003_dac_adc/scripts/analyze_loopback.py --model --output experiments/003_dac_adc/captures/model
+$bundles = "$env:LOCALAPPDATA/stm32cube/bundles"
+$env:Path = "$bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;$bundles/ninja/1.13.2+st.1/bin;$env:Path"
+cmake -S experiments/003_dac_adc -B experiments/003_dac_adc/build/target -G Ninja
+cmake --build experiments/003_dac_adc/build/target
+arm-none-eabi-size experiments/003_dac_adc/build/target/exp003_dac_adc.elf
+python tools/check_docs.py
+```
+
+For the independent offline audit use a separate Python 3.12 environment matching CI. Python 3.13 with NumPy 2.5.3 was also tested. The build above does not program Flash.
+
+```powershell
+python -m pip install numpy==1.26.4
+python experiments/003_dac_adc/scripts/audit_scope.py
+```
+
 ## Expected clock configuration
 
 | Profile | SYSCLK/HCLK | PCLK1 | PCLK2 | Flash wait states |

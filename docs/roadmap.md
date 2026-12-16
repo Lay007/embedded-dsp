@@ -23,8 +23,10 @@ The [Experiment 001 report](../experiments/001_fir/results/README.md) records th
 
 The dynamic-input check passed in [Experiment 003](../experiments/003_dac_adc/results/README.md): physical DAC/ADC loopback, complete-record numerical verification and response/delay checks on three finite captures. Its [engineering plan](../experiments/003_dac_adc/plan.md) preceded implementation; absolute analog calibration, enabled-cache tests and audio interfaces remain separate work.
 
-P0: board bring-up and pinned toolchain; DWT timing; host FIR reference and tests; CMSIS-DSP target comparison after the timing harness is validated.
+The [four-stage DSO-TC3 study](../experiments/003_dac_adc/results/scope-study/final_report.md) and [Experiment 003 audit](../experiments/003_dac_adc/audit.md) are complete. All 20 runs in one cycle passed the original gates. RMS fell below the starting level after tip and ground removal. Exact return and mechanism remain unresolved.
 
-P1: ADC/DMA streaming; FFT and spectrum analysis; numerical formats; audio interfaces.
+The next research question concerns the first sample. The [separate proposal](../experiments/003_dac_adc/startup_plan.md) first needs a readiness logging check for power-up and RESET and a frozen comparison protocol. Firmware variants require a separate contract and Flash approval. Measurements have not started.
+
+DSP priorities include FFT, numerical formats and audio interfaces.
 
 See [Issues](https://github.com/Lay007/embedded-dsp/issues) for actionable tasks. Scope and sequence may change with experimental evidence.
