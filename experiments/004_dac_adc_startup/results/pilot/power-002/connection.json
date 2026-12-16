@@ -1,0 +1,11 @@
+{
+  "operator_confirmed": true,
+  "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+  "ground": "disconnected",
+  "tip": "disconnected",
+  "board_power": "ST-LINK CN1 USB",
+  "other_board_power": false,
+  "scope_power": null,
+  "scope_position_unchanged": null,
+  "confirmation_note": "Operator confirmed only ST-LINK CN1 USB powers the board, jumper retained, DSO-TC3 tip and ground disconnected. Instrument power and position not confirmed for this session."
+}

@@ -1,0 +1,110 @@
+{
+  "events": [
+    {
+      "directory": "power-001",
+      "kind": "power",
+      "status": "FAIL",
+      "deltas": [],
+      "reason": null,
+      "runs": [],
+      "ready_observed": false,
+      "timing": {
+        "ready_to_r_seconds": null,
+        "instruction_to_confirmation_seconds": null,
+        "return_detected_to_open_seconds": null
+      },
+      "contrast": null
+    },
+    {
+      "directory": "power-002",
+      "kind": "power",
+      "status": "FAIL",
+      "deltas": [],
+      "reason": "Fresh ready not observed after operator confirmation",
+      "runs": [],
+      "ready_observed": false,
+      "timing": {
+        "ready_to_r_seconds": null,
+        "instruction_to_confirmation_seconds": 33.4136078,
+        "return_detected_to_open_seconds": 0.0027061
+      },
+      "contrast": null
+    },
+    {
+      "directory": "power-003",
+      "kind": "power",
+      "status": "FAIL",
+      "deltas": [],
+      "reason": "Fresh ready not observed after operator confirmation",
+      "runs": [],
+      "ready_observed": false,
+      "timing": {
+        "ready_to_r_seconds": null,
+        "instruction_to_confirmation_seconds": 77.2002256,
+        "return_detected_to_open_seconds": 0.002317
+      },
+      "contrast": null
+    },
+    {
+      "directory": "reset-001",
+      "kind": "reset",
+      "status": "PASS",
+      "deltas": [
+        606
+      ],
+      "reason": null,
+      "runs": [
+        {
+          "run": "run-001",
+          "acceptance": "PASS",
+          "evidence": "TARGET"
+        }
+      ],
+      "ready_observed": true,
+      "timing": {
+        "ready_to_r_seconds": 7.0618571,
+        "instruction_to_confirmation_seconds": 142.337307,
+        "return_detected_to_open_seconds": null
+      },
+      "contrast": null
+    },
+    {
+      "directory": "reset-002",
+      "kind": "reset",
+      "status": "PASS",
+      "deltas": [
+        606
+      ],
+      "reason": null,
+      "runs": [
+        {
+          "run": "run-001",
+          "acceptance": "PASS",
+          "evidence": "TARGET"
+        }
+      ],
+      "ready_observed": true,
+      "timing": {
+        "ready_to_r_seconds": 9.2844969,
+        "instruction_to_confirmation_seconds": 62.1331267,
+        "return_detected_to_open_seconds": null
+      },
+      "contrast": null
+    }
+  ],
+  "groups": {
+    "power": {
+      "events": 0,
+      "median": null,
+      "minimum": null,
+      "maximum": null
+    },
+    "reset": {
+      "events": 0,
+      "median": null,
+      "minimum": null,
+      "maximum": null
+    }
+  },
+  "limits": "Events are replicates; no causal mechanism established"
+}

@@ -1,0 +1,13 @@
+{"event": "started", "utc": "2026-12-16T14:20:53.161434+00:00", "monotonic_ns": 20757970978100, "kind": "power"}
+{"event": "port_present", "utc": "2026-12-16T14:20:53.166990+00:00", "monotonic_ns": 20757976528200, "port": "COM7"}
+{"event": "port_open_attempt", "utc": "2026-12-16T14:20:53.167042+00:00", "monotonic_ns": 20757976577800, "port": "COM7"}
+{"event": "port_opened", "utc": "2026-12-16T14:20:53.168974+00:00", "monotonic_ns": 20757978510900, "port": "COM7", "dtr_requested": false, "rts_requested": false}
+{"event": "armed", "utc": "2026-12-16T14:20:53.698914+00:00", "monotonic_ns": 20758508454100, "kind": "power"}
+{"event": "operator_instruction", "utc": "2026-12-16T14:20:53.703293+00:00", "monotonic_ns": 20758512829100, "instruction": "\u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u0435 USB ST-LINK CN1 \u043c\u0438\u043d\u0438\u043c\u0443\u043c \u043d\u0430 5 \u0441\u0435\u043a\u0443\u043d\u0434, \u0437\u0430\u0442\u0435\u043c \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u0435 CN1. \u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0435 D24/CN7-17 \u2192 D32/CN10-29, \u043d\u0430\u043a\u043e\u043d\u0435\u0447\u043d\u0438\u043a \u0438 \u0437\u0435\u043c\u043b\u044e DSO-TC3 \u043e\u0442\u043a\u043b\u044e\u0447\u0451\u043d\u043d\u044b\u043c\u0438. \u041d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u0439\u0442\u0435 RESET."}
+{"event": "port_absent", "utc": "2026-12-16T14:21:54.039582+00:00", "monotonic_ns": 20818849123300, "port": "COM7"}
+{"event": "port_present", "utc": "2026-12-16T14:22:03.693549+00:00", "monotonic_ns": 20828503092800, "port": "COM7"}
+{"event": "port_open_attempt", "utc": "2026-12-16T14:22:03.693614+00:00", "monotonic_ns": 20828503149300, "port": "COM7"}
+{"event": "port_opened", "utc": "2026-12-16T14:22:03.695867+00:00", "monotonic_ns": 20828505409800, "port": "COM7", "dtr_requested": false, "rts_requested": false}
+{"event": "operator_done_received", "utc": "2026-12-16T14:22:10.903514+00:00", "monotonic_ns": 20835713054700, "marker": {"action": "done", "utc": "2026-12-16T14:22:10.846788+00:00", "meaning": "Operator reported action completed before this host mark"}}
+{"event": "failed", "utc": "2026-12-16T14:22:25.915046+00:00", "monotonic_ns": 20850724593000, "failure_type": "ValueError", "reason": "Fresh ready not observed after operator confirmation"}
+{"event": "finished", "utc": "2026-12-16T14:22:25.915729+00:00", "monotonic_ns": 20850725271800, "status": "FAIL"}
