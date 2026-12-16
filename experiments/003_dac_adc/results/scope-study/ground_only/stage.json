@@ -1,0 +1,103 @@
+{
+  "stage": "ground_only",
+  "started_utc": "2026-12-16T12:46:32.693922+00:00",
+  "planned_repeats": 5,
+  "instruction": "Disconnect board USB. Keep D24 -> D32. Connect ONLY DSO-TC3 ground to CN10-27 / GND. Leave the tip disconnected and insulated. Use instrument battery with no USB/charger. Reconnect ST-LINK CN1 USB.",
+  "connection": {
+    "stage": "ground_only",
+    "operator_confirmed": true,
+    "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+    "board_power": "ST-LINK CN1 USB",
+    "ground": "CN10-27/GND",
+    "tip": "disconnected",
+    "power_cycled_before_stage": true,
+    "scope_power": "battery",
+    "scope_usb_connected": false,
+    "actual_scope_settings": {
+      "coupling": null,
+      "attenuation_menu": null,
+      "physical_probe_switch": null,
+      "volts_per_div": null,
+      "seconds_per_div": null,
+      "trigger_mode": null,
+      "trigger_edge": null
+    },
+    "confirmation_note": "Operator confirmed D24 -> D32 retained, only DSO-TC3 ground connected to CN10-27/GND, tip disconnected, scope on battery without USB/charger, NUCLEO powered through ST-LINK. After initial USB absence, operator confirmed USB checked/reconnected with ground_only unchanged; ST-LINK VCP was then detected. No acquisition command had been sent before that reconnect. Actual scope screen settings and photo have not been confirmed.",
+    "planned_scope_settings_not_confirmed": {
+      "coupling": "DC",
+      "attenuation_menu": "x1",
+      "physical_probe_switch": "not previously found by operator",
+      "volts_per_div": 1,
+      "seconds_per_div": 0.0002,
+      "trigger_mode": "Single",
+      "trigger_edge": "rising"
+    }
+  },
+  "provenance": {
+    "base_commit": "45745e5ac5125d9f2fcd1955679262dd1950334d",
+    "dirty": true,
+    "source_sha256": {
+      "experiments/003_dac_adc/scripts/analyze_loopback.py": "4b61bf2a7322c15b61e3a70cbef34ad98ad25272fd396f84314ac4a7f2bd7341",
+      "experiments/003_dac_adc/scripts/diagnose_scope.py": "102a1fd955a861af0ab2538693f67e91b19522ab9a647b2b3c5ffd1246337fd2",
+      "experiments/003_dac_adc/scripts/generate_stimuli.py": "ceddac254a4c9ae5c22df85fc6e0c930d56fd1f063f23cac3a8675eba593a59a",
+      "experiments/003_dac_adc/scripts/plot_loopback.py": "ccbd22c181002dc19f6aca3ab0a06e797107dcddea9004864d13a0fb0924d6af",
+      "experiments/003_dac_adc/scripts/repeat_scope.py": "74ee190553828c0a99ee3cdb3aca273bc2c44b576655d54a3b1ab9235f0a0a40",
+      "experiments/003_dac_adc/scripts/test_loopback.py": "bd3e993f5a5c3dfb68c463db94888ed62769cc1b1f59b2d26a6df4411b686ea6",
+      "experiments/003_dac_adc/scripts/test_scope.py": "b5b2330bb8bc008ed0b75c224174155a471ad2ae9b4a9a2172004e6ddaf16b9d",
+      "experiments/003_dac_adc/src/acquisition.c": "7b18ae5457ed3a64a35b0da46eef01e8a0992c6136e876084b1b9ee15db04833",
+      "experiments/003_dac_adc/src/acquisition.h": "899c2d2e3198a35d6eec8d86a5be7c1030d5c36fabd719069a750671c940f508",
+      "experiments/003_dac_adc/src/main.c": "b76cc46fd1f6729b802eea3ad84c910ff22382f6bbe62aa15799ac5c9cea70e4",
+      "experiments/003_dac_adc/contract.json": "7e4640e7035acb565c112ff0af6d17b7bf9425d8a00fe7386f35258a000d3a45",
+      "experiments/003_dac_adc/scope_plan.md": "95bde679299bbd070758e86bb34dda97e2a86555a81a0b72b23df87534dc729b",
+      "experiments/003_dac_adc/scope_plan_RU.md": "c8e4647312f1eaf276e39e7a0eaf83c21b45aa3b895f51ca45fa83be1e7b26c2",
+      "experiments/001_fir/scripts/analyze.py": "793793f743813908a6eefec04fa8cb0f1fb161f3349abcc031bc081f3fe87c08",
+      "tests/vectors/003_dac_adc/manifest.json": "035c2cd703f31f910773bd8dc975fbc9acb25ba9825883a007bc7da0a74143b4",
+      "tests/vectors/003_dac_adc/README.md": "fe39edcbfabf61d9beced1f671fd70c709125570b605c970f4573b4b818dff0e",
+      "tests/vectors/003_dac_adc/README_RU.md": "741ad32aa444efc88a61d6bb33dc176c89afbccfc6f4cee946fcf8a867429a36",
+      "tests/vectors/003_dac_adc/stimuli.h": "1cb99ad12749ca24f2b8a3a0acd69c883b2069635c41f64ec74d6049e12ca1f7",
+      "tests/vectors/003_dac_adc/stimuli.json": "179e55aa6a2a4d8aaf5f1fd52c4646bb02f52cd1fb5d57af17db3d6227ebd7ab",
+      "tests/vectors/001_fir/fixtures.h": "ee40f9cdbc84800600cef5997cc9a5834536b9606ee75133eb6bc78381ba25b7",
+      "tests/vectors/001_fir/manifest.json": "b4315ceb227bf44dbe51bdd35959f2348b31c855b4da3787cea4082118a2bcb1",
+      "tests/vectors/001_fir/README.md": "d0eb4a5ede7df36b1e0ce33a0ac5628fc4d72f424bb821d0a3227cbbdb7808b3",
+      "tests/vectors/001_fir/README_RU.md": "b0f64392cf9964f517756d50fd16d4d9a79ddcd147304caad368683c1c96b128",
+      "tests/vectors/001_fir/vectors.json": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2"
+    },
+    "firmware_verification": "Not read back; identity limited to existing UART reports",
+    "python_version": "3.13.17",
+    "flash_modified": false
+  },
+  "runs": [
+    {
+      "repetition": 1,
+      "status": "PASS",
+      "directory": "run-001",
+      "capture_error": null
+    },
+    {
+      "repetition": 2,
+      "status": "PASS",
+      "directory": "run-002",
+      "capture_error": null
+    },
+    {
+      "repetition": 3,
+      "status": "PASS",
+      "directory": "run-003",
+      "capture_error": null
+    },
+    {
+      "repetition": 4,
+      "status": "PASS",
+      "directory": "run-004",
+      "capture_error": null
+    },
+    {
+      "repetition": 5,
+      "status": "PASS",
+      "directory": "run-005",
+      "capture_error": null
+    }
+  ],
+  "completed_utc": "2026-12-16T12:48:28.413112+00:00",
+  "interrupted": false
+}

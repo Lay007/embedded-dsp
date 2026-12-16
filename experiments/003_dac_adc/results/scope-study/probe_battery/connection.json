@@ -1,0 +1,21 @@
+{
+  "stage": "probe_battery",
+  "operator_confirmed": true,
+  "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+  "board_power": "ST-LINK CN1 USB",
+  "ground": "CN10-27/GND",
+  "tip": "CN7-17/D24/PA4",
+  "power_cycled_before_stage": true,
+  "scope_power": "battery",
+  "scope_usb_connected": false,
+  "actual_scope_settings": {
+    "coupling": "DC",
+    "attenuation_menu": "x1",
+    "physical_probe_switch": null,
+    "volts_per_div": 1,
+    "seconds_per_div": 0.0002,
+    "trigger_mode": "Single",
+    "trigger_edge": "rising"
+  },
+  "confirmation_note": "Operator confirmed D24 -> D32 retained, DSO-TC3 ground at CN10-27/GND, tip at D24/CN7-17, battery power without USB/charger. Before acquisition the operator explicitly confirmed actual DC, x1 in menu, 1 V/div, 200 us/div, Single, rising edge. Board power was disconnected before connecting the tip and restored; no RESET or capture followed that power-up before this series. Actual settings are operator-reported; no screen photo has been received. A physical attenuation switch was not previously found by the operator, and its existence/position remains unverified."
+}

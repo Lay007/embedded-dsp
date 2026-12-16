@@ -1,0 +1,1481 @@
+{
+  "stages": [
+    {
+      "stage": "no_probe_before",
+      "started_utc": "2026-12-16T12:18:04.524893+00:00",
+      "connection": {
+        "stage": "no_probe_before",
+        "operator_confirmed": true,
+        "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+        "board_power": "ST-LINK CN1 USB",
+        "ground": "disconnected",
+        "tip": "disconnected",
+        "power_cycled_before_stage": true,
+        "scope_power": null,
+        "scope_usb_connected": null,
+        "actual_scope_settings": {
+          "coupling": null,
+          "attenuation_menu": null,
+          "physical_probe_switch": null,
+          "volts_per_div": null,
+          "seconds_per_div": null,
+          "trigger_mode": null,
+          "trigger_edge": null
+        },
+        "confirmation_note": "Operator confirmed board connected as instructed, D24 -> D32 jumper installed, DSO-TC3 completely disconnected. Scope power and settings not confirmed for this control stage.",
+        "planned_scope_settings_not_confirmed": {
+          "power": "battery without USB/charger",
+          "coupling": "DC",
+          "attenuation_menu": "x1",
+          "physical_probe_switch": "not previously found by operator",
+          "volts_per_div": 1,
+          "seconds_per_div": 0.0002,
+          "trigger_mode": "Single",
+          "trigger_edge": "rising"
+        }
+      },
+      "planned_repeats": 5,
+      "completed_repeats": 5,
+      "failed_runs": 0,
+      "groups": [
+        {
+          "case": "step",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.66616393602646,
+              "median": 16.80814358309887,
+              "maximum": 19.40636685265064
+            },
+            "rms_without_first": {
+              "minimum": 16.664213487565647,
+              "median": 16.808126984835024,
+              "maximum": 17.00908986366054
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.604455783421713,
+              "median": 16.62834537918222,
+              "maximum": 17.005589582250025
+            },
+            "max_abs_codes": {
+              "minimum": 32.03548177083303,
+              "median": 33.1240234375,
+              "maximum": 604.4775390625002
+            },
+            "first_adc": {
+              "minimum": 999,
+              "median": 1041,
+              "maximum": 1627
+            },
+            "first_square_fraction": {
+              "minimum": 0.00024611516826364237,
+              "median": 0.00046885434750582343,
+              "maximum": 0.2368710114589881
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 19.40636685265064,
+              "median": 19.40636685265064,
+              "maximum": 19.40636685265064
+            },
+            "rms_without_first": {
+              "minimum": 16.954939070214646,
+              "median": 16.954939070214646,
+              "maximum": 16.954939070214646
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.876476530932464,
+              "median": 16.876476530932464,
+              "maximum": 16.876476530932464
+            },
+            "max_abs_codes": {
+              "minimum": 604.4775390625002,
+              "median": 604.4775390625002,
+              "maximum": 604.4775390625002
+            },
+            "first_adc": {
+              "minimum": 1627,
+              "median": 1627,
+              "maximum": 1627
+            },
+            "first_square_fraction": {
+              "minimum": 0.2368710114589881,
+              "median": 0.2368710114589881,
+              "maximum": 0.2368710114589881
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.66616393602646,
+              "median": 16.73885009236445,
+              "maximum": 17.009586286707215
+            },
+            "rms_without_first": {
+              "minimum": 16.664213487565647,
+              "median": 16.73790504237632,
+              "maximum": 17.00908986366054
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.604455783421713,
+              "median": 16.622869013921598,
+              "maximum": 17.005589582250025
+            },
+            "max_abs_codes": {
+              "minimum": 32.03548177083303,
+              "median": 33.112304687499886,
+              "maximum": 33.75520833333303
+            },
+            "first_adc": {
+              "minimum": 999,
+              "median": 1023.0,
+              "maximum": 1045
+            },
+            "first_square_fraction": {
+              "minimum": 0.00024611516826364237,
+              "median": 0.0003856748336037826,
+              "maximum": 0.0004781306639239125
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.968880336117294,
+              "median": 17.050413240759585,
+              "maximum": 17.184538571639337
+            },
+            "rms_without_first": {
+              "minimum": 16.96612332780896,
+              "median": 17.048619356017102,
+              "maximum": 17.186607555902366
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.972771510684737,
+              "median": 17.12265494537575,
+              "maximum": 17.362471777732782
+            },
+            "max_abs_codes": {
+              "minimum": 33.839942463646366,
+              "median": 34.399311216091974,
+              "maximum": 35.27467990244463
+            },
+            "first_adc": {
+              "minimum": 2047,
+              "median": 2062,
+              "maximum": 2075
+            },
+            "first_square_fraction": {
+              "minimum": 3.3888990597213713e-06,
+              "median": 0.0001386570065906791,
+              "maximum": 0.000568983659906876
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.050413240759585,
+              "median": 17.050413240759585,
+              "maximum": 17.050413240759585
+            },
+            "rms_without_first": {
+              "minimum": 17.048619356017102,
+              "median": 17.048619356017102,
+              "maximum": 17.048619356017102
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.051723784794774,
+              "median": 17.051723784794774,
+              "maximum": 17.051723784794774
+            },
+            "max_abs_codes": {
+              "minimum": 34.667931392219316,
+              "median": 34.667931392219316,
+              "maximum": 34.667931392219316
+            },
+            "first_adc": {
+              "minimum": 2072,
+              "median": 2072,
+              "maximum": 2072
+            },
+            "first_square_fraction": {
+              "minimum": 0.0004544994488223208,
+              "median": 0.0004544994488223208,
+              "maximum": 0.0004544994488223208
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.968880336117294,
+              "median": 17.108835365533352,
+              "maximum": 17.184538571639337
+            },
+            "rms_without_first": {
+              "minimum": 16.96612332780896,
+              "median": 17.10990437365841,
+              "maximum": 17.186607555902366
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.972771510684737,
+              "median": 17.14021041657204,
+              "maximum": 17.362471777732782
+            },
+            "max_abs_codes": {
+              "minimum": 33.839942463646366,
+              "median": 34.2496711757633,
+              "maximum": 35.27467990244463
+            },
+            "first_adc": {
+              "minimum": 2047,
+              "median": 2061.0,
+              "maximum": 2075
+            },
+            "first_square_fraction": {
+              "minimum": 3.3888990597213713e-06,
+              "median": 0.00011928201846832966,
+              "maximum": 0.000568983659906876
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.004705974337263,
+              "median": 17.134491613582924,
+              "maximum": 17.442701707328084
+            },
+            "rms_without_first": {
+              "minimum": 17.006604404534453,
+              "median": 17.136360808438415,
+              "maximum": 17.441116791221404
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.066638622169144,
+              "median": 17.116894097124913,
+              "maximum": 17.4236563213874
+            },
+            "max_abs_codes": {
+              "minimum": 33.18969947147707,
+              "median": 34.17223730822889,
+              "maximum": 35.71217868016652
+            },
+            "first_adc": {
+              "minimum": 2026,
+              "median": 2044,
+              "maximum": 2082
+            },
+            "first_square_fraction": {
+              "minimum": 2.0899757206766297e-05,
+              "median": 4.861849674885339e-05,
+              "maximum": 0.0008930940414743637
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.06320207166633,
+              "median": 17.06320207166633,
+              "maximum": 17.06320207166633
+            },
+            "rms_without_first": {
+              "minimum": 17.064870514242482,
+              "median": 17.064870514242482,
+              "maximum": 17.064870514242482
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.066638622169144,
+              "median": 17.066638622169144,
+              "maximum": 17.066638622169144
+            },
+            "max_abs_codes": {
+              "minimum": 34.95316781662132,
+              "median": 34.95316781662132,
+              "maximum": 34.95316781662132
+            },
+            "first_adc": {
+              "minimum": 2042,
+              "median": 2042,
+              "maximum": 2042
+            },
+            "first_square_fraction": {
+              "minimum": 4.861849674885339e-05,
+              "median": 4.861849674885339e-05,
+              "maximum": 4.861849674885339e-05
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.004705974337263,
+              "median": 17.18911524265436,
+              "maximum": 17.442701707328084
+            },
+            "rms_without_first": {
+              "minimum": 17.006604404534453,
+              "median": 17.18725110684864,
+              "maximum": 17.441116791221404
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.076785576877647,
+              "median": 17.180535814306467,
+              "maximum": 17.4236563213874
+            },
+            "max_abs_codes": {
+              "minimum": 33.18969947147707,
+              "median": 33.928386635664424,
+              "maximum": 35.71217868016652
+            },
+            "first_adc": {
+              "minimum": 2026,
+              "median": 2049.5,
+              "maximum": 2082
+            },
+            "first_square_fraction": {
+              "minimum": 2.0899757206766297e-05,
+              "median": 0.00022590953846205453,
+              "maximum": 0.0008930940414743637
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "started_utc": "2026-12-16T12:46:32.693922+00:00",
+      "connection": {
+        "stage": "ground_only",
+        "operator_confirmed": true,
+        "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+        "board_power": "ST-LINK CN1 USB",
+        "ground": "CN10-27/GND",
+        "tip": "disconnected",
+        "power_cycled_before_stage": true,
+        "scope_power": "battery",
+        "scope_usb_connected": false,
+        "actual_scope_settings": {
+          "coupling": null,
+          "attenuation_menu": null,
+          "physical_probe_switch": null,
+          "volts_per_div": null,
+          "seconds_per_div": null,
+          "trigger_mode": null,
+          "trigger_edge": null
+        },
+        "confirmation_note": "Operator confirmed D24 -> D32 retained, only DSO-TC3 ground connected to CN10-27/GND, tip disconnected, scope on battery without USB/charger, NUCLEO powered through ST-LINK. After initial USB absence, operator confirmed USB checked/reconnected with ground_only unchanged; ST-LINK VCP was then detected. No acquisition command had been sent before that reconnect. Actual scope screen settings and photo have not been confirmed.",
+        "planned_scope_settings_not_confirmed": {
+          "coupling": "DC",
+          "attenuation_menu": "x1",
+          "physical_probe_switch": "not previously found by operator",
+          "volts_per_div": 1,
+          "seconds_per_div": 0.0002,
+          "trigger_mode": "Single",
+          "trigger_edge": "rising"
+        }
+      },
+      "planned_repeats": 5,
+      "completed_repeats": 5,
+      "failed_runs": 0,
+      "groups": [
+        {
+          "case": "step",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.753879280569663,
+              "median": 16.86897613950468,
+              "maximum": 19.675910911413045
+            },
+            "rms_without_first": {
+              "minimum": 16.750783702092583,
+              "median": 16.87062872287768,
+              "maximum": 16.916862942113447
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.62695785377607,
+              "median": 16.72821394066909,
+              "maximum": 16.762181570233714
+            },
+            "max_abs_codes": {
+              "minimum": 32.55957031250023,
+              "median": 33.6953125,
+              "maximum": 643.291015625
+            },
+            "first_adc": {
+              "minimum": 1015,
+              "median": 1042,
+              "maximum": 1665
+            },
+            "first_square_fraction": {
+              "minimum": 3.650581166403393e-05,
+              "median": 0.00037841167830449254,
+              "maximum": 0.2609668413114142
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 19.675910911413045,
+              "median": 19.675910911413045,
+              "maximum": 19.675910911413045
+            },
+            "rms_without_first": {
+              "minimum": 16.916862942113447,
+              "median": 16.916862942113447,
+              "maximum": 16.916862942113447
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.68168774179685,
+              "median": 16.68168774179685,
+              "maximum": 16.68168774179685
+            },
+            "max_abs_codes": {
+              "minimum": 643.291015625,
+              "median": 643.291015625,
+              "maximum": 643.291015625
+            },
+            "first_adc": {
+              "minimum": 1665,
+              "median": 1665,
+              "maximum": 1665
+            },
+            "first_square_fraction": {
+              "minimum": 0.2609668413114142,
+              "median": 0.2609668413114142,
+              "maximum": 0.2609668413114142
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.753879280569663,
+              "median": 16.827572301132307,
+              "maximum": 16.875068181689002
+            },
+            "rms_without_first": {
+              "minimum": 16.750783702092583,
+              "median": 16.827834962163102,
+              "maximum": 16.876820444350514
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.62695785377607,
+              "median": 16.73797394758402,
+              "maximum": 16.762181570233714
+            },
+            "max_abs_codes": {
+              "minimum": 32.55957031250023,
+              "median": 33.59716796875,
+              "maximum": 34.31608072916697
+            },
+            "first_adc": {
+              "minimum": 1015,
+              "median": 1029.0,
+              "maximum": 1048
+            },
+            "first_square_fraction": {
+              "minimum": 3.650581166403393e-05,
+              "median": 0.00021332943424686018,
+              "maximum": 0.0006135520021385915
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.89058093762872,
+              "median": 17.009217846325594,
+              "maximum": 17.322359793689234
+            },
+            "rms_without_first": {
+              "minimum": 16.887946328147642,
+              "median": 17.006868611461307,
+              "maximum": 17.324389600057025
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.84658641156842,
+              "median": 16.948852386226424,
+              "maximum": 17.283184484505433
+            },
+            "max_abs_codes": {
+              "minimum": 33.93500429474648,
+              "median": 34.21448358712223,
+              "maximum": 36.52324171504324
+            },
+            "first_adc": {
+              "minimum": 2053,
+              "median": 2074,
+              "maximum": 2077
+            },
+            "first_square_fraction": {
+              "minimum": 9.827317868492793e-06,
+              "median": 0.0005202849073169893,
+              "maximum": 0.0006283364494063605
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.002468385596313,
+              "median": 17.002468385596313,
+              "maximum": 17.002468385596313
+            },
+            "rms_without_first": {
+              "minimum": 17.00105486129221,
+              "median": 17.00105486129221,
+              "maximum": 17.00105486129221
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.84658641156842,
+              "median": 16.84658641156842,
+              "maximum": 16.84658641156842
+            },
+            "max_abs_codes": {
+              "minimum": 36.52324171504324,
+              "median": 36.52324171504324,
+              "maximum": 36.52324171504324
+            },
+            "first_adc": {
+              "minimum": 2071,
+              "median": 2071,
+              "maximum": 2071
+            },
+            "first_square_fraction": {
+              "minimum": 0.0004103659553483197,
+              "median": 0.0004103659553483197,
+              "maximum": 0.0004103659553483197
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.89058093762872,
+              "median": 17.07238193695334,
+              "maximum": 17.322359793689234
+            },
+            "rms_without_first": {
+              "minimum": 16.887946328147642,
+              "median": 17.069560908105814,
+              "maximum": 17.324389600057025
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.942243289295853,
+              "median": 17.004082284687534,
+              "maximum": 17.283184484505433
+            },
+            "max_abs_codes": {
+              "minimum": 33.93500429474648,
+              "median": 34.20343682920418,
+              "maximum": 35.19723735755497
+            },
+            "first_adc": {
+              "minimum": 2053,
+              "median": 2074.5,
+              "maximum": 2077
+            },
+            "first_square_fraction": {
+              "minimum": 9.827317868492793e-06,
+              "median": 0.0005381435095278139,
+              "maximum": 0.0006283364494063605
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.114622070747103,
+              "median": 17.338066432745173,
+              "maximum": 17.558035389634437
+            },
+            "rms_without_first": {
+              "minimum": 17.116550818933028,
+              "median": 17.339870474241536,
+              "maximum": 17.559979892156946
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.031856602736017,
+              "median": 17.29871847846007,
+              "maximum": 17.50966454868226
+            },
+            "max_abs_codes": {
+              "minimum": 33.850050765001015,
+              "median": 34.546021436906585,
+              "maximum": 36.487648227616546
+            },
+            "first_adc": {
+              "minimum": 2043,
+              "median": 2055,
+              "maximum": 2074
+            },
+            "first_square_fraction": {
+              "minimum": 1.879110262470105e-05,
+              "median": 3.607879795574808e-05,
+              "maximum": 0.000489735837517162
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.316367210040532,
+              "median": 17.316367210040532,
+              "maximum": 17.316367210040532
+            },
+            "rms_without_first": {
+              "minimum": 17.318056094541564,
+              "median": 17.318056094541564,
+              "maximum": 17.318056094541564
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.29871847846007,
+              "median": 17.29871847846007,
+              "maximum": 17.29871847846007
+            },
+            "max_abs_codes": {
+              "minimum": 34.546021436906585,
+              "median": 34.546021436906585,
+              "maximum": 34.546021436906585
+            },
+            "first_adc": {
+              "minimum": 2057,
+              "median": 2057,
+              "maximum": 2057
+            },
+            "first_square_fraction": {
+              "minimum": 4.91165192488191e-05,
+              "median": 4.91165192488191e-05,
+              "maximum": 4.91165192488191e-05
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 17.114622070747103,
+              "median": 17.366534361349665,
+              "maximum": 17.558035389634437
+            },
+            "rms_without_first": {
+              "minimum": 17.116550818933028,
+              "median": 17.366368023347057,
+              "maximum": 17.559979892156946
+            },
+            "analysis_rms_codes": {
+              "minimum": 17.031856602736017,
+              "median": 17.31213373682457,
+              "maximum": 17.50966454868226
+            },
+            "max_abs_codes": {
+              "minimum": 33.850050765001015,
+              "median": 34.43591351953046,
+              "maximum": 36.487648227616546
+            },
+            "first_adc": {
+              "minimum": 2043,
+              "median": 2050.0,
+              "maximum": 2074
+            },
+            "first_square_fraction": {
+              "minimum": 1.879110262470105e-05,
+              "median": 2.9383460215633566e-05,
+              "maximum": 0.000489735837517162
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "started_utc": "2026-12-16T13:00:54.108059+00:00",
+      "connection": {
+        "stage": "probe_battery",
+        "operator_confirmed": true,
+        "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+        "board_power": "ST-LINK CN1 USB",
+        "ground": "CN10-27/GND",
+        "tip": "CN7-17/D24/PA4",
+        "power_cycled_before_stage": true,
+        "scope_power": "battery",
+        "scope_usb_connected": false,
+        "actual_scope_settings": {
+          "coupling": "DC",
+          "attenuation_menu": "x1",
+          "physical_probe_switch": null,
+          "volts_per_div": 1,
+          "seconds_per_div": 0.0002,
+          "trigger_mode": "Single",
+          "trigger_edge": "rising"
+        },
+        "confirmation_note": "Operator confirmed D24 -> D32 retained, DSO-TC3 ground at CN10-27/GND, tip at D24/CN7-17, battery power without USB/charger. Before acquisition the operator explicitly confirmed actual DC, x1 in menu, 1 V/div, 200 us/div, Single, rising edge. Board power was disconnected before connecting the tip and restored; no RESET or capture followed that power-up before this series. Actual settings are operator-reported; no screen photo has been received. A physical attenuation switch was not previously found by the operator, and its existence/position remains unverified."
+      },
+      "planned_repeats": 5,
+      "completed_repeats": 5,
+      "failed_runs": 0,
+      "groups": [
+        {
+          "case": "step",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.289527869440597,
+              "median": 27.50168373848851,
+              "maximum": 31.20206045271454
+            },
+            "rms_without_first": {
+              "minimum": 27.27298897349862,
+              "median": 27.503198895663964,
+              "maximum": 29.508128744788312
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.222397100661073,
+              "median": 27.628086107578525,
+              "maximum": 29.620397876474414
+            },
+            "max_abs_codes": {
+              "minimum": 76.56998697916697,
+              "median": 129.10546875,
+              "maximum": 649.6914062500002
+            },
+            "first_adc": {
+              "minimum": 1002,
+              "median": 1068,
+              "maximum": 1673
+            },
+            "first_square_fraction": {
+              "minimum": 0.00013397798872515638,
+              "median": 0.0006794071062833396,
+              "maximum": 0.10584924107838309
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 31.20206045271454,
+              "median": 31.20206045271454,
+              "maximum": 31.20206045271454
+            },
+            "rms_without_first": {
+              "minimum": 29.508128744788312,
+              "median": 29.508128744788312,
+              "maximum": 29.508128744788312
+            },
+            "analysis_rms_codes": {
+              "minimum": 29.620397876474414,
+              "median": 29.620397876474414,
+              "maximum": 29.620397876474414
+            },
+            "max_abs_codes": {
+              "minimum": 649.6914062500002,
+              "median": 649.6914062500002,
+              "maximum": 649.6914062500002
+            },
+            "first_adc": {
+              "minimum": 1673,
+              "median": 1673,
+              "maximum": 1673
+            },
+            "first_square_fraction": {
+              "minimum": 0.10584924107838309,
+              "median": 0.10584924107838309,
+              "maximum": 0.10584924107838309
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.289527869440597,
+              "median": 27.40097893414545,
+              "maximum": 28.912641752681413
+            },
+            "rms_without_first": {
+              "minimum": 27.27298897349862,
+              "median": 27.398764740224696,
+              "maximum": 28.912352891926602
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.222397100661073,
+              "median": 27.439277827718065,
+              "maximum": 29.074141273051914
+            },
+            "max_abs_codes": {
+              "minimum": 76.56998697916697,
+              "median": 112.12841796875,
+              "maximum": 131.103515625
+            },
+            "first_adc": {
+              "minimum": 1002,
+              "median": 1060.5,
+              "maximum": 1089
+            },
+            "first_square_fraction": {
+              "minimum": 0.00013397798872515638,
+              "median": 0.00047176218812048504,
+              "maximum": 0.0014555831758409005
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.582530173606706,
+              "median": 27.823925244604993,
+              "maximum": 30.029292996730494
+            },
+            "rms_without_first": {
+              "minimum": 27.58367696432849,
+              "median": 27.817834102493638,
+              "maximum": 30.032958748367786
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.389934492818952,
+              "median": 28.003807863562717,
+              "maximum": 30.06962611818112
+            },
+            "max_abs_codes": {
+              "minimum": 100.65321064633349,
+              "median": 115.6314288486169,
+              "maximum": 124.97328663692088
+            },
+            "first_adc": {
+              "minimum": 2002,
+              "median": 2049,
+              "maximum": 2088
+            },
+            "first_square_fraction": {
+              "minimum": 4.02815151166665e-08,
+              "median": 0.0001610057878089562,
+              "maximum": 0.0006818206717063541
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 29.62653332351856,
+              "median": 29.62653332351856,
+              "maximum": 29.62653332351856
+            },
+            "rms_without_first": {
+              "minimum": 29.628190748662565,
+              "median": 29.628190748662565,
+              "maximum": 29.628190748662565
+            },
+            "analysis_rms_codes": {
+              "minimum": 29.694574691044814,
+              "median": 29.694574691044814,
+              "maximum": 29.694574691044814
+            },
+            "max_abs_codes": {
+              "minimum": 115.6314288486169,
+              "median": 115.6314288486169,
+              "maximum": 115.6314288486169
+            },
+            "first_adc": {
+              "minimum": 2027,
+              "median": 2027,
+              "maximum": 2027
+            },
+            "first_square_fraction": {
+              "minimum": 0.0001322769228765133,
+              "median": 0.0001322769228765133,
+              "maximum": 0.0001322769228765133
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.582530173606706,
+              "median": 27.740577844955425,
+              "maximum": 30.029292996730494
+            },
+            "rms_without_first": {
+              "minimum": 27.58367696432849,
+              "median": 27.735920772536694,
+              "maximum": 30.032958748367786
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.389934492818952,
+              "median": 27.821198141217177,
+              "maximum": 30.06962611818112
+            },
+            "max_abs_codes": {
+              "minimum": 100.65321064633349,
+              "median": 113.51365866678566,
+              "maximum": 124.97328663692088
+            },
+            "first_adc": {
+              "minimum": 2002,
+              "median": 2060.0,
+              "maximum": 2088
+            },
+            "first_square_fraction": {
+              "minimum": 4.02815151166665e-08,
+              "median": 0.00031907178777972723,
+              "maximum": 0.0006818206717063541
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.66046180801316,
+              "median": 27.849381705266804,
+              "maximum": 30.292834073751145
+            },
+            "rms_without_first": {
+              "minimum": 27.662107402842445,
+              "median": 27.85274026221259,
+              "maximum": 30.29543310751417
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.594041006344163,
+              "median": 27.7474382117443,
+              "maximum": 30.399457600318847
+            },
+            "max_abs_codes": {
+              "minimum": 91.86417958839525,
+              "median": 125.75138318830841,
+              "maximum": 131.69457297475287
+            },
+            "first_adc": {
+              "minimum": 2032,
+              "median": 2060,
+              "maximum": 2069
+            },
+            "first_square_fraction": {
+              "minimum": 2.9906068099737387e-06,
+              "median": 6.728955247862654e-05,
+              "maximum": 0.00012518078820308837
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.803417548091502,
+              "median": 27.803417548091502,
+              "maximum": 27.803417548091502
+            },
+            "rms_without_first": {
+              "minimum": 27.805876571830225,
+              "median": 27.805876571830225,
+              "maximum": 27.805876571830225
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.594041006344163,
+              "median": 27.594041006344163,
+              "maximum": 27.594041006344163
+            },
+            "max_abs_codes": {
+              "minimum": 125.75138318830841,
+              "median": 125.75138318830841,
+              "maximum": 125.75138318830841
+            },
+            "first_adc": {
+              "minimum": 2064,
+              "median": 2064,
+              "maximum": 2064
+            },
+            "first_square_fraction": {
+              "minimum": 6.728955247862654e-05,
+              "median": 6.728955247862654e-05,
+              "maximum": 6.728955247862654e-05
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 27.66046180801316,
+              "median": 27.868270807852852,
+              "maximum": 30.292834073751145
+            },
+            "rms_without_first": {
+              "minimum": 27.662107402842445,
+              "median": 27.871387571556205,
+              "maximum": 30.29543310751417
+            },
+            "analysis_rms_codes": {
+              "minimum": 27.605187571647175,
+              "median": 27.843260593044555,
+              "maximum": 30.399457600318847
+            },
+            "max_abs_codes": {
+              "minimum": 91.86417958839525,
+              "median": 112.76049077511698,
+              "maximum": 131.69457297475287
+            },
+            "first_adc": {
+              "minimum": 2032,
+              "median": 2053.0,
+              "maximum": 2069
+            },
+            "first_square_fraction": {
+              "minimum": 2.9906068099737387e-06,
+              "median": 5.528778399255034e-05,
+              "maximum": 0.00012518078820308837
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_after",
+      "started_utc": "2026-12-16T13:17:29.619353+00:00",
+      "connection": {
+        "stage": "no_probe_after",
+        "operator_confirmed": true,
+        "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+        "board_power": "ST-LINK CN1 USB",
+        "ground": "disconnected",
+        "tip": "disconnected",
+        "power_cycled_before_stage": true,
+        "scope_power": "battery",
+        "scope_usb_connected": false,
+        "actual_scope_settings": {
+          "coupling": "DC",
+          "attenuation_menu": "x1",
+          "physical_probe_switch": null,
+          "volts_per_div": 1,
+          "seconds_per_div": 0.0002,
+          "trigger_mode": "Single",
+          "trigger_edge": "rising"
+        },
+        "scope_remains_on": true,
+        "scope_position_unchanged": true,
+        "confirmation_note": "After the exact operator instruction, the operator confirmed board power disconnected before removing both DSO-TC3 tip from D24 and ground from CN10-27/GND; D24 -> D32 retained; power restored through ST-LINK CN1, with no subsequent RESET or capture. DSO-TC3 remains switched on, battery powered without USB/charger, at the same position and with the previously confirmed DC, x1 menu, 1 V/div, 200 us/div, Single, rising-edge settings. These are operator-reported conditions; no screen photo or independent physical attenuation verification is available."
+      },
+      "planned_repeats": 5,
+      "completed_repeats": 5,
+      "failed_runs": 0,
+      "groups": [
+        {
+          "case": "step",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.367443522816048,
+              "median": 15.635116885177034,
+              "maximum": 18.294720938542817
+            },
+            "rms_without_first": {
+              "minimum": 15.367248457525841,
+              "median": 15.587590395643035,
+              "maximum": 15.701735490769206
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.19418191808913,
+              "median": 15.523236307599051,
+              "maximum": 15.594388304451051
+            },
+            "max_abs_codes": {
+              "minimum": 38.86816406249977,
+              "median": 46.38053385416697,
+              "maximum": 613.1425781250002
+            },
+            "first_adc": {
+              "minimum": 995,
+              "median": 1046,
+              "maximum": 1636
+            },
+            "first_square_fraction": {
+              "minimum": 0.000269521089725317,
+              "median": 0.0007040936385686692,
+              "maximum": 0.2742277654024189
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 18.294720938542817,
+              "median": 18.294720938542817,
+              "maximum": 18.294720938542817
+            },
+            "rms_without_first": {
+              "minimum": 15.587590395643035,
+              "median": 15.587590395643035,
+              "maximum": 15.587590395643035
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.545704703104285,
+              "median": 15.545704703104285,
+              "maximum": 15.545704703104285
+            },
+            "max_abs_codes": {
+              "minimum": 613.1425781250002,
+              "median": 613.1425781250002,
+              "maximum": 613.1425781250002
+            },
+            "first_adc": {
+              "minimum": 1636,
+              "median": 1636,
+              "maximum": 1636
+            },
+            "first_square_fraction": {
+              "minimum": 0.2742277654024189,
+              "median": 0.2742277654024189,
+              "maximum": 0.2742277654024189
+            }
+          }
+        },
+        {
+          "case": "step",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.367443522816048,
+              "median": 15.511426654324744,
+              "maximum": 15.704288197923727
+            },
+            "rms_without_first": {
+              "minimum": 15.367248457525841,
+              "median": 15.507324521170345,
+              "maximum": 15.701735490769206
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.19418191808913,
+              "median": 15.364592088823695,
+              "maximum": 15.594388304451051
+            },
+            "max_abs_codes": {
+              "minimum": 38.86816406249977,
+              "median": 43.41910807291697,
+              "maximum": 47.56640625
+            },
+            "first_adc": {
+              "minimum": 995,
+              "median": 1042.0,
+              "maximum": 1051
+            },
+            "first_square_fraction": {
+              "minimum": 0.000269521089725317,
+              "median": 0.0006366126542963143,
+              "maximum": 0.0008405343504339912
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.723715295302377,
+              "median": 15.851271689098512,
+              "maximum": 16.02426795740887
+            },
+            "rms_without_first": {
+              "minimum": 15.72196427733655,
+              "median": 15.85017439477714,
+              "maximum": 16.02009911947955
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.69102111332088,
+              "median": 15.770677076657062,
+              "maximum": 16.111504135017917
+            },
+            "max_abs_codes": {
+              "minimum": 43.10710693266083,
+              "median": 46.58035041665221,
+              "maximum": 51.00708547456611
+            },
+            "first_adc": {
+              "minimum": 2027,
+              "median": 2069,
+              "maximum": 2079
+            },
+            "first_square_fraction": {
+              "minimum": 1.1389010341540979e-05,
+              "median": 0.00046679703464126655,
+              "maximum": 0.0008622565927482683
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.851271689098512,
+              "median": 15.851271689098512,
+              "maximum": 15.851271689098512
+            },
+            "rms_without_first": {
+              "minimum": 15.85017439477714,
+              "median": 15.85017439477714,
+              "maximum": 15.85017439477714
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.770677076657062,
+              "median": 15.770677076657062,
+              "maximum": 15.770677076657062
+            },
+            "max_abs_codes": {
+              "minimum": 45.505963600738596,
+              "median": 45.505963600738596,
+              "maximum": 45.505963600738596
+            },
+            "first_adc": {
+              "minimum": 2069,
+              "median": 2069,
+              "maximum": 2069
+            },
+            "first_square_fraction": {
+              "minimum": 0.0003825507763473112,
+              "median": 0.0003825507763473112,
+              "maximum": 0.0003825507763473112
+            }
+          }
+        },
+        {
+          "case": "tone_1k",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.723715295302377,
+              "median": 15.836326400165227,
+              "maximum": 16.02426795740887
+            },
+            "rms_without_first": {
+              "minimum": 15.72196427733655,
+              "median": 15.834795193380664,
+              "maximum": 16.02009911947955
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.69102111332088,
+              "median": 15.833197981857836,
+              "maximum": 16.111504135017917
+            },
+            "max_abs_codes": {
+              "minimum": 43.10710693266083,
+              "median": 48.19676852604971,
+              "maximum": 51.00708547456611
+            },
+            "first_adc": {
+              "minimum": 2027,
+              "median": 2065.5,
+              "maximum": 2079
+            },
+            "first_square_fraction": {
+              "minimum": 1.1389010341540979e-05,
+              "median": 0.0006155292589329023,
+              "maximum": 0.0008622565927482683
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "all",
+          "count": 5,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.97316851724183,
+              "median": 16.02888462815478,
+              "maximum": 16.114928158890674
+            },
+            "rms_without_first": {
+              "minimum": 15.969160919400183,
+              "median": 16.029002898509965,
+              "maximum": 16.11159040602102
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.961676553091625,
+              "median": 16.11985957455115,
+              "maximum": 16.19398846111551
+            },
+            "max_abs_codes": {
+              "minimum": 45.66262161174245,
+              "median": 46.993498674102284,
+              "maximum": 49.87646532228018
+            },
+            "first_adc": {
+              "minimum": 2065,
+              "median": 2074,
+              "maximum": 2077
+            },
+            "first_square_fraction": {
+              "minimum": 0.00022938701992326543,
+              "median": 0.0006006867807381726,
+              "maximum": 0.00074574640199644
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "first",
+          "count": 1,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 16.02888462815478,
+              "median": 16.02888462815478,
+              "maximum": 16.02888462815478
+            },
+            "rms_without_first": {
+              "minimum": 16.029002898509965,
+              "median": 16.029002898509965,
+              "maximum": 16.029002898509965
+            },
+            "analysis_rms_codes": {
+              "minimum": 16.168224488084604,
+              "median": 16.168224488084604,
+              "maximum": 16.168224488084604
+            },
+            "max_abs_codes": {
+              "minimum": 45.66262161174245,
+              "median": 45.66262161174245,
+              "maximum": 45.66262161174245
+            },
+            "first_adc": {
+              "minimum": 2065,
+              "median": 2065,
+              "maximum": 2065
+            },
+            "first_square_fraction": {
+              "minimum": 0.00022938701992326543,
+              "median": 0.00022938701992326543,
+              "maximum": 0.00022938701992326543
+            }
+          }
+        },
+        {
+          "case": "two_tone",
+          "group": "subsequent",
+          "count": 4,
+          "metrics": {
+            "rms_codes": {
+              "minimum": 15.97316851724183,
+              "median": 16.039415731263283,
+              "maximum": 16.114928158890674
+            },
+            "rms_without_first": {
+              "minimum": 15.969160919400183,
+              "median": 16.037424343619048,
+              "maximum": 16.11159040602102
+            },
+            "analysis_rms_codes": {
+              "minimum": 15.961676553091625,
+              "median": 16.10320288308717,
+              "maximum": 16.19398846111551
+            },
+            "max_abs_codes": {
+              "minimum": 45.785178253147706,
+              "median": 47.961305393290786,
+              "maximum": 49.87646532228018
+            },
+            "first_adc": {
+              "minimum": 2069,
+              "median": 2075.0,
+              "maximum": 2077
+            },
+            "first_square_fraction": {
+              "minimum": 0.0003846759137288371,
+              "median": 0.0006294634879745066,
+              "maximum": 0.00074574640199644
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "complete_ordered_cycle": true,
+  "pending_stages": [],
+  "excluded": [],
+  "limits": "Repeated finite bursts, not independent samples; assess power-cycle startup and drift; no causal or calibrated noise claim"
+}

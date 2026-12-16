@@ -1,0 +1,31 @@
+{
+  "stage": "no_probe_before",
+  "operator_confirmed": true,
+  "loopback": "CN7-17/D24/PA4 -> CN10-29/D32/PA0",
+  "board_power": "ST-LINK CN1 USB",
+  "ground": "disconnected",
+  "tip": "disconnected",
+  "power_cycled_before_stage": true,
+  "scope_power": null,
+  "scope_usb_connected": null,
+  "actual_scope_settings": {
+    "coupling": null,
+    "attenuation_menu": null,
+    "physical_probe_switch": null,
+    "volts_per_div": null,
+    "seconds_per_div": null,
+    "trigger_mode": null,
+    "trigger_edge": null
+  },
+  "confirmation_note": "Operator confirmed board connected as instructed, D24 -> D32 jumper installed, DSO-TC3 completely disconnected. Scope power and settings not confirmed for this control stage.",
+  "planned_scope_settings_not_confirmed": {
+    "power": "battery without USB/charger",
+    "coupling": "DC",
+    "attenuation_menu": "x1",
+    "physical_probe_switch": "not previously found by operator",
+    "volts_per_div": 1,
+    "seconds_per_div": 0.0002,
+    "trigger_mode": "Single",
+    "trigger_edge": "rising"
+  }
+}

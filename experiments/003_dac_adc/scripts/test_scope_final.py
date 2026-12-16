@@ -1,10 +1,11 @@
 import cmath
+import json
 import math
 from pathlib import Path
 import tempfile
 import unittest
 
-from finalize_scope_study import finalize, periodogram, power_change, power_metrics, summarize_group
+from finalize_scope_study import finalize, load_stage, periodogram, power_change, power_metrics, summarize_group
 
 
 class FinalScopeTests(unittest.TestCase):
@@ -58,6 +59,36 @@ class FinalScopeTests(unittest.TestCase):
         self.assertLess(info['parseval_relative_error'], 1e-12)
         with self.assertRaises(ValueError):
             periodogram([1, 2])
+
+    def test_reject_duplicate_directory_before_aggregating(self):
+        source = Path(__file__).resolve().parents[1] / 'results/scope-study/no_probe_before'
+        info = json.loads((source / 'stage.json').read_bytes())
+        info['runs'][1]['directory'] = 'run-001'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for i in range(1, 6):
+                (root / f'run-{i:03d}').mkdir()
+            (root / 'stage.json').write_text(json.dumps(info))
+            with self.assertRaisesRegex(ValueError, 'distinct'):
+                load_stage(root)
+
+    def test_reject_wrong_repetition_time_or_missing_hash(self):
+        source = Path(__file__).resolve().parents[1] / 'results/scope-study/no_probe_before'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for i in range(1, 6):
+                (root / f'run-{i:03d}').mkdir()
+            for name in ('stage.json', 'connection.json'):
+                (root / name).write_bytes((source / name).read_bytes())
+            for field, value, message in [('repetition', 2, 'connection'), ('artifact_sha256', {}, 'inventory'),
+                                          ('completed_utc', '2000-01-01T00:00:00+00:00', 'chronology')]:
+                with self.subTest(field=field):
+                    name = 'run-001/run.json'
+                    run = json.loads((source / name).read_bytes())
+                    run[field] = value
+                    (root / name).write_text(json.dumps(run))
+                    with self.assertRaisesRegex(ValueError, message):
+                        load_stage(root)
 
     def test_missing_stages_are_rejected_before_output_creation(self):
         with tempfile.TemporaryDirectory() as folder:

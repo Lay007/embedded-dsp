@@ -1,0 +1,128 @@
+{
+  "runs": 20,
+  "files": 320,
+  "passed": true,
+  "checks": [
+    {
+      "stage": "no_probe_before",
+      "run": "run-001",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_before",
+      "run": "run-002",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_before",
+      "run": "run-003",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_before",
+      "run": "run-004",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_before",
+      "run": "run-005",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "ground_only",
+      "run": "run-001",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "ground_only",
+      "run": "run-002",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "ground_only",
+      "run": "run-003",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "ground_only",
+      "run": "run-004",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "ground_only",
+      "run": "run-005",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "probe_battery",
+      "run": "run-001",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "probe_battery",
+      "run": "run-002",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "probe_battery",
+      "run": "run-003",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "probe_battery",
+      "run": "run-004",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "probe_battery",
+      "run": "run-005",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_after",
+      "run": "run-001",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_after",
+      "run": "run-002",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_after",
+      "run": "run-003",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_after",
+      "run": "run-004",
+      "files": 16,
+      "mismatches": []
+    },
+    {
+      "stage": "no_probe_after",
+      "run": "run-005",
+      "files": 16,
+      "mismatches": []
+    }
+  ],
+  "scope": "Byte comparison of recomputed diagnostic JSON and CSV; rendered figure bytes are not required to match"
+}

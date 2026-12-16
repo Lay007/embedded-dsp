@@ -1,0 +1,4151 @@
+{
+  "window": {
+    "start": 1024,
+    "stop": 4096,
+    "samples": 3072
+  },
+  "method": "Per-run late residual at unchanged full-record fit; linear-interpolated quantiles; pointwise medians across repetitions 2..5, no sample pooling",
+  "spectrum": "Existing mean-removed symmetric Hann one-sided peak amplitude, FFT=4096, nominal Fs=48000; medians are descriptive, not a pooled physical spectrum",
+  "source_diagnostic_sha256": {
+    "no_probe_before/run-001/run.json": "f1c77a88a0af835c7d4ab2fca8b3e746405133f83daa964e4d56c84afd98a2cf",
+    "no_probe_before/run-001/diagnostic.json": "9c397cadbf68d1b18d91bae422ad2b98fce9ae51d300568d21652f3bac058a1e",
+    "no_probe_before/run-002/run.json": "8671af683c9015ef82cdf56727a665cc7874a5879c7eb850aed584ddbcf3a3ed",
+    "no_probe_before/run-002/diagnostic.json": "cf132ba7e67d1e8c9b3ee570d4945a14dae295fd01c9188170ab4e4ff9efe4d9",
+    "no_probe_before/run-003/run.json": "2da5de1f61fe3937affb40cc749d67064eaa1d06203e748049efbbd020557726",
+    "no_probe_before/run-003/diagnostic.json": "16ba465b82d13118cb3c179fae26a5f8040cef5faf50f03249eef738be8b5f45",
+    "no_probe_before/run-004/run.json": "34eaa0e0f6de9ff0facdd488b4a8074996181792da69fbe6dded7f4b9d706255",
+    "no_probe_before/run-004/diagnostic.json": "40709f0b7c421fcec81c0197295ceb26024571badd0d226ca72d675c0143b2fc",
+    "no_probe_before/run-005/run.json": "f80679a575f684fcbdeb9bb17662e5359256eb4e30aad799b36fd5da85036610",
+    "no_probe_before/run-005/diagnostic.json": "9c2b71a94468518758424e87851766fbfab2d9fb55615b747d19212b92df22e1",
+    "ground_only/run-001/run.json": "9cfcea430c2d9198ed117efd5c44f45f3ec22e7aaae434a72044f1064bfb4000",
+    "ground_only/run-001/diagnostic.json": "1684f594d635ac3c3742e48a0801cdcc0824ee72b1aaf27b80697201d0dd9605",
+    "ground_only/run-002/run.json": "e4810e066710991077cf927690abee4e47f4a5decc44e21ffabea71dc6bd5205",
+    "ground_only/run-002/diagnostic.json": "42d22fe4a91213c9d0549a1c6775f0a77e6229dfe496f0cc6a334047dd59f763",
+    "ground_only/run-003/run.json": "045abf9a0aed9b37893e75be4e5f7f70a505e3bbcfd725954eb6db362bb1f986",
+    "ground_only/run-003/diagnostic.json": "6ead0a8a1341d961fe82739498f76fc706010f3926dd78a278318c605fe1c179",
+    "ground_only/run-004/run.json": "b4fa9165059ac73e292f9f5a6d1a02372803fb9821fd252a59b6a2cadf970531",
+    "ground_only/run-004/diagnostic.json": "eff7c1a46fcc5082fb28ccb92a92dcf4d25d39253347d9026dbdee24c58b6d18",
+    "ground_only/run-005/run.json": "09c79fc90246dfafcea49ef5e2d637803b41076d8b28226ffb4f8d763bc8e408",
+    "ground_only/run-005/diagnostic.json": "bd81c9b19c6fcd80ed3407e3e5768eb51e5174807c41f62f1c7993c3f169227c",
+    "probe_battery/run-001/run.json": "bee2266d11cf705fd2e234cd55296bb04c012cfae90b820ecf6ec2683384f18e",
+    "probe_battery/run-001/diagnostic.json": "28994009e1909feb09d2ccf6f881d8341a4128b2c630a88fb03fd7e301b454cb",
+    "probe_battery/run-002/run.json": "a0fe01eee0260dd2aceab0ad13b7615c1e10a8eab8f2ba30bfb1fd1e7185d0f2",
+    "probe_battery/run-002/diagnostic.json": "be8ff3b2051c6a25e251edfdf49af1dabc94eb835d1d61e662a90ded366c71ef",
+    "probe_battery/run-003/run.json": "733330221ebb70ec22920e205bb3f05ba0b798c22e04f4293194d4284ebd4a85",
+    "probe_battery/run-003/diagnostic.json": "a5a60d35c2085dc8355e9f5c03fef38ce0d47c25992fb73dc17f661d94b0a8d4",
+    "probe_battery/run-004/run.json": "eb94174da24989413011b6f70f95d773e603cd7b7a58fea150883f43fce43497",
+    "probe_battery/run-004/diagnostic.json": "7eba869fb0f3c629e8f9d32b7e75b22e067ededeafa927322ca6ddf0eba3ec18",
+    "probe_battery/run-005/run.json": "b47d7c7a7e0d5cc26a1f833b9a526e65ac3eb347b3c3b20a6ef470b91c8b3d9d",
+    "probe_battery/run-005/diagnostic.json": "26c091c063906652de1548ddbee6e1ebc57cc26ba8c2257e2052be30aeb5d1ee"
+  },
+  "analysis_script_sha256": "766e361ca899ca0cffc59025c8df5f051c33a50cda10b80a2e1e0b528fe73214",
+  "runs": [
+    {
+      "stage": "no_probe_before",
+      "repetition": 1,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 3.0316490059097606e-13,
+        "rms_codes": 16.876476530932464,
+        "std_codes": 16.876476530932464,
+        "minimum_codes": -31.57845052083303,
+        "maximum_codes": 33.42154947916697,
+        "max_abs_codes": 33.42154947916697
+      },
+      "quantiles_codes": {
+        "0.01": -28.57845052083303,
+        "0.05": -26.57845052083303,
+        "0.5": -0.5784505208330302,
+        "0.95": 24.42154947916697,
+        "0.99": 27.711549479166933
+      },
+      "abs_p95_codes": 27.42154947916697,
+      "abs_p99_codes": 29.57845052083303,
+      "spectrum_largest_bins": [
+        {
+          "bin": 774,
+          "frequency_hz_nominal": 9070.3125,
+          "amplitude_codes": 1.9845192768628377
+        },
+        {
+          "bin": 773,
+          "frequency_hz_nominal": 9058.59375,
+          "amplitude_codes": 1.8858240034249842
+        },
+        {
+          "bin": 17,
+          "frequency_hz_nominal": 199.21875,
+          "amplitude_codes": 1.885320011934932
+        },
+        {
+          "bin": 5,
+          "frequency_hz_nominal": 58.59375,
+          "amplitude_codes": 1.864492013637455
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 1.847510667963613
+        },
+        {
+          "bin": 467,
+          "frequency_hz_nominal": 5472.65625,
+          "amplitude_codes": 1.8231082558983744
+        },
+        {
+          "bin": 775,
+          "frequency_hz_nominal": 9082.03125,
+          "amplitude_codes": 1.8185448652840028
+        },
+        {
+          "bin": 974,
+          "frequency_hz_nominal": 11414.0625,
+          "amplitude_codes": 1.769955992899664
+        },
+        {
+          "bin": 16,
+          "frequency_hz_nominal": 187.5,
+          "amplitude_codes": 1.7271370077379375
+        },
+        {
+          "bin": 1633,
+          "frequency_hz_nominal": 19136.71875,
+          "amplitude_codes": 1.717656411408171
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 1,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.17888770529722345,
+        "rms_codes": 17.051723784794774,
+        "std_codes": 17.050785413635037,
+        "minimum_codes": -34.667931392219316,
+        "maximum_codes": 33.96428042379148,
+        "max_abs_codes": 34.667931392219316
+      },
+      "quantiles_codes": {
+        "0.01": -29.565321204571127,
+        "0.05": -26.4780853782097,
+        "0.5": 0.6271887669413445,
+        "0.95": 26.6590747195105,
+        "0.99": 29.540801795750667
+      },
+      "abs_p95_codes": 28.156436475780083,
+      "abs_p99_codes": 30.52341000116553,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1963,
+          "frequency_hz_nominal": 23003.90625,
+          "amplitude_codes": 1.881524252004645
+        },
+        {
+          "bin": 1606,
+          "frequency_hz_nominal": 18820.3125,
+          "amplitude_codes": 1.8712571444047439
+        },
+        {
+          "bin": 513,
+          "frequency_hz_nominal": 6011.71875,
+          "amplitude_codes": 1.8568591694268135
+        },
+        {
+          "bin": 1317,
+          "frequency_hz_nominal": 15433.59375,
+          "amplitude_codes": 1.799541036407403
+        },
+        {
+          "bin": 272,
+          "frequency_hz_nominal": 3187.5,
+          "amplitude_codes": 1.7878870928564443
+        },
+        {
+          "bin": 79,
+          "frequency_hz_nominal": 925.78125,
+          "amplitude_codes": 1.7868457175103785
+        },
+        {
+          "bin": 1332,
+          "frequency_hz_nominal": 15609.375,
+          "amplitude_codes": 1.765297858875107
+        },
+        {
+          "bin": 451,
+          "frequency_hz_nominal": 5285.15625,
+          "amplitude_codes": 1.7454436258469792
+        },
+        {
+          "bin": 1333,
+          "frequency_hz_nominal": 15621.09375,
+          "amplitude_codes": 1.7222016416090693
+        },
+        {
+          "bin": 1768,
+          "frequency_hz_nominal": 20718.75,
+          "amplitude_codes": 1.688346652640864
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 1,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.08910727525605466,
+        "rms_codes": 17.066638622169144,
+        "std_codes": 17.066405999893824,
+        "minimum_codes": -34.95316781662132,
+        "maximum_codes": 34.39828209658799,
+        "max_abs_codes": 34.95316781662132
+      },
+      "quantiles_codes": {
+        "0.01": -30.47393976097337,
+        "0.05": -27.443888417693074,
+        "0.5": 0.5213416957711843,
+        "0.95": 25.542091814122614,
+        "0.99": 28.808193220024428
+      },
+      "abs_p95_codes": 28.310302697633617,
+      "abs_p99_codes": 30.70558899699908,
+      "spectrum_largest_bins": [
+        {
+          "bin": 989,
+          "frequency_hz_nominal": 11589.84375,
+          "amplitude_codes": 2.3088421028684567
+        },
+        {
+          "bin": 187,
+          "frequency_hz_nominal": 2191.40625,
+          "amplitude_codes": 2.026564602068684
+        },
+        {
+          "bin": 89,
+          "frequency_hz_nominal": 1042.96875,
+          "amplitude_codes": 1.993487492000945
+        },
+        {
+          "bin": 1245,
+          "frequency_hz_nominal": 14589.84375,
+          "amplitude_codes": 1.9256322857789023
+        },
+        {
+          "bin": 1963,
+          "frequency_hz_nominal": 23003.90625,
+          "amplitude_codes": 1.904948189443976
+        },
+        {
+          "bin": 1116,
+          "frequency_hz_nominal": 13078.125,
+          "amplitude_codes": 1.856410371910544
+        },
+        {
+          "bin": 1244,
+          "frequency_hz_nominal": 14578.125,
+          "amplitude_codes": 1.8402883683987727
+        },
+        {
+          "bin": 990,
+          "frequency_hz_nominal": 11601.5625,
+          "amplitude_codes": 1.8316452949653172
+        },
+        {
+          "bin": 1962,
+          "frequency_hz_nominal": 22992.1875,
+          "amplitude_codes": 1.823535790291672
+        },
+        {
+          "bin": 188,
+          "frequency_hz_nominal": 2203.125,
+          "amplitude_codes": 1.8123712676725139
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 2,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 3.0316490059097606e-13,
+        "rms_codes": 16.62834537918222,
+        "std_codes": 16.628345379182218,
+        "minimum_codes": -31.65755208333303,
+        "maximum_codes": 30.34244791666697,
+        "max_abs_codes": 31.65755208333303
+      },
+      "quantiles_codes": {
+        "0.01": -27.65755208333303,
+        "0.05": -25.65755208333303,
+        "0.5": 0.34244791666696983,
+        "0.95": 25.34244791666697,
+        "0.99": 28.34244791666697
+      },
+      "abs_p95_codes": 27.34244791666697,
+      "abs_p99_codes": 29.34244791666697,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1068,
+          "frequency_hz_nominal": 12515.625,
+          "amplitude_codes": 2.2950210271762477
+        },
+        {
+          "bin": 615,
+          "frequency_hz_nominal": 7207.03125,
+          "amplitude_codes": 2.077212737100213
+        },
+        {
+          "bin": 1113,
+          "frequency_hz_nominal": 13042.96875,
+          "amplitude_codes": 2.002052962887491
+        },
+        {
+          "bin": 616,
+          "frequency_hz_nominal": 7218.75,
+          "amplitude_codes": 1.9395112062498483
+        },
+        {
+          "bin": 1069,
+          "frequency_hz_nominal": 12527.34375,
+          "amplitude_codes": 1.9008457492902318
+        },
+        {
+          "bin": 512,
+          "frequency_hz_nominal": 6000.0,
+          "amplitude_codes": 1.8596627128677958
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 1.8252221570290283
+        },
+        {
+          "bin": 1840,
+          "frequency_hz_nominal": 21562.5,
+          "amplitude_codes": 1.7966218566306653
+        },
+        {
+          "bin": 147,
+          "frequency_hz_nominal": 1722.65625,
+          "amplitude_codes": 1.7646212928137173
+        },
+        {
+          "bin": 522,
+          "frequency_hz_nominal": 6117.1875,
+          "amplitude_codes": 1.7178630633640855
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 2,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.09518143306442539,
+        "rms_codes": 17.12265494537575,
+        "std_codes": 17.12239039600489,
+        "minimum_codes": -34.399311216091974,
+        "maximum_codes": 31.497541696715643,
+        "max_abs_codes": 34.399311216091974
+      },
+      "quantiles_codes": {
+        "0.01": -30.15066348240646,
+        "0.05": -27.127228818708534,
+        "0.5": 0.4975416967156434,
+        "0.95": 25.902974640540606,
+        "0.99": 29.162950319836032
+      },
+      "abs_p95_codes": 28.16799064818864,
+      "abs_p99_codes": 30.430091081837585,
+      "spectrum_largest_bins": [
+        {
+          "bin": 465,
+          "frequency_hz_nominal": 5449.21875,
+          "amplitude_codes": 2.145519525140829
+        },
+        {
+          "bin": 1739,
+          "frequency_hz_nominal": 20378.90625,
+          "amplitude_codes": 2.0147325996249563
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 1.997405390221021
+        },
+        {
+          "bin": 1472,
+          "frequency_hz_nominal": 17250.0,
+          "amplitude_codes": 1.992993736741971
+        },
+        {
+          "bin": 1068,
+          "frequency_hz_nominal": 12515.625,
+          "amplitude_codes": 1.9655062761634885
+        },
+        {
+          "bin": 91,
+          "frequency_hz_nominal": 1066.40625,
+          "amplitude_codes": 1.924459923924851
+        },
+        {
+          "bin": 464,
+          "frequency_hz_nominal": 5437.5,
+          "amplitude_codes": 1.9187267896018763
+        },
+        {
+          "bin": 1212,
+          "frequency_hz_nominal": 14203.125,
+          "amplitude_codes": 1.8822002370602726
+        },
+        {
+          "bin": 1402,
+          "frequency_hz_nominal": 16429.6875,
+          "amplitude_codes": 1.8664698320292223
+        },
+        {
+          "bin": 1740,
+          "frequency_hz_nominal": 20390.625,
+          "amplitude_codes": 1.8279870225818988
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 2,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.09655353953483352,
+        "rms_codes": 17.116894097124913,
+        "std_codes": 17.11662177376695,
+        "minimum_codes": -35.71217868016652,
+        "maximum_codes": 32.652225585083215,
+        "max_abs_codes": 35.71217868016652
+      },
+      "quantiles_codes": {
+        "0.01": -31.045200067929525,
+        "0.05": -27.522999563536814,
+        "0.5": 0.5249012806084465,
+        "0.95": 25.591923022965148,
+        "0.99": 28.652225585083215
+      },
+      "abs_p95_codes": 28.47225894294254,
+      "abs_p99_codes": 31.396360926624766,
+      "spectrum_largest_bins": [
+        {
+          "bin": 204,
+          "frequency_hz_nominal": 2390.625,
+          "amplitude_codes": 1.9826213085565338
+        },
+        {
+          "bin": 1877,
+          "frequency_hz_nominal": 21996.09375,
+          "amplitude_codes": 1.919157765227998
+        },
+        {
+          "bin": 212,
+          "frequency_hz_nominal": 2484.375,
+          "amplitude_codes": 1.8298192831577478
+        },
+        {
+          "bin": 213,
+          "frequency_hz_nominal": 2496.09375,
+          "amplitude_codes": 1.8282743758508009
+        },
+        {
+          "bin": 1309,
+          "frequency_hz_nominal": 15339.84375,
+          "amplitude_codes": 1.792198214803519
+        },
+        {
+          "bin": 1876,
+          "frequency_hz_nominal": 21984.375,
+          "amplitude_codes": 1.78837960624664
+        },
+        {
+          "bin": 1093,
+          "frequency_hz_nominal": 12808.59375,
+          "amplitude_codes": 1.7719837466620223
+        },
+        {
+          "bin": 1060,
+          "frequency_hz_nominal": 12421.875,
+          "amplitude_codes": 1.7031980932368125
+        },
+        {
+          "bin": 1085,
+          "frequency_hz_nominal": 12714.84375,
+          "amplitude_codes": 1.7024992171750555
+        },
+        {
+          "bin": 1712,
+          "frequency_hz_nominal": 20062.5,
+          "amplitude_codes": 1.6337346111145847
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 3,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 3.0316490059097606e-13,
+        "rms_codes": 17.005589582250025,
+        "std_codes": 17.005589582250025,
+        "minimum_codes": -33.75520833333303,
+        "maximum_codes": 32.24479166666697,
+        "max_abs_codes": 33.75520833333303
+      },
+      "quantiles_codes": {
+        "0.01": -28.75520833333303,
+        "0.05": -26.75520833333303,
+        "0.5": 0.24479166666696983,
+        "0.95": 24.694791666666788,
+        "0.99": 27.24479166666697
+      },
+      "abs_p95_codes": 27.24479166666697,
+      "abs_p99_codes": 29.24479166666697,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 2.2243549725887757
+        },
+        {
+          "bin": 806,
+          "frequency_hz_nominal": 9445.3125,
+          "amplitude_codes": 1.9503798486413
+        },
+        {
+          "bin": 373,
+          "frequency_hz_nominal": 4371.09375,
+          "amplitude_codes": 1.9096674939875475
+        },
+        {
+          "bin": 1717,
+          "frequency_hz_nominal": 20121.09375,
+          "amplitude_codes": 1.86098011740571
+        },
+        {
+          "bin": 782,
+          "frequency_hz_nominal": 9164.0625,
+          "amplitude_codes": 1.855328947062226
+        },
+        {
+          "bin": 372,
+          "frequency_hz_nominal": 4359.375,
+          "amplitude_codes": 1.8546930265226522
+        },
+        {
+          "bin": 1088,
+          "frequency_hz_nominal": 12750.0,
+          "amplitude_codes": 1.8384452170354275
+        },
+        {
+          "bin": 446,
+          "frequency_hz_nominal": 5226.5625,
+          "amplitude_codes": 1.8238616976729434
+        },
+        {
+          "bin": 1185,
+          "frequency_hz_nominal": 13886.71875,
+          "amplitude_codes": 1.7626508464197708
+        },
+        {
+          "bin": 807,
+          "frequency_hz_nominal": 9457.03125,
+          "amplitude_codes": 1.7463773555776454
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 3,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.21409399468695275,
+        "rms_codes": 17.15776588776833,
+        "std_codes": 17.156430107132007,
+        "minimum_codes": -32.87017305893937,
+        "maximum_codes": 33.839942463646366,
+        "max_abs_codes": 33.839942463646366
+      },
+      "quantiles_codes": {
+        "0.01": -30.588010829505038,
+        "0.05": -27.160057536353634,
+        "0.5": 0.17366829272975792,
+        "0.95": 25.970267295875693,
+        "0.99": 28.66391973248983
+      },
+      "abs_p95_codes": 28.17248973333335,
+      "abs_p99_codes": 30.831827753325307,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1573,
+          "frequency_hz_nominal": 18433.59375,
+          "amplitude_codes": 1.8563787384235468
+        },
+        {
+          "bin": 1316,
+          "frequency_hz_nominal": 15421.875,
+          "amplitude_codes": 1.8466993543245847
+        },
+        {
+          "bin": 84,
+          "frequency_hz_nominal": 984.375,
+          "amplitude_codes": 1.8224853296403494
+        },
+        {
+          "bin": 695,
+          "frequency_hz_nominal": 8144.53125,
+          "amplitude_codes": 1.8130361099607248
+        },
+        {
+          "bin": 694,
+          "frequency_hz_nominal": 8132.8125,
+          "amplitude_codes": 1.782132132690315
+        },
+        {
+          "bin": 1834,
+          "frequency_hz_nominal": 21492.1875,
+          "amplitude_codes": 1.780572837397748
+        },
+        {
+          "bin": 1833,
+          "frequency_hz_nominal": 21480.46875,
+          "amplitude_codes": 1.7476313343480778
+        },
+        {
+          "bin": 70,
+          "frequency_hz_nominal": 820.3125,
+          "amplitude_codes": 1.7442824912598351
+        },
+        {
+          "bin": 1567,
+          "frequency_hz_nominal": 18363.28125,
+          "amplitude_codes": 1.675499513529073
+        },
+        {
+          "bin": 1159,
+          "frequency_hz_nominal": 13582.03125,
+          "amplitude_codes": 1.6554131273322013
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 3,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.06994225710953117,
+        "rms_codes": 17.076785576877647,
+        "std_codes": 17.076642343251407,
+        "minimum_codes": -33.18969947147707,
+        "maximum_codes": 33.03027011535187,
+        "max_abs_codes": 33.18969947147707
+      },
+      "quantiles_codes": {
+        "0.01": -29.96972988464813,
+        "0.05": -26.96164574771608,
+        "0.5": 0.29180078813999444,
+        "0.95": 26.352906979251625,
+        "0.99": 29.5471226299951
+      },
+      "abs_p95_codes": 28.31249230526701,
+      "abs_p99_codes": 30.49904782112593,
+      "spectrum_largest_bins": [
+        {
+          "bin": 683,
+          "frequency_hz_nominal": 8003.90625,
+          "amplitude_codes": 1.9991888426545397
+        },
+        {
+          "bin": 408,
+          "frequency_hz_nominal": 4781.25,
+          "amplitude_codes": 1.8564597186172709
+        },
+        {
+          "bin": 1003,
+          "frequency_hz_nominal": 11753.90625,
+          "amplitude_codes": 1.834242740951232
+        },
+        {
+          "bin": 1245,
+          "frequency_hz_nominal": 14589.84375,
+          "amplitude_codes": 1.739777987454898
+        },
+        {
+          "bin": 2008,
+          "frequency_hz_nominal": 23531.25,
+          "amplitude_codes": 1.730128009778419
+        },
+        {
+          "bin": 409,
+          "frequency_hz_nominal": 4792.96875,
+          "amplitude_codes": 1.7272954056668168
+        },
+        {
+          "bin": 1718,
+          "frequency_hz_nominal": 20132.8125,
+          "amplitude_codes": 1.7160574650967668
+        },
+        {
+          "bin": 684,
+          "frequency_hz_nominal": 8015.625,
+          "amplitude_codes": 1.6967071020275122
+        },
+        {
+          "bin": 871,
+          "frequency_hz_nominal": 10207.03125,
+          "amplitude_codes": 1.6625053928589981
+        },
+        {
+          "bin": 1246,
+          "frequency_hz_nominal": 14601.5625,
+          "amplitude_codes": 1.6624179659341722
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 4,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -3.0316490059097606e-13,
+        "rms_codes": 16.617392648660974,
+        "std_codes": 16.617392648660978,
+        "minimum_codes": -30.96451822916697,
+        "maximum_codes": 32.03548177083303,
+        "max_abs_codes": 32.03548177083303
+      },
+      "quantiles_codes": {
+        "0.01": -28.96451822916697,
+        "0.05": -25.96451822916697,
+        "0.5": 0.03548177083303017,
+        "0.95": 25.03548177083303,
+        "0.99": 29.03548177083303
+      },
+      "abs_p95_codes": 27.03548177083303,
+      "abs_p99_codes": 29.03548177083303,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 2.167385486759608
+        },
+        {
+          "bin": 1141,
+          "frequency_hz_nominal": 13371.09375,
+          "amplitude_codes": 2.0829766384938484
+        },
+        {
+          "bin": 1065,
+          "frequency_hz_nominal": 12480.46875,
+          "amplitude_codes": 1.9876484360765605
+        },
+        {
+          "bin": 433,
+          "frequency_hz_nominal": 5074.21875,
+          "amplitude_codes": 1.9582928692960115
+        },
+        {
+          "bin": 1521,
+          "frequency_hz_nominal": 17824.21875,
+          "amplitude_codes": 1.9495982016266042
+        },
+        {
+          "bin": 1142,
+          "frequency_hz_nominal": 13382.8125,
+          "amplitude_codes": 1.885994462462391
+        },
+        {
+          "bin": 484,
+          "frequency_hz_nominal": 5671.875,
+          "amplitude_codes": 1.798178820052159
+        },
+        {
+          "bin": 1064,
+          "frequency_hz_nominal": 12468.75,
+          "amplitude_codes": 1.7125118629044391
+        },
+        {
+          "bin": 485,
+          "frequency_hz_nominal": 5683.59375,
+          "amplitude_codes": 1.6922052287209757
+        },
+        {
+          "bin": 1522,
+          "frequency_hz_nominal": 17835.9375,
+          "amplitude_codes": 1.672846347879162
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 4,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.003600701115847945,
+        "rms_codes": 16.972771510684737,
+        "std_codes": 16.972771128748036,
+        "minimum_codes": -33.51261183199972,
+        "maximum_codes": 35.27467990244463,
+        "max_abs_codes": 35.27467990244463
+      },
+      "quantiles_codes": {
+        "0.01": -29.971165843627205,
+        "0.05": -26.991813808523194,
+        "0.5": 0.677722498608091,
+        "0.95": 25.851246711684553,
+        "0.99": 28.86682585299462
+      },
+      "abs_p95_codes": 28.132213278623794,
+      "abs_p99_codes": 30.315520627855058,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 2.760357836421474
+        },
+        {
+          "bin": 887,
+          "frequency_hz_nominal": 10394.53125,
+          "amplitude_codes": 2.145689100728284
+        },
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 2.08171474193555
+        },
+        {
+          "bin": 1068,
+          "frequency_hz_nominal": 12515.625,
+          "amplitude_codes": 2.0330744411055353
+        },
+        {
+          "bin": 1921,
+          "frequency_hz_nominal": 22511.71875,
+          "amplitude_codes": 1.9408953711737902
+        },
+        {
+          "bin": 1605,
+          "frequency_hz_nominal": 18808.59375,
+          "amplitude_codes": 1.9003248639982846
+        },
+        {
+          "bin": 886,
+          "frequency_hz_nominal": 10382.8125,
+          "amplitude_codes": 1.8754427479738058
+        },
+        {
+          "bin": 683,
+          "frequency_hz_nominal": 8003.90625,
+          "amplitude_codes": 1.7902966952894712
+        },
+        {
+          "bin": 888,
+          "frequency_hz_nominal": 10406.25,
+          "amplitude_codes": 1.7643362809675416
+        },
+        {
+          "bin": 1922,
+          "frequency_hz_nominal": 22523.4375,
+          "amplitude_codes": 1.76002797010943
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 4,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.1377708779176364,
+        "rms_codes": 17.4236563213874,
+        "std_codes": 17.423111627692137,
+        "minimum_codes": -32.81463407315596,
+        "maximum_codes": 33.96411714291571,
+        "max_abs_codes": 33.96411714291571
+      },
+      "quantiles_codes": {
+        "0.01": -30.36254697241376,
+        "0.05": -27.172237308228887,
+        "0.5": -0.4845737086379813,
+        "0.95": 26.236826045204907,
+        "0.99": 29.46537600713691
+      },
+      "abs_p95_codes": 28.51884769438677,
+      "abs_p99_codes": 30.721570705011164,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1091,
+          "frequency_hz_nominal": 12785.15625,
+          "amplitude_codes": 1.999823313244387
+        },
+        {
+          "bin": 1232,
+          "frequency_hz_nominal": 14437.5,
+          "amplitude_codes": 1.9986744689149267
+        },
+        {
+          "bin": 124,
+          "frequency_hz_nominal": 1453.125,
+          "amplitude_codes": 1.9297271313260431
+        },
+        {
+          "bin": 94,
+          "frequency_hz_nominal": 1101.5625,
+          "amplitude_codes": 1.9293478149745944
+        },
+        {
+          "bin": 1231,
+          "frequency_hz_nominal": 14425.78125,
+          "amplitude_codes": 1.9180228147711589
+        },
+        {
+          "bin": 129,
+          "frequency_hz_nominal": 1511.71875,
+          "amplitude_codes": 1.8935086573578161
+        },
+        {
+          "bin": 1090,
+          "frequency_hz_nominal": 12773.4375,
+          "amplitude_codes": 1.868224352087665
+        },
+        {
+          "bin": 1965,
+          "frequency_hz_nominal": 23027.34375,
+          "amplitude_codes": 1.8596271333562109
+        },
+        {
+          "bin": 239,
+          "frequency_hz_nominal": 2800.78125,
+          "amplitude_codes": 1.856022167332659
+        },
+        {
+          "bin": 1103,
+          "frequency_hz_nominal": 12925.78125,
+          "amplitude_codes": 1.8463918459737048
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 5,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 16.604455783421713,
+        "std_codes": 16.604455783421713,
+        "minimum_codes": -31.76953125,
+        "maximum_codes": 31.23046875,
+        "max_abs_codes": 31.76953125
+      },
+      "quantiles_codes": {
+        "0.01": -28.76953125,
+        "0.05": -25.76953125,
+        "0.5": -0.76953125,
+        "0.95": 24.23046875,
+        "0.99": 28.23046875
+      },
+      "abs_p95_codes": 27.23046875,
+      "abs_p99_codes": 29.76953125,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 2.1588163911599247
+        },
+        {
+          "bin": 1168,
+          "frequency_hz_nominal": 13687.5,
+          "amplitude_codes": 2.0939767039149184
+        },
+        {
+          "bin": 1169,
+          "frequency_hz_nominal": 13699.21875,
+          "amplitude_codes": 2.004479361908327
+        },
+        {
+          "bin": 717,
+          "frequency_hz_nominal": 8402.34375,
+          "amplitude_codes": 1.9878440501642334
+        },
+        {
+          "bin": 217,
+          "frequency_hz_nominal": 2542.96875,
+          "amplitude_codes": 1.9019967064585632
+        },
+        {
+          "bin": 1771,
+          "frequency_hz_nominal": 20753.90625,
+          "amplitude_codes": 1.8623139990706483
+        },
+        {
+          "bin": 1772,
+          "frequency_hz_nominal": 20765.625,
+          "amplitude_codes": 1.8458617284460341
+        },
+        {
+          "bin": 1152,
+          "frequency_hz_nominal": 13500.0,
+          "amplitude_codes": 1.8308618922536475
+        },
+        {
+          "bin": 635,
+          "frequency_hz_nominal": 7441.40625,
+          "amplitude_codes": 1.8210218026807494
+        },
+        {
+          "bin": 1109,
+          "frequency_hz_nominal": 12996.09375,
+          "amplitude_codes": 1.7929406584506355
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 5,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.12998541163991226,
+        "rms_codes": 17.362471777732782,
+        "std_codes": 17.36198519828099,
+        "minimum_codes": -34.04697135060792,
+        "maximum_codes": 34.10003113543462,
+        "max_abs_codes": 34.10003113543462
+      },
+      "quantiles_codes": {
+        "0.01": -30.208671385715057,
+        "0.05": -27.0241314379919,
+        "0.5": 0.3624621841456701,
+        "0.95": 26.11159823892577,
+        "0.99": 29.474301368783223
+      },
+      "abs_p95_codes": 28.36204377465126,
+      "abs_p99_codes": 30.820858138804414,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 2.5606484483058347
+        },
+        {
+          "bin": 1379,
+          "frequency_hz_nominal": 16160.15625,
+          "amplitude_codes": 2.3204153957397793
+        },
+        {
+          "bin": 1378,
+          "frequency_hz_nominal": 16148.4375,
+          "amplitude_codes": 2.075829958101869
+        },
+        {
+          "bin": 1152,
+          "frequency_hz_nominal": 13500.0,
+          "amplitude_codes": 2.06489994648748
+        },
+        {
+          "bin": 1380,
+          "frequency_hz_nominal": 16171.875,
+          "amplitude_codes": 2.018667631359867
+        },
+        {
+          "bin": 1430,
+          "frequency_hz_nominal": 16757.8125,
+          "amplitude_codes": 1.983328377119031
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 1.9732613536775827
+        },
+        {
+          "bin": 1065,
+          "frequency_hz_nominal": 12480.46875,
+          "amplitude_codes": 1.9149025685321284
+        },
+        {
+          "bin": 224,
+          "frequency_hz_nominal": 2625.0,
+          "amplitude_codes": 1.8659505747607588
+        },
+        {
+          "bin": 1429,
+          "frequency_hz_nominal": 16746.09375,
+          "amplitude_codes": 1.8650486095053218
+        }
+      ]
+    },
+    {
+      "stage": "no_probe_before",
+      "repetition": 5,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.2744978261633359,
+        "rms_codes": 17.244177531488024,
+        "std_codes": 17.24199262501025,
+        "minimum_codes": -33.68453596309996,
+        "maximum_codes": 32.113905764616675,
+        "max_abs_codes": 33.68453596309996
+      },
+      "quantiles_codes": {
+        "0.01": -30.753905417498885,
+        "0.05": -27.418188162094147,
+        "0.5": -0.3883804801706674,
+        "0.95": 26.061812268279684,
+        "0.99": 29.111424390158785
+      },
+      "abs_p95_codes": 28.379609176434098,
+      "abs_p99_codes": 31.07753824665776,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1254,
+          "frequency_hz_nominal": 14695.3125,
+          "amplitude_codes": 2.313588578464447
+        },
+        {
+          "bin": 1025,
+          "frequency_hz_nominal": 12011.71875,
+          "amplitude_codes": 2.293213772339024
+        },
+        {
+          "bin": 1462,
+          "frequency_hz_nominal": 17132.8125,
+          "amplitude_codes": 2.269301253533343
+        },
+        {
+          "bin": 1253,
+          "frequency_hz_nominal": 14683.59375,
+          "amplitude_codes": 2.136172911687218
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 2.037289244880567
+        },
+        {
+          "bin": 1171,
+          "frequency_hz_nominal": 13722.65625,
+          "amplitude_codes": 1.9923972601994355
+        },
+        {
+          "bin": 1408,
+          "frequency_hz_nominal": 16500.0,
+          "amplitude_codes": 1.9638931983063788
+        },
+        {
+          "bin": 1172,
+          "frequency_hz_nominal": 13734.375,
+          "amplitude_codes": 1.8564799521687723
+        },
+        {
+          "bin": 1409,
+          "frequency_hz_nominal": 16511.71875,
+          "amplitude_codes": 1.8369466048434981
+        },
+        {
+          "bin": 1843,
+          "frequency_hz_nominal": 21597.65625,
+          "amplitude_codes": 1.819722732048467
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 1,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 16.68168774179685,
+        "std_codes": 16.68168774179685,
+        "minimum_codes": -32.9697265625,
+        "maximum_codes": 30.0302734375,
+        "max_abs_codes": 32.9697265625
+      },
+      "quantiles_codes": {
+        "0.01": -28.9697265625,
+        "0.05": -25.9697265625,
+        "0.5": -0.9697265625,
+        "0.95": 24.0302734375,
+        "0.99": 27.0302734375
+      },
+      "abs_p95_codes": 26.9697265625,
+      "abs_p99_codes": 28.9697265625,
+      "spectrum_largest_bins": [
+        {
+          "bin": 697,
+          "frequency_hz_nominal": 8167.96875,
+          "amplitude_codes": 2.1583119399897446
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 1.9378504347003747
+        },
+        {
+          "bin": 506,
+          "frequency_hz_nominal": 5929.6875,
+          "amplitude_codes": 1.882182111888903
+        },
+        {
+          "bin": 698,
+          "frequency_hz_nominal": 8179.6875,
+          "amplitude_codes": 1.8429966538804712
+        },
+        {
+          "bin": 1889,
+          "frequency_hz_nominal": 22136.71875,
+          "amplitude_codes": 1.7851376600105469
+        },
+        {
+          "bin": 1752,
+          "frequency_hz_nominal": 20531.25,
+          "amplitude_codes": 1.7710058490261356
+        },
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 1.7653845963604538
+        },
+        {
+          "bin": 507,
+          "frequency_hz_nominal": 5941.40625,
+          "amplitude_codes": 1.7597790016138188
+        },
+        {
+          "bin": 941,
+          "frequency_hz_nominal": 11027.34375,
+          "amplitude_codes": 1.7593131459518907
+        },
+        {
+          "bin": 764,
+          "frequency_hz_nominal": 8953.125,
+          "amplitude_codes": 1.735025255532597
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 1,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.052465371319016185,
+        "rms_codes": 16.84658641156842,
+        "std_codes": 16.846504714843793,
+        "minimum_codes": -36.52324171504324,
+        "maximum_codes": 33.81311214932043,
+        "max_abs_codes": 36.52324171504324
+      },
+      "quantiles_codes": {
+        "0.01": -29.69948278466336,
+        "0.05": -26.703614598947752,
+        "0.5": 0.47675828495675887,
+        "0.95": 25.49877489431092,
+        "0.99": 28.8876904132522
+      },
+      "abs_p95_codes": 27.89579437863792,
+      "abs_p99_codes": 30.488504398062215,
+      "spectrum_largest_bins": [
+        {
+          "bin": 523,
+          "frequency_hz_nominal": 6128.90625,
+          "amplitude_codes": 1.931386995742826
+        },
+        {
+          "bin": 1244,
+          "frequency_hz_nominal": 14578.125,
+          "amplitude_codes": 1.9019637617956253
+        },
+        {
+          "bin": 524,
+          "frequency_hz_nominal": 6140.625,
+          "amplitude_codes": 1.890359158713232
+        },
+        {
+          "bin": 1122,
+          "frequency_hz_nominal": 13148.4375,
+          "amplitude_codes": 1.8888274727913004
+        },
+        {
+          "bin": 138,
+          "frequency_hz_nominal": 1617.1875,
+          "amplitude_codes": 1.8509674330204515
+        },
+        {
+          "bin": 99,
+          "frequency_hz_nominal": 1160.15625,
+          "amplitude_codes": 1.8275384832643
+        },
+        {
+          "bin": 1634,
+          "frequency_hz_nominal": 19148.4375,
+          "amplitude_codes": 1.8173539489178314
+        },
+        {
+          "bin": 1892,
+          "frequency_hz_nominal": 22171.875,
+          "amplitude_codes": 1.7904904843783978
+        },
+        {
+          "bin": 100,
+          "frequency_hz_nominal": 1171.875,
+          "amplitude_codes": 1.747477046055263
+        },
+        {
+          "bin": 379,
+          "frequency_hz_nominal": 4441.40625,
+          "amplitude_codes": 1.7462463780283066
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 1,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.09279711356856997,
+        "rms_codes": 17.29871847846007,
+        "std_codes": 17.298469576605015,
+        "minimum_codes": -33.178292651761694,
+        "maximum_codes": 31.76695075940188,
+        "max_abs_codes": 33.178292651761694
+      },
+      "quantiles_codes": {
+        "0.01": -30.326640812999827,
+        "0.05": -27.22663911768266,
+        "0.5": 0.37942969223286127,
+        "0.95": 25.736834635541836,
+        "0.99": 28.791105056109856
+      },
+      "abs_p95_codes": 28.197688470716336,
+      "abs_p99_codes": 30.70321028569161,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1872,
+          "frequency_hz_nominal": 21937.5,
+          "amplitude_codes": 2.0701902085958923
+        },
+        {
+          "bin": 892,
+          "frequency_hz_nominal": 10453.125,
+          "amplitude_codes": 2.0149921298226556
+        },
+        {
+          "bin": 893,
+          "frequency_hz_nominal": 10464.84375,
+          "amplitude_codes": 1.8768009806434085
+        },
+        {
+          "bin": 1142,
+          "frequency_hz_nominal": 13382.8125,
+          "amplitude_codes": 1.860710011544294
+        },
+        {
+          "bin": 189,
+          "frequency_hz_nominal": 2214.84375,
+          "amplitude_codes": 1.850177425527024
+        },
+        {
+          "bin": 1873,
+          "frequency_hz_nominal": 21949.21875,
+          "amplitude_codes": 1.8417730636190184
+        },
+        {
+          "bin": 1273,
+          "frequency_hz_nominal": 14917.96875,
+          "amplitude_codes": 1.8381166977833334
+        },
+        {
+          "bin": 481,
+          "frequency_hz_nominal": 5636.71875,
+          "amplitude_codes": 1.8376317134851938
+        },
+        {
+          "bin": 190,
+          "frequency_hz_nominal": 2226.5625,
+          "amplitude_codes": 1.8271292828989798
+        },
+        {
+          "bin": 433,
+          "frequency_hz_nominal": 5074.21875,
+          "amplitude_codes": 1.8230756486487925
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 2,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 3.0316490059097606e-13,
+        "rms_codes": 16.62695785377607,
+        "std_codes": 16.62695785377607,
+        "minimum_codes": -31.75130208333303,
+        "maximum_codes": 30.24869791666697,
+        "max_abs_codes": 31.75130208333303
+      },
+      "quantiles_codes": {
+        "0.01": -28.75130208333303,
+        "0.05": -25.75130208333303,
+        "0.5": 0.24869791666696983,
+        "0.95": 24.24869791666697,
+        "0.99": 27.24869791666697
+      },
+      "abs_p95_codes": 27.24869791666697,
+      "abs_p99_codes": 28.895546874999855,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1761,
+          "frequency_hz_nominal": 20636.71875,
+          "amplitude_codes": 2.015362290143717
+        },
+        {
+          "bin": 1061,
+          "frequency_hz_nominal": 12433.59375,
+          "amplitude_codes": 1.9341058082700784
+        },
+        {
+          "bin": 354,
+          "frequency_hz_nominal": 4148.4375,
+          "amplitude_codes": 1.907443748832481
+        },
+        {
+          "bin": 1624,
+          "frequency_hz_nominal": 19031.25,
+          "amplitude_codes": 1.8605984090712224
+        },
+        {
+          "bin": 748,
+          "frequency_hz_nominal": 8765.625,
+          "amplitude_codes": 1.8562063702196536
+        },
+        {
+          "bin": 29,
+          "frequency_hz_nominal": 339.84375,
+          "amplitude_codes": 1.8486586027355267
+        },
+        {
+          "bin": 1880,
+          "frequency_hz_nominal": 22031.25,
+          "amplitude_codes": 1.8435249734811876
+        },
+        {
+          "bin": 353,
+          "frequency_hz_nominal": 4136.71875,
+          "amplitude_codes": 1.8428670675689458
+        },
+        {
+          "bin": 1607,
+          "frequency_hz_nominal": 18832.03125,
+          "amplitude_codes": 1.8419262622389692
+        },
+        {
+          "bin": 1881,
+          "frequency_hz_nominal": 22042.96875,
+          "amplitude_codes": 1.8060490369469948
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 2,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.06224033152492344,
+        "rms_codes": 16.942243289295853,
+        "std_codes": 16.9421289634692,
+        "minimum_codes": -33.05226739827731,
+        "maximum_codes": 31.765313154045998,
+        "max_abs_codes": 33.05226739827731
+      },
+      "quantiles_codes": {
+        "0.01": -29.594221745938526,
+        "0.05": -26.557499990092367,
+        "0.5": 0.05856004493534783,
+        "0.95": 25.410349355528297,
+        "0.99": 28.693800438352614
+      },
+      "abs_p95_codes": 27.71406870701219,
+      "abs_p99_codes": 30.103757576009002,
+      "spectrum_largest_bins": [
+        {
+          "bin": 760,
+          "frequency_hz_nominal": 8906.25,
+          "amplitude_codes": 1.8793888711819275
+        },
+        {
+          "bin": 1315,
+          "frequency_hz_nominal": 15410.15625,
+          "amplitude_codes": 1.801672712543891
+        },
+        {
+          "bin": 1339,
+          "frequency_hz_nominal": 15691.40625,
+          "amplitude_codes": 1.7628119504319038
+        },
+        {
+          "bin": 1403,
+          "frequency_hz_nominal": 16441.40625,
+          "amplitude_codes": 1.7406751362374726
+        },
+        {
+          "bin": 433,
+          "frequency_hz_nominal": 5074.21875,
+          "amplitude_codes": 1.717889860286411
+        },
+        {
+          "bin": 1910,
+          "frequency_hz_nominal": 22382.8125,
+          "amplitude_codes": 1.6581869083081906
+        },
+        {
+          "bin": 959,
+          "frequency_hz_nominal": 11238.28125,
+          "amplitude_codes": 1.6508761651026413
+        },
+        {
+          "bin": 1099,
+          "frequency_hz_nominal": 12878.90625,
+          "amplitude_codes": 1.645178941001013
+        },
+        {
+          "bin": 1316,
+          "frequency_hz_nominal": 15421.875,
+          "amplitude_codes": 1.642396263437082
+        },
+        {
+          "bin": 1180,
+          "frequency_hz_nominal": 13828.125,
+          "amplitude_codes": 1.635216993437398
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 2,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.1423101901624856,
+        "rms_codes": 17.50966454868226,
+        "std_codes": 17.509086224505158,
+        "minimum_codes": -36.487648227616546,
+        "maximum_codes": 32.82883800206673,
+        "max_abs_codes": 36.487648227616546
+      },
+      "quantiles_codes": {
+        "0.01": -30.4883613901635,
+        "0.05": -27.699723834763745,
+        "0.5": 0.3002761652362551,
+        "0.95": 25.973843215560954,
+        "0.99": 28.952547151698628
+      },
+      "abs_p95_codes": 28.369987482043825,
+      "abs_p99_codes": 30.751576350546745,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1536,
+          "frequency_hz_nominal": 18000.0,
+          "amplitude_codes": 2.4439517043908783
+        },
+        {
+          "bin": 1617,
+          "frequency_hz_nominal": 18949.21875,
+          "amplitude_codes": 2.033556044777625
+        },
+        {
+          "bin": 1978,
+          "frequency_hz_nominal": 23179.6875,
+          "amplitude_codes": 1.9373184307459344
+        },
+        {
+          "bin": 1535,
+          "frequency_hz_nominal": 17988.28125,
+          "amplitude_codes": 1.9342219947936652
+        },
+        {
+          "bin": 1689,
+          "frequency_hz_nominal": 19792.96875,
+          "amplitude_codes": 1.887718715769194
+        },
+        {
+          "bin": 1492,
+          "frequency_hz_nominal": 17484.375,
+          "amplitude_codes": 1.8107348392925964
+        },
+        {
+          "bin": 1014,
+          "frequency_hz_nominal": 11882.8125,
+          "amplitude_codes": 1.7854627414700361
+        },
+        {
+          "bin": 1537,
+          "frequency_hz_nominal": 18011.71875,
+          "amplitude_codes": 1.7825029145631937
+        },
+        {
+          "bin": 463,
+          "frequency_hz_nominal": 5425.78125,
+          "amplitude_codes": 1.7820971795869713
+        },
+        {
+          "bin": 1013,
+          "frequency_hz_nominal": 11871.09375,
+          "amplitude_codes": 1.7660110779500255
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 3,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 16.72821394066909,
+        "std_codes": 16.728213940669093,
+        "minimum_codes": -33.0341796875,
+        "maximum_codes": 29.9658203125,
+        "max_abs_codes": 33.0341796875
+      },
+      "quantiles_codes": {
+        "0.01": -30.0341796875,
+        "0.05": -26.0341796875,
+        "0.5": -0.0341796875,
+        "0.95": 23.9658203125,
+        "0.99": 26.9658203125
+      },
+      "abs_p95_codes": 26.9658203125,
+      "abs_p99_codes": 30.0341796875,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1985,
+          "frequency_hz_nominal": 23261.71875,
+          "amplitude_codes": 2.2182773530397517
+        },
+        {
+          "bin": 285,
+          "frequency_hz_nominal": 3339.84375,
+          "amplitude_codes": 1.9350729148489383
+        },
+        {
+          "bin": 652,
+          "frequency_hz_nominal": 7640.625,
+          "amplitude_codes": 1.8825770893521725
+        },
+        {
+          "bin": 1290,
+          "frequency_hz_nominal": 15117.1875,
+          "amplitude_codes": 1.7784617935514602
+        },
+        {
+          "bin": 1617,
+          "frequency_hz_nominal": 18949.21875,
+          "amplitude_codes": 1.7748019412807774
+        },
+        {
+          "bin": 1986,
+          "frequency_hz_nominal": 23273.4375,
+          "amplitude_codes": 1.7745722586799555
+        },
+        {
+          "bin": 391,
+          "frequency_hz_nominal": 4582.03125,
+          "amplitude_codes": 1.7486151086193957
+        },
+        {
+          "bin": 1632,
+          "frequency_hz_nominal": 19125.0,
+          "amplitude_codes": 1.7102236570307296
+        },
+        {
+          "bin": 1838,
+          "frequency_hz_nominal": 21539.0625,
+          "amplitude_codes": 1.6853719522265824
+        },
+        {
+          "bin": 1315,
+          "frequency_hz_nominal": 15410.15625,
+          "amplitude_codes": 1.6791935654184784
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 3,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.2757188007781461,
+        "rms_codes": 16.948852386226424,
+        "std_codes": 16.946609582833688,
+        "minimum_codes": -34.21448358712223,
+        "maximum_codes": 33.16621550594027,
+        "max_abs_codes": 34.21448358712223
+      },
+      "quantiles_codes": {
+        "0.01": -30.541087774283596,
+        "0.05": -26.59497074952725,
+        "0.5": 0.732506454819486,
+        "0.95": 25.448672865065824,
+        "0.99": 28.189204444355845
+      },
+      "abs_p95_codes": 27.731328640456013,
+      "abs_p99_codes": 30.777501231042287,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1629,
+          "frequency_hz_nominal": 19089.84375,
+          "amplitude_codes": 2.002998335423654
+        },
+        {
+          "bin": 519,
+          "frequency_hz_nominal": 6082.03125,
+          "amplitude_codes": 1.9781788826580986
+        },
+        {
+          "bin": 1628,
+          "frequency_hz_nominal": 19078.125,
+          "amplitude_codes": 1.8198524296633916
+        },
+        {
+          "bin": 115,
+          "frequency_hz_nominal": 1347.65625,
+          "amplitude_codes": 1.7998541678827857
+        },
+        {
+          "bin": 1069,
+          "frequency_hz_nominal": 12527.34375,
+          "amplitude_codes": 1.7781972075422174
+        },
+        {
+          "bin": 1524,
+          "frequency_hz_nominal": 17859.375,
+          "amplitude_codes": 1.765840361716107
+        },
+        {
+          "bin": 975,
+          "frequency_hz_nominal": 11425.78125,
+          "amplitude_codes": 1.74182383059003
+        },
+        {
+          "bin": 114,
+          "frequency_hz_nominal": 1335.9375,
+          "amplitude_codes": 1.7397530911486854
+        },
+        {
+          "bin": 1766,
+          "frequency_hz_nominal": 20695.3125,
+          "amplitude_codes": 1.7206903769238915
+        },
+        {
+          "bin": 630,
+          "frequency_hz_nominal": 7382.8125,
+          "amplitude_codes": 1.698191335733315
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 3,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.05299900863551935,
+        "rms_codes": 17.28011043259201,
+        "std_codes": 17.280029157025716,
+        "minimum_codes": -34.67343519072483,
+        "maximum_codes": 31.366386127404212,
+        "max_abs_codes": 34.67343519072483
+      },
+      "quantiles_codes": {
+        "0.01": -30.288826331632517,
+        "0.05": -26.924929371442364,
+        "0.5": 0.46038651220942484,
+        "0.95": 25.387453153222395,
+        "0.99": 28.349949033790928
+      },
+      "abs_p95_codes": 27.96844500511384,
+      "abs_p99_codes": 30.544302918212075,
+      "spectrum_largest_bins": [
+        {
+          "bin": 734,
+          "frequency_hz_nominal": 8601.5625,
+          "amplitude_codes": 2.1124178923878856
+        },
+        {
+          "bin": 265,
+          "frequency_hz_nominal": 3105.46875,
+          "amplitude_codes": 2.0185409958471388
+        },
+        {
+          "bin": 946,
+          "frequency_hz_nominal": 11085.9375,
+          "amplitude_codes": 1.985555828862561
+        },
+        {
+          "bin": 947,
+          "frequency_hz_nominal": 11097.65625,
+          "amplitude_codes": 1.9724012151959978
+        },
+        {
+          "bin": 542,
+          "frequency_hz_nominal": 6351.5625,
+          "amplitude_codes": 1.9616492861606512
+        },
+        {
+          "bin": 1812,
+          "frequency_hz_nominal": 21234.375,
+          "amplitude_codes": 1.9098619736791969
+        },
+        {
+          "bin": 1924,
+          "frequency_hz_nominal": 22546.875,
+          "amplitude_codes": 1.9010037726423459
+        },
+        {
+          "bin": 1995,
+          "frequency_hz_nominal": 23378.90625,
+          "amplitude_codes": 1.8459191646635515
+        },
+        {
+          "bin": 1537,
+          "frequency_hz_nominal": 18011.71875,
+          "amplitude_codes": 1.8262256069148888
+        },
+        {
+          "bin": 1483,
+          "frequency_hz_nominal": 17378.90625,
+          "amplitude_codes": 1.8139399878168638
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 4,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -3.0316490059097606e-13,
+        "rms_codes": 16.762181570233714,
+        "std_codes": 16.762181570233714,
+        "minimum_codes": -34.31608072916697,
+        "maximum_codes": 30.68391927083303,
+        "max_abs_codes": 34.31608072916697
+      },
+      "quantiles_codes": {
+        "0.01": -29.31608072916697,
+        "0.05": -26.31608072916697,
+        "0.5": -0.31608072916696983,
+        "0.95": 23.68391927083303,
+        "0.99": 26.68391927083303
+      },
+      "abs_p95_codes": 26.68391927083303,
+      "abs_p99_codes": 29.31608072916697,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1163,
+          "frequency_hz_nominal": 13628.90625,
+          "amplitude_codes": 2.7377057287457403
+        },
+        {
+          "bin": 1162,
+          "frequency_hz_nominal": 13617.1875,
+          "amplitude_codes": 2.4086794983219475
+        },
+        {
+          "bin": 1164,
+          "frequency_hz_nominal": 13640.625,
+          "amplitude_codes": 2.1290678736813913
+        },
+        {
+          "bin": 636,
+          "frequency_hz_nominal": 7453.125,
+          "amplitude_codes": 2.056314110267604
+        },
+        {
+          "bin": 747,
+          "frequency_hz_nominal": 8753.90625,
+          "amplitude_codes": 1.9276344808243784
+        },
+        {
+          "bin": 490,
+          "frequency_hz_nominal": 5742.1875,
+          "amplitude_codes": 1.9054950430179862
+        },
+        {
+          "bin": 1906,
+          "frequency_hz_nominal": 22335.9375,
+          "amplitude_codes": 1.8897801740754148
+        },
+        {
+          "bin": 489,
+          "frequency_hz_nominal": 5730.46875,
+          "amplitude_codes": 1.8778229137054017
+        },
+        {
+          "bin": 748,
+          "frequency_hz_nominal": 8765.625,
+          "amplitude_codes": 1.8765808654634564
+        },
+        {
+          "bin": 635,
+          "frequency_hz_nominal": 7441.40625,
+          "amplitude_codes": 1.8420020748811372
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 4,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.04975729284538014,
+        "rms_codes": 17.05931218314864,
+        "std_codes": 17.059239618867316,
+        "minimum_codes": -34.19239007128613,
+        "maximum_codes": 32.92953651039602,
+        "max_abs_codes": 34.19239007128613
+      },
+      "quantiles_codes": {
+        "0.01": -30.636764210044195,
+        "0.05": -27.510043751178728,
+        "0.5": 0.07261174483892319,
+        "0.95": 25.150667425228146,
+        "0.99": 28.1723025689289
+      },
+      "abs_p95_codes": 28.153053446376134,
+      "abs_p99_codes": 31.037065827775056,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1564,
+          "frequency_hz_nominal": 18328.125,
+          "amplitude_codes": 2.1268936251238175
+        },
+        {
+          "bin": 707,
+          "frequency_hz_nominal": 8285.15625,
+          "amplitude_codes": 2.096768405109846
+        },
+        {
+          "bin": 706,
+          "frequency_hz_nominal": 8273.4375,
+          "amplitude_codes": 2.0299473104775707
+        },
+        {
+          "bin": 803,
+          "frequency_hz_nominal": 9410.15625,
+          "amplitude_codes": 1.8870378564831116
+        },
+        {
+          "bin": 1068,
+          "frequency_hz_nominal": 12515.625,
+          "amplitude_codes": 1.8775152712131447
+        },
+        {
+          "bin": 1069,
+          "frequency_hz_nominal": 12527.34375,
+          "amplitude_codes": 1.8687344979667648
+        },
+        {
+          "bin": 1979,
+          "frequency_hz_nominal": 23191.40625,
+          "amplitude_codes": 1.8355496635927167
+        },
+        {
+          "bin": 804,
+          "frequency_hz_nominal": 9421.875,
+          "amplitude_codes": 1.8256066947335856
+        },
+        {
+          "bin": 1854,
+          "frequency_hz_nominal": 21726.5625,
+          "amplitude_codes": 1.8098538712213388
+        },
+        {
+          "bin": 1541,
+          "frequency_hz_nominal": 18058.59375,
+          "amplitude_codes": 1.7793933613335173
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 4,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.34040271823021345,
+        "rms_codes": 17.031856602736017,
+        "std_codes": 17.028454578310505,
+        "minimum_codes": -33.850050765001015,
+        "maximum_codes": 31.95822315586406,
+        "max_abs_codes": 33.850050765001015
+      },
+      "quantiles_codes": {
+        "0.01": -30.75258699347238,
+        "0.05": -27.360042135499725,
+        "0.5": 0.8545830012121769,
+        "0.95": 25.65832033932952,
+        "0.99": 28.475792277198433
+      },
+      "abs_p95_codes": 28.292279425661643,
+      "abs_p99_codes": 30.76650142326571,
+      "spectrum_largest_bins": [
+        {
+          "bin": 548,
+          "frequency_hz_nominal": 6421.875,
+          "amplitude_codes": 2.1768737861143577
+        },
+        {
+          "bin": 507,
+          "frequency_hz_nominal": 5941.40625,
+          "amplitude_codes": 2.077471295216556
+        },
+        {
+          "bin": 547,
+          "frequency_hz_nominal": 6410.15625,
+          "amplitude_codes": 2.004548342556288
+        },
+        {
+          "bin": 994,
+          "frequency_hz_nominal": 11648.4375,
+          "amplitude_codes": 1.9950651363598952
+        },
+        {
+          "bin": 1702,
+          "frequency_hz_nominal": 19945.3125,
+          "amplitude_codes": 1.9816471721376985
+        },
+        {
+          "bin": 650,
+          "frequency_hz_nominal": 7617.1875,
+          "amplitude_codes": 1.9259616836947575
+        },
+        {
+          "bin": 1893,
+          "frequency_hz_nominal": 22183.59375,
+          "amplitude_codes": 1.8610759655560973
+        },
+        {
+          "bin": 625,
+          "frequency_hz_nominal": 7324.21875,
+          "amplitude_codes": 1.8559741417453706
+        },
+        {
+          "bin": 1451,
+          "frequency_hz_nominal": 17003.90625,
+          "amplitude_codes": 1.8448162396714003
+        },
+        {
+          "bin": 995,
+          "frequency_hz_nominal": 11660.15625,
+          "amplitude_codes": 1.8199031239858154
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 5,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 16.74773395449895,
+        "std_codes": 16.74773395449895,
+        "minimum_codes": -33.6953125,
+        "maximum_codes": 30.3046875,
+        "max_abs_codes": 33.6953125
+      },
+      "quantiles_codes": {
+        "0.01": -28.6953125,
+        "0.05": -25.6953125,
+        "0.5": -0.6953125,
+        "0.95": 23.3046875,
+        "0.99": 27.3046875
+      },
+      "abs_p95_codes": 26.6953125,
+      "abs_p99_codes": 29.6953125,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1237,
+          "frequency_hz_nominal": 14496.09375,
+          "amplitude_codes": 2.513952403823127
+        },
+        {
+          "bin": 1238,
+          "frequency_hz_nominal": 14507.8125,
+          "amplitude_codes": 2.3838294704474423
+        },
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 2.0120056313105152
+        },
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 1.8370735666890472
+        },
+        {
+          "bin": 2027,
+          "frequency_hz_nominal": 23753.90625,
+          "amplitude_codes": 1.706771972268248
+        },
+        {
+          "bin": 2043,
+          "frequency_hz_nominal": 23941.40625,
+          "amplitude_codes": 1.677667647493331
+        },
+        {
+          "bin": 1294,
+          "frequency_hz_nominal": 15164.0625,
+          "amplitude_codes": 1.6706138509946022
+        },
+        {
+          "bin": 1236,
+          "frequency_hz_nominal": 14484.375,
+          "amplitude_codes": 1.6677265804389214
+        },
+        {
+          "bin": 794,
+          "frequency_hz_nominal": 9304.6875,
+          "amplitude_codes": 1.6658352281212294
+        },
+        {
+          "bin": 1538,
+          "frequency_hz_nominal": 18023.4375,
+          "amplitude_codes": 1.663819577995099
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 5,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.13365160846083293,
+        "rms_codes": 17.283184484505433,
+        "std_codes": 17.282667709963214,
+        "minimum_codes": -35.19723735755497,
+        "maximum_codes": 33.09312368626274,
+        "max_abs_codes": 35.19723735755497
+      },
+      "quantiles_codes": {
+        "0.01": -30.922208593001812,
+        "0.05": -26.959746242235724,
+        "0.5": 0.1480330989666072,
+        "0.95": 25.16327701022692,
+        "0.99": 28.459134217343035
+      },
+      "abs_p95_codes": 27.959746242235724,
+      "abs_p99_codes": 31.07035997321418,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1870,
+          "frequency_hz_nominal": 21914.0625,
+          "amplitude_codes": 1.9887532544642035
+        },
+        {
+          "bin": 638,
+          "frequency_hz_nominal": 7476.5625,
+          "amplitude_codes": 1.8818202104293393
+        },
+        {
+          "bin": 1442,
+          "frequency_hz_nominal": 16898.4375,
+          "amplitude_codes": 1.8552282594266907
+        },
+        {
+          "bin": 1869,
+          "frequency_hz_nominal": 21902.34375,
+          "amplitude_codes": 1.8432752336353402
+        },
+        {
+          "bin": 1626,
+          "frequency_hz_nominal": 19054.6875,
+          "amplitude_codes": 1.788323638327007
+        },
+        {
+          "bin": 549,
+          "frequency_hz_nominal": 6433.59375,
+          "amplitude_codes": 1.776280081327979
+        },
+        {
+          "bin": 1627,
+          "frequency_hz_nominal": 19066.40625,
+          "amplitude_codes": 1.7484962592051547
+        },
+        {
+          "bin": 655,
+          "frequency_hz_nominal": 7675.78125,
+          "amplitude_codes": 1.746745696969413
+        },
+        {
+          "bin": 463,
+          "frequency_hz_nominal": 5425.78125,
+          "amplitude_codes": 1.7202911406443537
+        },
+        {
+          "bin": 1727,
+          "frequency_hz_nominal": 20238.28125,
+          "amplitude_codes": 1.709499748353005
+        }
+      ]
+    },
+    {
+      "stage": "ground_only",
+      "repetition": 5,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.1388532273716502,
+        "rms_codes": 17.344157041057134,
+        "std_codes": 17.343601219069242,
+        "minimum_codes": -33.45430437775735,
+        "maximum_codes": 34.19839184833609,
+        "max_abs_codes": 34.19839184833609
+      },
+      "quantiles_codes": {
+        "0.01": -30.70378208886791,
+        "0.05": -27.363137081538298,
+        "0.5": 0.13686291846170207,
+        "0.95": 25.636862918461702,
+        "0.99": 29.09733422722661
+      },
+      "abs_p95_codes": 28.268766525321098,
+      "abs_p99_codes": 30.75164213100455,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1383,
+          "frequency_hz_nominal": 16207.03125,
+          "amplitude_codes": 2.1378501354100456
+        },
+        {
+          "bin": 1602,
+          "frequency_hz_nominal": 18773.4375,
+          "amplitude_codes": 2.099326468858109
+        },
+        {
+          "bin": 1641,
+          "frequency_hz_nominal": 19230.46875,
+          "amplitude_codes": 1.9857624728839638
+        },
+        {
+          "bin": 1555,
+          "frequency_hz_nominal": 18222.65625,
+          "amplitude_codes": 1.9768353396069118
+        },
+        {
+          "bin": 1013,
+          "frequency_hz_nominal": 11871.09375,
+          "amplitude_codes": 1.9451920812073993
+        },
+        {
+          "bin": 998,
+          "frequency_hz_nominal": 11695.3125,
+          "amplitude_codes": 1.918497739459954
+        },
+        {
+          "bin": 1790,
+          "frequency_hz_nominal": 20976.5625,
+          "amplitude_codes": 1.9018869242585306
+        },
+        {
+          "bin": 1384,
+          "frequency_hz_nominal": 16218.75,
+          "amplitude_codes": 1.8919898597063491
+        },
+        {
+          "bin": 1567,
+          "frequency_hz_nominal": 18363.28125,
+          "amplitude_codes": 1.8701794828057146
+        },
+        {
+          "bin": 1382,
+          "frequency_hz_nominal": 16195.3125,
+          "amplitude_codes": 1.8497112663420958
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 1,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 3.0316490059097606e-13,
+        "rms_codes": 29.620397876474414,
+        "std_codes": 29.620397876474414,
+        "minimum_codes": -106.64388020833303,
+        "maximum_codes": 88.35611979166697,
+        "max_abs_codes": 106.64388020833303
+      },
+      "quantiles_codes": {
+        "0.01": -49.64388020833303,
+        "0.05": -43.64388020833303,
+        "0.5": -0.14388020833303017,
+        "0.95": 43.35611979166697,
+        "0.99": 48.35611979166697
+      },
+      "abs_p95_codes": 45.64388020833303,
+      "abs_p99_codes": 52.35611979166697,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1808,
+          "frequency_hz_nominal": 21187.5,
+          "amplitude_codes": 3.79339525127484
+        },
+        {
+          "bin": 1809,
+          "frequency_hz_nominal": 21199.21875,
+          "amplitude_codes": 3.6271243047266144
+        },
+        {
+          "bin": 966,
+          "frequency_hz_nominal": 11320.3125,
+          "amplitude_codes": 3.3352092614120754
+        },
+        {
+          "bin": 965,
+          "frequency_hz_nominal": 11308.59375,
+          "amplitude_codes": 3.2680370453951895
+        },
+        {
+          "bin": 656,
+          "frequency_hz_nominal": 7687.5,
+          "amplitude_codes": 3.1711229367841502
+        },
+        {
+          "bin": 655,
+          "frequency_hz_nominal": 7675.78125,
+          "amplitude_codes": 3.1484726387520947
+        },
+        {
+          "bin": 68,
+          "frequency_hz_nominal": 796.875,
+          "amplitude_codes": 3.1189038848292787
+        },
+        {
+          "bin": 1716,
+          "frequency_hz_nominal": 20109.375,
+          "amplitude_codes": 3.107846170110005
+        },
+        {
+          "bin": 1605,
+          "frequency_hz_nominal": 18808.59375,
+          "amplitude_codes": 3.10151301350912
+        },
+        {
+          "bin": 1047,
+          "frequency_hz_nominal": 12269.53125,
+          "amplitude_codes": 3.076775460596347
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 1,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.23085051367182055,
+        "rms_codes": 29.694574691044814,
+        "std_codes": 29.693677342531636,
+        "minimum_codes": -98.49225066069357,
+        "maximum_codes": 115.6314288486169,
+        "max_abs_codes": 115.6314288486169
+      },
+      "quantiles_codes": {
+        "0.01": -49.397479983739046,
+        "0.05": -44.479498366468306,
+        "0.5": 0.6033193678571251,
+        "0.95": 43.463801691386166,
+        "0.99": 50.34156126339737
+      },
+      "abs_p95_codes": 46.882922273523036,
+      "abs_p99_codes": 51.86197716639917,
+      "spectrum_largest_bins": [
+        {
+          "bin": 970,
+          "frequency_hz_nominal": 11367.1875,
+          "amplitude_codes": 3.794093675472819
+        },
+        {
+          "bin": 1302,
+          "frequency_hz_nominal": 15257.8125,
+          "amplitude_codes": 3.553717672994835
+        },
+        {
+          "bin": 1146,
+          "frequency_hz_nominal": 13429.6875,
+          "amplitude_codes": 3.501835357382355
+        },
+        {
+          "bin": 969,
+          "frequency_hz_nominal": 11355.46875,
+          "amplitude_codes": 3.480239304327653
+        },
+        {
+          "bin": 362,
+          "frequency_hz_nominal": 4242.1875,
+          "amplitude_codes": 3.4600121842201803
+        },
+        {
+          "bin": 1987,
+          "frequency_hz_nominal": 23285.15625,
+          "amplitude_codes": 3.4288258985580335
+        },
+        {
+          "bin": 1210,
+          "frequency_hz_nominal": 14179.6875,
+          "amplitude_codes": 3.3712514340083874
+        },
+        {
+          "bin": 1986,
+          "frequency_hz_nominal": 23273.4375,
+          "amplitude_codes": 3.349917097360082
+        },
+        {
+          "bin": 538,
+          "frequency_hz_nominal": 6304.6875,
+          "amplitude_codes": 3.269080854829981
+        },
+        {
+          "bin": 1145,
+          "frequency_hz_nominal": 13417.96875,
+          "amplitude_codes": 3.2219434909760816
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 1,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.22258560205364594,
+        "rms_codes": 27.594041006344163,
+        "std_codes": 27.59314325533721,
+        "minimum_codes": -69.561963877072,
+        "maximum_codes": 125.75138318830841,
+        "max_abs_codes": 125.75138318830841
+      },
+      "quantiles_codes": {
+        "0.01": -48.65975650776522,
+        "0.05": -42.40680985153015,
+        "0.5": 1.755181956179058,
+        "0.95": 41.34192985999563,
+        "0.99": 46.734261030165285
+      },
+      "abs_p95_codes": 44.91268453306468,
+      "abs_p99_codes": 50.67335245992804,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1262,
+          "frequency_hz_nominal": 14789.0625,
+          "amplitude_codes": 3.74731296605192
+        },
+        {
+          "bin": 812,
+          "frequency_hz_nominal": 9515.625,
+          "amplitude_codes": 3.513855001311486
+        },
+        {
+          "bin": 1263,
+          "frequency_hz_nominal": 14800.78125,
+          "amplitude_codes": 3.3704062308826384
+        },
+        {
+          "bin": 1880,
+          "frequency_hz_nominal": 22031.25,
+          "amplitude_codes": 3.196660774542088
+        },
+        {
+          "bin": 419,
+          "frequency_hz_nominal": 4910.15625,
+          "amplitude_codes": 3.1197050558768438
+        },
+        {
+          "bin": 695,
+          "frequency_hz_nominal": 8144.53125,
+          "amplitude_codes": 3.1178683162248184
+        },
+        {
+          "bin": 170,
+          "frequency_hz_nominal": 1992.1875,
+          "amplitude_codes": 3.0823517260666895
+        },
+        {
+          "bin": 668,
+          "frequency_hz_nominal": 7828.125,
+          "amplitude_codes": 3.0017835517732423
+        },
+        {
+          "bin": 675,
+          "frequency_hz_nominal": 7910.15625,
+          "amplitude_codes": 2.9943826930514548
+        },
+        {
+          "bin": 813,
+          "frequency_hz_nominal": 9527.34375,
+          "amplitude_codes": 2.9752540837071226
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 2,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 27.628086107578525,
+        "std_codes": 27.628086107578525,
+        "minimum_codes": -129.10546875,
+        "maximum_codes": 97.89453125,
+        "max_abs_codes": 129.10546875
+      },
+      "quantiles_codes": {
+        "0.01": -47.10546875,
+        "0.05": -41.10546875,
+        "0.5": -0.10546875,
+        "0.95": 40.89453125,
+        "0.99": 46.89453125
+      },
+      "abs_p95_codes": 44.10546875,
+      "abs_p99_codes": 49.89453125,
+      "spectrum_largest_bins": [
+        {
+          "bin": 10,
+          "frequency_hz_nominal": 117.1875,
+          "amplitude_codes": 3.266779554308024
+        },
+        {
+          "bin": 1612,
+          "frequency_hz_nominal": 18890.625,
+          "amplitude_codes": 3.2261251516073712
+        },
+        {
+          "bin": 1613,
+          "frequency_hz_nominal": 18902.34375,
+          "amplitude_codes": 3.1471933494473716
+        },
+        {
+          "bin": 119,
+          "frequency_hz_nominal": 1394.53125,
+          "amplitude_codes": 3.111066941677573
+        },
+        {
+          "bin": 1618,
+          "frequency_hz_nominal": 18960.9375,
+          "amplitude_codes": 3.045450718634462
+        },
+        {
+          "bin": 1727,
+          "frequency_hz_nominal": 20238.28125,
+          "amplitude_codes": 3.0184005634997186
+        },
+        {
+          "bin": 910,
+          "frequency_hz_nominal": 10664.0625,
+          "amplitude_codes": 2.9643131684744524
+        },
+        {
+          "bin": 1726,
+          "frequency_hz_nominal": 20226.5625,
+          "amplitude_codes": 2.954207222779575
+        },
+        {
+          "bin": 1619,
+          "frequency_hz_nominal": 18972.65625,
+          "amplitude_codes": 2.9394068544828755
+        },
+        {
+          "bin": 1131,
+          "frequency_hz_nominal": 13253.90625,
+          "amplitude_codes": 2.932218221168743
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 2,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.11467812508163888,
+        "rms_codes": 27.389934492818952,
+        "std_codes": 27.389694420503144,
+        "minimum_codes": -77.08560608554444,
+        "maximum_codes": 100.65321064633349,
+        "max_abs_codes": 100.65321064633349
+      },
+      "quantiles_codes": {
+        "0.01": -47.817106934646205,
+        "0.05": -42.078398076886856,
+        "0.5": -0.11575537295198046,
+        "0.95": 40.844224340224095,
+        "0.99": 47.24980355029848
+      },
+      "abs_p95_codes": 44.5652275249416,
+      "abs_p99_codes": 50.37406169044826,
+      "spectrum_largest_bins": [
+        {
+          "bin": 18,
+          "frequency_hz_nominal": 210.9375,
+          "amplitude_codes": 3.7450902961012327
+        },
+        {
+          "bin": 17,
+          "frequency_hz_nominal": 199.21875,
+          "amplitude_codes": 3.556027297167398
+        },
+        {
+          "bin": 1406,
+          "frequency_hz_nominal": 16476.5625,
+          "amplitude_codes": 3.0516310558842945
+        },
+        {
+          "bin": 1247,
+          "frequency_hz_nominal": 14613.28125,
+          "amplitude_codes": 2.9280602621331098
+        },
+        {
+          "bin": 19,
+          "frequency_hz_nominal": 222.65625,
+          "amplitude_codes": 2.8215526586459676
+        },
+        {
+          "bin": 295,
+          "frequency_hz_nominal": 3457.03125,
+          "amplitude_codes": 2.820603089726396
+        },
+        {
+          "bin": 1246,
+          "frequency_hz_nominal": 14601.5625,
+          "amplitude_codes": 2.76235728939789
+        },
+        {
+          "bin": 284,
+          "frequency_hz_nominal": 3328.125,
+          "amplitude_codes": 2.737047066650511
+        },
+        {
+          "bin": 296,
+          "frequency_hz_nominal": 3468.75,
+          "amplitude_codes": 2.7289212706853134
+        },
+        {
+          "bin": 1407,
+          "frequency_hz_nominal": 16488.28125,
+          "amplitude_codes": 2.722329647210395
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 2,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.2154902860500698,
+        "rms_codes": 27.7474382117443,
+        "std_codes": 27.74660143605313,
+        "minimum_codes": -131.69457297475287,
+        "maximum_codes": 102.38316973638575,
+        "max_abs_codes": 131.69457297475287
+      },
+      "quantiles_codes": {
+        "0.01": -50.28290089603617,
+        "0.05": -41.69457297475287,
+        "0.5": 1.5359913474623,
+        "0.95": 41.6544096390602,
+        "0.99": 48.59316069695159
+      },
+      "abs_p95_codes": 45.13805372003164,
+      "abs_p99_codes": 51.5352849463915,
+      "spectrum_largest_bins": [
+        {
+          "bin": 2033,
+          "frequency_hz_nominal": 23824.21875,
+          "amplitude_codes": 3.4323299605968494
+        },
+        {
+          "bin": 1002,
+          "frequency_hz_nominal": 11742.1875,
+          "amplitude_codes": 3.395810762128951
+        },
+        {
+          "bin": 872,
+          "frequency_hz_nominal": 10218.75,
+          "amplitude_codes": 3.3293504370606612
+        },
+        {
+          "bin": 1846,
+          "frequency_hz_nominal": 21632.8125,
+          "amplitude_codes": 3.2298356952080867
+        },
+        {
+          "bin": 2034,
+          "frequency_hz_nominal": 23835.9375,
+          "amplitude_codes": 3.0602932998064762
+        },
+        {
+          "bin": 641,
+          "frequency_hz_nominal": 7511.71875,
+          "amplitude_codes": 3.0506494102669652
+        },
+        {
+          "bin": 871,
+          "frequency_hz_nominal": 10207.03125,
+          "amplitude_codes": 3.012309058285423
+        },
+        {
+          "bin": 868,
+          "frequency_hz_nominal": 10171.875,
+          "amplitude_codes": 3.0065732479443787
+        },
+        {
+          "bin": 427,
+          "frequency_hz_nominal": 5003.90625,
+          "amplitude_codes": 2.9511630395827626
+        },
+        {
+          "bin": 291,
+          "frequency_hz_nominal": 3410.15625,
+          "amplitude_codes": 2.9405745942045076
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 3,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 27.25046954785761,
+        "std_codes": 27.250469547857612,
+        "minimum_codes": -95.1513671875,
+        "maximum_codes": 61.8486328125,
+        "max_abs_codes": 95.1513671875
+      },
+      "quantiles_codes": {
+        "0.01": -46.1513671875,
+        "0.05": -40.1513671875,
+        "0.5": -1.1513671875,
+        "0.95": 40.8486328125,
+        "0.99": 45.8486328125
+      },
+      "abs_p95_codes": 43.1513671875,
+      "abs_p99_codes": 48.8486328125,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1693,
+          "frequency_hz_nominal": 19839.84375,
+          "amplitude_codes": 3.3401623335843706
+        },
+        {
+          "bin": 444,
+          "frequency_hz_nominal": 5203.125,
+          "amplitude_codes": 3.1930799166307002
+        },
+        {
+          "bin": 445,
+          "frequency_hz_nominal": 5214.84375,
+          "amplitude_codes": 3.167781008742652
+        },
+        {
+          "bin": 1694,
+          "frequency_hz_nominal": 19851.5625,
+          "amplitude_codes": 3.0995836754134616
+        },
+        {
+          "bin": 403,
+          "frequency_hz_nominal": 4722.65625,
+          "amplitude_codes": 3.0862110309315773
+        },
+        {
+          "bin": 117,
+          "frequency_hz_nominal": 1371.09375,
+          "amplitude_codes": 3.0781241424529866
+        },
+        {
+          "bin": 42,
+          "frequency_hz_nominal": 492.1875,
+          "amplitude_codes": 2.9614006731635905
+        },
+        {
+          "bin": 1196,
+          "frequency_hz_nominal": 14015.625,
+          "amplitude_codes": 2.92684283666588
+        },
+        {
+          "bin": 607,
+          "frequency_hz_nominal": 7113.28125,
+          "amplitude_codes": 2.924898867292
+        },
+        {
+          "bin": 118,
+          "frequency_hz_nominal": 1382.8125,
+          "amplitude_codes": 2.915024115305426
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 3,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": -0.036834772311086304,
+        "rms_codes": 27.638588418871638,
+        "std_codes": 27.638563873460107,
+        "minimum_codes": -109.88977907710591,
+        "maximum_codes": 124.97328663692088,
+        "max_abs_codes": 124.97328663692088
+      },
+      "quantiles_codes": {
+        "0.01": -49.42735126666935,
+        "0.05": -41.830251279331705,
+        "0.5": 0.7188515053310311,
+        "0.95": 41.04267562737971,
+        "0.99": 47.718383304009535
+      },
+      "abs_p95_codes": 44.85070331413931,
+      "abs_p99_codes": 50.95674264668946,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1757,
+          "frequency_hz_nominal": 20589.84375,
+          "amplitude_codes": 3.977981922188373
+        },
+        {
+          "bin": 1756,
+          "frequency_hz_nominal": 20578.125,
+          "amplitude_codes": 3.6052233798508184
+        },
+        {
+          "bin": 170,
+          "frequency_hz_nominal": 1992.1875,
+          "amplitude_codes": 3.535999889491079
+        },
+        {
+          "bin": 1758,
+          "frequency_hz_nominal": 20601.5625,
+          "amplitude_codes": 3.1884513304967035
+        },
+        {
+          "bin": 949,
+          "frequency_hz_nominal": 11121.09375,
+          "amplitude_codes": 3.0253086014468704
+        },
+        {
+          "bin": 1904,
+          "frequency_hz_nominal": 22312.5,
+          "amplitude_codes": 2.9994869411940637
+        },
+        {
+          "bin": 1208,
+          "frequency_hz_nominal": 14156.25,
+          "amplitude_codes": 2.957145817450447
+        },
+        {
+          "bin": 1631,
+          "frequency_hz_nominal": 19113.28125,
+          "amplitude_codes": 2.922324214784518
+        },
+        {
+          "bin": 855,
+          "frequency_hz_nominal": 10019.53125,
+          "amplitude_codes": 2.9153325925432663
+        },
+        {
+          "bin": 171,
+          "frequency_hz_nominal": 2003.90625,
+          "amplitude_codes": 2.835416137721115
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 3,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.2329552417728801,
+        "rms_codes": 27.605187571647175,
+        "std_codes": 27.60420462033192,
+        "minimum_codes": -91.86417958839525,
+        "maximum_codes": 72.6070644336819,
+        "max_abs_codes": 91.86417958839525
+      },
+      "quantiles_codes": {
+        "0.01": -48.21087157703576,
+        "0.05": -42.25637337907703,
+        "0.5": 2.185206985014702,
+        "0.95": 40.8435908840758,
+        "0.99": 46.243814718739564
+      },
+      "abs_p95_codes": 44.26876593650468,
+      "abs_p99_codes": 49.41868019667317,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1207,
+          "frequency_hz_nominal": 14144.53125,
+          "amplitude_codes": 3.658033120164005
+        },
+        {
+          "bin": 1580,
+          "frequency_hz_nominal": 18515.625,
+          "amplitude_codes": 3.3364837453736573
+        },
+        {
+          "bin": 1836,
+          "frequency_hz_nominal": 21515.625,
+          "amplitude_codes": 3.277476675956213
+        },
+        {
+          "bin": 1046,
+          "frequency_hz_nominal": 12257.8125,
+          "amplitude_codes": 3.1854376452950897
+        },
+        {
+          "bin": 175,
+          "frequency_hz_nominal": 2050.78125,
+          "amplitude_codes": 3.1507099671709367
+        },
+        {
+          "bin": 181,
+          "frequency_hz_nominal": 2121.09375,
+          "amplitude_codes": 3.0975944973465284
+        },
+        {
+          "bin": 1923,
+          "frequency_hz_nominal": 22535.15625,
+          "amplitude_codes": 2.9994013809807925
+        },
+        {
+          "bin": 432,
+          "frequency_hz_nominal": 5062.5,
+          "amplitude_codes": 2.9777488849364753
+        },
+        {
+          "bin": 1579,
+          "frequency_hz_nominal": 18503.90625,
+          "amplitude_codes": 2.9363778947721375
+        },
+        {
+          "bin": 1206,
+          "frequency_hz_nominal": 14132.8125,
+          "amplitude_codes": 2.9245511616865767
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 4,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 3.0316490059097606e-13,
+        "rms_codes": 27.222397100661073,
+        "std_codes": 27.222397100661073,
+        "minimum_codes": -62.43001302083303,
+        "maximum_codes": 76.56998697916697,
+        "max_abs_codes": 76.56998697916697
+      },
+      "quantiles_codes": {
+        "0.01": -47.43001302083303,
+        "0.05": -41.43001302083303,
+        "0.5": 0.5699869791669698,
+        "0.95": 40.56998697916697,
+        "0.99": 45.56998697916697
+      },
+      "abs_p95_codes": 43.56998697916697,
+      "abs_p99_codes": 49.43001302083303,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1721,
+          "frequency_hz_nominal": 20167.96875,
+          "amplitude_codes": 3.522173888792301
+        },
+        {
+          "bin": 194,
+          "frequency_hz_nominal": 2273.4375,
+          "amplitude_codes": 3.0893065094284053
+        },
+        {
+          "bin": 1720,
+          "frequency_hz_nominal": 20156.25,
+          "amplitude_codes": 3.0868084041903763
+        },
+        {
+          "bin": 756,
+          "frequency_hz_nominal": 8859.375,
+          "amplitude_codes": 2.9922064745998633
+        },
+        {
+          "bin": 1111,
+          "frequency_hz_nominal": 13019.53125,
+          "amplitude_codes": 2.9752572168129414
+        },
+        {
+          "bin": 195,
+          "frequency_hz_nominal": 2285.15625,
+          "amplitude_codes": 2.9041325024416365
+        },
+        {
+          "bin": 888,
+          "frequency_hz_nominal": 10406.25,
+          "amplitude_codes": 2.8342441498872004
+        },
+        {
+          "bin": 1204,
+          "frequency_hz_nominal": 14109.375,
+          "amplitude_codes": 2.7118488131807337
+        },
+        {
+          "bin": 806,
+          "frequency_hz_nominal": 9445.3125,
+          "amplitude_codes": 2.7024924722372883
+        },
+        {
+          "bin": 337,
+          "frequency_hz_nominal": 3949.21875,
+          "amplitude_codes": 2.662445605641044
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 4,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.35690542094407834,
+        "rms_codes": 28.003807863562717,
+        "std_codes": 28.001533411222997,
+        "minimum_codes": -102.6415921627322,
+        "maximum_codes": 76.94217816692753,
+        "max_abs_codes": 102.6415921627322
+      },
+      "quantiles_codes": {
+        "0.01": -48.6997830813837,
+        "0.05": -42.38482766930698,
+        "0.5": 0.88703651647279,
+        "0.95": 41.84642592813111,
+        "0.99": 48.40854557942892
+      },
+      "abs_p95_codes": 45.30135163081368,
+      "abs_p99_codes": 51.4634357454823,
+      "spectrum_largest_bins": [
+        {
+          "bin": 603,
+          "frequency_hz_nominal": 7066.40625,
+          "amplitude_codes": 3.4873542695994475
+        },
+        {
+          "bin": 604,
+          "frequency_hz_nominal": 7078.125,
+          "amplitude_codes": 3.403494471902454
+        },
+        {
+          "bin": 325,
+          "frequency_hz_nominal": 3808.59375,
+          "amplitude_codes": 3.191066458059561
+        },
+        {
+          "bin": 602,
+          "frequency_hz_nominal": 7054.6875,
+          "amplitude_codes": 3.072368378536438
+        },
+        {
+          "bin": 1507,
+          "frequency_hz_nominal": 17660.15625,
+          "amplitude_codes": 3.0480020006195248
+        },
+        {
+          "bin": 579,
+          "frequency_hz_nominal": 6785.15625,
+          "amplitude_codes": 2.9610285145153665
+        },
+        {
+          "bin": 605,
+          "frequency_hz_nominal": 7089.84375,
+          "amplitude_codes": 2.8678694948609715
+        },
+        {
+          "bin": 1631,
+          "frequency_hz_nominal": 19113.28125,
+          "amplitude_codes": 2.862515769850844
+        },
+        {
+          "bin": 1000,
+          "frequency_hz_nominal": 11718.75,
+          "amplitude_codes": 2.829490006998691
+        },
+        {
+          "bin": 747,
+          "frequency_hz_nominal": 8753.90625,
+          "amplitude_codes": 2.8246567967370173
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 4,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.2663307944831246,
+        "rms_codes": 27.939082974344814,
+        "std_codes": 27.937813539273865,
+        "minimum_codes": -80.42387837840761,
+        "maximum_codes": 128.73863317724272,
+        "max_abs_codes": 128.73863317724272
+      },
+      "quantiles_codes": {
+        "0.01": -48.83672384961491,
+        "0.05": -42.10066763901614,
+        "0.5": 1.440232152993758,
+        "0.95": 41.15960864217652,
+        "0.99": 49.835979031934585
+      },
+      "abs_p95_codes": 45.165997336900965,
+      "abs_p99_codes": 53.11629454365948,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1392,
+          "frequency_hz_nominal": 16312.5,
+          "amplitude_codes": 3.5185412203393525
+        },
+        {
+          "bin": 939,
+          "frequency_hz_nominal": 11003.90625,
+          "amplitude_codes": 3.048985090227132
+        },
+        {
+          "bin": 745,
+          "frequency_hz_nominal": 8730.46875,
+          "amplitude_codes": 3.037429946128961
+        },
+        {
+          "bin": 1836,
+          "frequency_hz_nominal": 21515.625,
+          "amplitude_codes": 3.0118632200851407
+        },
+        {
+          "bin": 368,
+          "frequency_hz_nominal": 4312.5,
+          "amplitude_codes": 2.964701475722282
+        },
+        {
+          "bin": 1861,
+          "frequency_hz_nominal": 21808.59375,
+          "amplitude_codes": 2.9497034648198563
+        },
+        {
+          "bin": 1588,
+          "frequency_hz_nominal": 18609.375,
+          "amplitude_codes": 2.8804553005887144
+        },
+        {
+          "bin": 1780,
+          "frequency_hz_nominal": 20859.375,
+          "amplitude_codes": 2.8780592646003518
+        },
+        {
+          "bin": 723,
+          "frequency_hz_nominal": 8472.65625,
+          "amplitude_codes": 2.869933073093876
+        },
+        {
+          "bin": 1118,
+          "frequency_hz_nominal": 13101.5625,
+          "amplitude_codes": 2.805772014952436
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 5,
+      "case": "step",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0,
+        "rms_codes": 29.074141273051914,
+        "std_codes": 29.074141273051914,
+        "minimum_codes": -110.896484375,
+        "maximum_codes": 131.103515625,
+        "max_abs_codes": 131.103515625
+      },
+      "quantiles_codes": {
+        "0.01": -48.896484375,
+        "0.05": -43.896484375,
+        "0.5": 3.103515625,
+        "0.95": 42.103515625,
+        "0.99": 46.103515625
+      },
+      "abs_p95_codes": 45.103515625,
+      "abs_p99_codes": 50.103515625,
+      "spectrum_largest_bins": [
+        {
+          "bin": 212,
+          "frequency_hz_nominal": 2484.375,
+          "amplitude_codes": 3.342464508465381
+        },
+        {
+          "bin": 344,
+          "frequency_hz_nominal": 4031.25,
+          "amplitude_codes": 3.315844063519431
+        },
+        {
+          "bin": 1048,
+          "frequency_hz_nominal": 12281.25,
+          "amplitude_codes": 3.2713745230970623
+        },
+        {
+          "bin": 970,
+          "frequency_hz_nominal": 11367.1875,
+          "amplitude_codes": 3.1364008597451596
+        },
+        {
+          "bin": 1047,
+          "frequency_hz_nominal": 12269.53125,
+          "amplitude_codes": 2.989114427267316
+        },
+        {
+          "bin": 345,
+          "frequency_hz_nominal": 4042.96875,
+          "amplitude_codes": 2.9709406968820624
+        },
+        {
+          "bin": 1453,
+          "frequency_hz_nominal": 17027.34375,
+          "amplitude_codes": 2.9311268646282778
+        },
+        {
+          "bin": 657,
+          "frequency_hz_nominal": 7699.21875,
+          "amplitude_codes": 2.9195133913085383
+        },
+        {
+          "bin": 971,
+          "frequency_hz_nominal": 11378.90625,
+          "amplitude_codes": 2.915710186102903
+        },
+        {
+          "bin": 1936,
+          "frequency_hz_nominal": 22687.5,
+          "amplitude_codes": 2.910488620247117
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 5,
+      "case": "tone_1k",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.31052985833907104,
+        "rms_codes": 30.06962611818112,
+        "std_codes": 30.06802265022228,
+        "minimum_codes": -85.55065631974344,
+        "maximum_codes": 124.38572517083912,
+        "max_abs_codes": 124.38572517083912
+      },
+      "quantiles_codes": {
+        "0.01": -49.9078901369408,
+        "0.05": -44.619717957011815,
+        "0.5": 1.3070853064855328,
+        "0.95": 44.43706865012813,
+        "0.99": 49.71028198310029
+      },
+      "abs_p95_codes": 47.18297069221717,
+      "abs_p99_codes": 51.879948955269114,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1067,
+          "frequency_hz_nominal": 12503.90625,
+          "amplitude_codes": 4.0605909499064525
+        },
+        {
+          "bin": 455,
+          "frequency_hz_nominal": 5332.03125,
+          "amplitude_codes": 3.666286440595492
+        },
+        {
+          "bin": 62,
+          "frequency_hz_nominal": 726.5625,
+          "amplitude_codes": 3.449752718169997
+        },
+        {
+          "bin": 1066,
+          "frequency_hz_nominal": 12492.1875,
+          "amplitude_codes": 3.305481191229254
+        },
+        {
+          "bin": 1280,
+          "frequency_hz_nominal": 15000.0,
+          "amplitude_codes": 3.2299204181400203
+        },
+        {
+          "bin": 1281,
+          "frequency_hz_nominal": 15011.71875,
+          "amplitude_codes": 3.208083046441404
+        },
+        {
+          "bin": 1055,
+          "frequency_hz_nominal": 12363.28125,
+          "amplitude_codes": 3.2075910503065765
+        },
+        {
+          "bin": 121,
+          "frequency_hz_nominal": 1417.96875,
+          "amplitude_codes": 3.1604346161944195
+        },
+        {
+          "bin": 298,
+          "frequency_hz_nominal": 3492.1875,
+          "amplitude_codes": 3.1261080198384046
+        },
+        {
+          "bin": 1881,
+          "frequency_hz_nominal": 22042.96875,
+          "amplitude_codes": 3.0901412834198183
+        }
+      ]
+    },
+    {
+      "stage": "probe_battery",
+      "repetition": 5,
+      "case": "two_tone",
+      "original_run_status": "PASS",
+      "late_window": {
+        "count": 3072,
+        "mean_codes": 0.0418902526861018,
+        "rms_codes": 30.399457600318847,
+        "std_codes": 30.399428738058766,
+        "minimum_codes": -96.78234837299124,
+        "maximum_codes": 88.48297098185276,
+        "max_abs_codes": 96.78234837299124
+      },
+      "quantiles_codes": {
+        "0.01": -49.79488160120377,
+        "0.05": -45.02771890416261,
+        "0.5": 0.8004392452495495,
+        "0.95": 44.97228109583739,
+        "0.99": 50.14360017686363
+      },
+      "abs_p95_codes": 47.48297098185276,
+      "abs_p99_codes": 51.70430534330632,
+      "spectrum_largest_bins": [
+        {
+          "bin": 1849,
+          "frequency_hz_nominal": 21667.96875,
+          "amplitude_codes": 3.6743431865491827
+        },
+        {
+          "bin": 1848,
+          "frequency_hz_nominal": 21656.25,
+          "amplitude_codes": 3.4654558831665407
+        },
+        {
+          "bin": 217,
+          "frequency_hz_nominal": 2542.96875,
+          "amplitude_codes": 3.426516965358571
+        },
+        {
+          "bin": 1723,
+          "frequency_hz_nominal": 20191.40625,
+          "amplitude_codes": 3.41804344953795
+        },
+        {
+          "bin": 1850,
+          "frequency_hz_nominal": 21679.6875,
+          "amplitude_codes": 3.383696312613979
+        },
+        {
+          "bin": 1845,
+          "frequency_hz_nominal": 21621.09375,
+          "amplitude_codes": 3.31361561065246
+        },
+        {
+          "bin": 277,
+          "frequency_hz_nominal": 3246.09375,
+          "amplitude_codes": 3.240177353046355
+        },
+        {
+          "bin": 1847,
+          "frequency_hz_nominal": 21644.53125,
+          "amplitude_codes": 3.2286489199865103
+        },
+        {
+          "bin": 1724,
+          "frequency_hz_nominal": 20203.125,
+          "amplitude_codes": 3.2113533750169405
+        },
+        {
+          "bin": 1846,
+          "frequency_hz_nominal": 21632.8125,
+          "amplitude_codes": 3.2104037259085554
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "stage": "no_probe_before",
+      "case": "step",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.876476530932464,
+          "median": 16.876476530932464,
+          "maximum": 16.876476530932464
+        },
+        "std_codes": {
+          "minimum": 16.876476530932464,
+          "median": 16.876476530932464,
+          "maximum": 16.876476530932464
+        },
+        "minimum_codes": {
+          "minimum": -31.57845052083303,
+          "median": -31.57845052083303,
+          "maximum": -31.57845052083303
+        },
+        "maximum_codes": {
+          "minimum": 33.42154947916697,
+          "median": 33.42154947916697,
+          "maximum": 33.42154947916697
+        },
+        "abs_p95_codes": {
+          "minimum": 27.42154947916697,
+          "median": 27.42154947916697,
+          "maximum": 27.42154947916697
+        },
+        "abs_p99_codes": {
+          "minimum": 29.57845052083303,
+          "median": 29.57845052083303,
+          "maximum": 29.57845052083303
+        }
+      }
+    },
+    {
+      "stage": "no_probe_before",
+      "case": "step",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.604455783421713,
+          "median": 16.622869013921598,
+          "maximum": 17.005589582250025
+        },
+        "std_codes": {
+          "minimum": 16.604455783421713,
+          "median": 16.622869013921598,
+          "maximum": 17.005589582250025
+        },
+        "minimum_codes": {
+          "minimum": -33.75520833333303,
+          "median": -31.713541666666515,
+          "maximum": -30.96451822916697
+        },
+        "maximum_codes": {
+          "minimum": 30.34244791666697,
+          "median": 31.632975260416515,
+          "maximum": 32.24479166666697
+        },
+        "abs_p95_codes": {
+          "minimum": 27.03548177083303,
+          "median": 27.237630208333485,
+          "maximum": 27.34244791666697
+        },
+        "abs_p99_codes": {
+          "minimum": 29.03548177083303,
+          "median": 29.29361979166697,
+          "maximum": 29.76953125
+        }
+      }
+    },
+    {
+      "stage": "no_probe_before",
+      "case": "tone_1k",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 17.051723784794774,
+          "median": 17.051723784794774,
+          "maximum": 17.051723784794774
+        },
+        "std_codes": {
+          "minimum": 17.050785413635037,
+          "median": 17.050785413635037,
+          "maximum": 17.050785413635037
+        },
+        "minimum_codes": {
+          "minimum": -34.667931392219316,
+          "median": -34.667931392219316,
+          "maximum": -34.667931392219316
+        },
+        "maximum_codes": {
+          "minimum": 33.96428042379148,
+          "median": 33.96428042379148,
+          "maximum": 33.96428042379148
+        },
+        "abs_p95_codes": {
+          "minimum": 28.156436475780083,
+          "median": 28.156436475780083,
+          "maximum": 28.156436475780083
+        },
+        "abs_p99_codes": {
+          "minimum": 30.52341000116553,
+          "median": 30.52341000116553,
+          "maximum": 30.52341000116553
+        }
+      }
+    },
+    {
+      "stage": "no_probe_before",
+      "case": "tone_1k",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.972771510684737,
+          "median": 17.14021041657204,
+          "maximum": 17.362471777732782
+        },
+        "std_codes": {
+          "minimum": 16.972771128748036,
+          "median": 17.13941025156845,
+          "maximum": 17.36198519828099
+        },
+        "minimum_codes": {
+          "minimum": -34.399311216091974,
+          "median": -33.77979159130382,
+          "maximum": -32.87017305893937
+        },
+        "maximum_codes": {
+          "minimum": 31.497541696715643,
+          "median": 33.96998679954049,
+          "maximum": 35.27467990244463
+        },
+        "abs_p95_codes": {
+          "minimum": 28.132213278623794,
+          "median": 28.170240190760993,
+          "maximum": 28.36204377465126
+        },
+        "abs_p99_codes": {
+          "minimum": 30.315520627855058,
+          "median": 30.625474610321,
+          "maximum": 30.831827753325307
+        }
+      }
+    },
+    {
+      "stage": "no_probe_before",
+      "case": "two_tone",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 17.066638622169144,
+          "median": 17.066638622169144,
+          "maximum": 17.066638622169144
+        },
+        "std_codes": {
+          "minimum": 17.066405999893824,
+          "median": 17.066405999893824,
+          "maximum": 17.066405999893824
+        },
+        "minimum_codes": {
+          "minimum": -34.95316781662132,
+          "median": -34.95316781662132,
+          "maximum": -34.95316781662132
+        },
+        "maximum_codes": {
+          "minimum": 34.39828209658799,
+          "median": 34.39828209658799,
+          "maximum": 34.39828209658799
+        },
+        "abs_p95_codes": {
+          "minimum": 28.310302697633617,
+          "median": 28.310302697633617,
+          "maximum": 28.310302697633617
+        },
+        "abs_p99_codes": {
+          "minimum": 30.70558899699908,
+          "median": 30.70558899699908,
+          "maximum": 30.70558899699908
+        }
+      }
+    },
+    {
+      "stage": "no_probe_before",
+      "case": "two_tone",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 17.076785576877647,
+          "median": 17.180535814306467,
+          "maximum": 17.4236563213874
+        },
+        "std_codes": {
+          "minimum": 17.076642343251407,
+          "median": 17.179307199388603,
+          "maximum": 17.423111627692137
+        },
+        "minimum_codes": {
+          "minimum": -35.71217868016652,
+          "median": -33.437117717288515,
+          "maximum": -32.81463407315596
+        },
+        "maximum_codes": {
+          "minimum": 32.113905764616675,
+          "median": 32.84124785021754,
+          "maximum": 33.96411714291571
+        },
+        "abs_p95_codes": {
+          "minimum": 28.31249230526701,
+          "median": 28.425934059688316,
+          "maximum": 28.51884769438677
+        },
+        "abs_p99_codes": {
+          "minimum": 30.49904782112593,
+          "median": 30.899554475834464,
+          "maximum": 31.396360926624766
+        }
+      }
+    },
+    {
+      "stage": "ground_only",
+      "case": "step",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.68168774179685,
+          "median": 16.68168774179685,
+          "maximum": 16.68168774179685
+        },
+        "std_codes": {
+          "minimum": 16.68168774179685,
+          "median": 16.68168774179685,
+          "maximum": 16.68168774179685
+        },
+        "minimum_codes": {
+          "minimum": -32.9697265625,
+          "median": -32.9697265625,
+          "maximum": -32.9697265625
+        },
+        "maximum_codes": {
+          "minimum": 30.0302734375,
+          "median": 30.0302734375,
+          "maximum": 30.0302734375
+        },
+        "abs_p95_codes": {
+          "minimum": 26.9697265625,
+          "median": 26.9697265625,
+          "maximum": 26.9697265625
+        },
+        "abs_p99_codes": {
+          "minimum": 28.9697265625,
+          "median": 28.9697265625,
+          "maximum": 28.9697265625
+        }
+      }
+    },
+    {
+      "stage": "ground_only",
+      "case": "step",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.62695785377607,
+          "median": 16.73797394758402,
+          "maximum": 16.762181570233714
+        },
+        "std_codes": {
+          "minimum": 16.62695785377607,
+          "median": 16.737973947584024,
+          "maximum": 16.762181570233714
+        },
+        "minimum_codes": {
+          "minimum": -34.31608072916697,
+          "median": -33.36474609375,
+          "maximum": -31.75130208333303
+        },
+        "maximum_codes": {
+          "minimum": 29.9658203125,
+          "median": 30.276692708333485,
+          "maximum": 30.68391927083303
+        },
+        "abs_p95_codes": {
+          "minimum": 26.68391927083303,
+          "median": 26.83056640625,
+          "maximum": 27.24869791666697
+        },
+        "abs_p99_codes": {
+          "minimum": 28.895546874999855,
+          "median": 29.505696614583485,
+          "maximum": 30.0341796875
+        }
+      }
+    },
+    {
+      "stage": "ground_only",
+      "case": "tone_1k",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.84658641156842,
+          "median": 16.84658641156842,
+          "maximum": 16.84658641156842
+        },
+        "std_codes": {
+          "minimum": 16.846504714843793,
+          "median": 16.846504714843793,
+          "maximum": 16.846504714843793
+        },
+        "minimum_codes": {
+          "minimum": -36.52324171504324,
+          "median": -36.52324171504324,
+          "maximum": -36.52324171504324
+        },
+        "maximum_codes": {
+          "minimum": 33.81311214932043,
+          "median": 33.81311214932043,
+          "maximum": 33.81311214932043
+        },
+        "abs_p95_codes": {
+          "minimum": 27.89579437863792,
+          "median": 27.89579437863792,
+          "maximum": 27.89579437863792
+        },
+        "abs_p99_codes": {
+          "minimum": 30.488504398062215,
+          "median": 30.488504398062215,
+          "maximum": 30.488504398062215
+        }
+      }
+    },
+    {
+      "stage": "ground_only",
+      "case": "tone_1k",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 16.942243289295853,
+          "median": 17.004082284687534,
+          "maximum": 17.283184484505433
+        },
+        "std_codes": {
+          "minimum": 16.9421289634692,
+          "median": 17.002924600850502,
+          "maximum": 17.282667709963214
+        },
+        "minimum_codes": {
+          "minimum": -35.19723735755497,
+          "median": -34.20343682920418,
+          "maximum": -33.05226739827731
+        },
+        "maximum_codes": {
+          "minimum": 31.765313154045998,
+          "median": 33.01133009832938,
+          "maximum": 33.16621550594027
+        },
+        "abs_p95_codes": {
+          "minimum": 27.71406870701219,
+          "median": 27.84553744134587,
+          "maximum": 28.153053446376134
+        },
+        "abs_p99_codes": {
+          "minimum": 30.103757576009002,
+          "median": 30.907283529408673,
+          "maximum": 31.07035997321418
+        }
+      }
+    },
+    {
+      "stage": "ground_only",
+      "case": "two_tone",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 17.29871847846007,
+          "median": 17.29871847846007,
+          "maximum": 17.29871847846007
+        },
+        "std_codes": {
+          "minimum": 17.298469576605015,
+          "median": 17.298469576605015,
+          "maximum": 17.298469576605015
+        },
+        "minimum_codes": {
+          "minimum": -33.178292651761694,
+          "median": -33.178292651761694,
+          "maximum": -33.178292651761694
+        },
+        "maximum_codes": {
+          "minimum": 31.76695075940188,
+          "median": 31.76695075940188,
+          "maximum": 31.76695075940188
+        },
+        "abs_p95_codes": {
+          "minimum": 28.197688470716336,
+          "median": 28.197688470716336,
+          "maximum": 28.197688470716336
+        },
+        "abs_p99_codes": {
+          "minimum": 30.70321028569161,
+          "median": 30.70321028569161,
+          "maximum": 30.70321028569161
+        }
+      }
+    },
+    {
+      "stage": "ground_only",
+      "case": "two_tone",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 17.031856602736017,
+          "median": 17.31213373682457,
+          "maximum": 17.50966454868226
+        },
+        "std_codes": {
+          "minimum": 17.028454578310505,
+          "median": 17.31181518804748,
+          "maximum": 17.509086224505158
+        },
+        "minimum_codes": {
+          "minimum": -36.487648227616546,
+          "median": -34.26174297786292,
+          "maximum": -33.45430437775735
+        },
+        "maximum_codes": {
+          "minimum": 31.366386127404212,
+          "median": 32.3935305789654,
+          "maximum": 34.19839184833609
+        },
+        "abs_p95_codes": {
+          "minimum": 27.96844500511384,
+          "median": 28.280522975491373,
+          "maximum": 28.369987482043825
+        },
+        "abs_p99_codes": {
+          "minimum": 30.544302918212075,
+          "median": 30.75160924077565,
+          "maximum": 30.76650142326571
+        }
+      }
+    },
+    {
+      "stage": "probe_battery",
+      "case": "step",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 29.620397876474414,
+          "median": 29.620397876474414,
+          "maximum": 29.620397876474414
+        },
+        "std_codes": {
+          "minimum": 29.620397876474414,
+          "median": 29.620397876474414,
+          "maximum": 29.620397876474414
+        },
+        "minimum_codes": {
+          "minimum": -106.64388020833303,
+          "median": -106.64388020833303,
+          "maximum": -106.64388020833303
+        },
+        "maximum_codes": {
+          "minimum": 88.35611979166697,
+          "median": 88.35611979166697,
+          "maximum": 88.35611979166697
+        },
+        "abs_p95_codes": {
+          "minimum": 45.64388020833303,
+          "median": 45.64388020833303,
+          "maximum": 45.64388020833303
+        },
+        "abs_p99_codes": {
+          "minimum": 52.35611979166697,
+          "median": 52.35611979166697,
+          "maximum": 52.35611979166697
+        }
+      }
+    },
+    {
+      "stage": "probe_battery",
+      "case": "step",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 27.222397100661073,
+          "median": 27.439277827718065,
+          "maximum": 29.074141273051914
+        },
+        "std_codes": {
+          "minimum": 27.222397100661073,
+          "median": 27.43927782771807,
+          "maximum": 29.074141273051914
+        },
+        "minimum_codes": {
+          "minimum": -129.10546875,
+          "median": -103.02392578125,
+          "maximum": -62.43001302083303
+        },
+        "maximum_codes": {
+          "minimum": 61.8486328125,
+          "median": 87.23225911458348,
+          "maximum": 131.103515625
+        },
+        "abs_p95_codes": {
+          "minimum": 43.1513671875,
+          "median": 43.837727864583485,
+          "maximum": 45.103515625
+        },
+        "abs_p99_codes": {
+          "minimum": 48.8486328125,
+          "median": 49.662272135416515,
+          "maximum": 50.103515625
+        }
+      }
+    },
+    {
+      "stage": "probe_battery",
+      "case": "tone_1k",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 29.694574691044814,
+          "median": 29.694574691044814,
+          "maximum": 29.694574691044814
+        },
+        "std_codes": {
+          "minimum": 29.693677342531636,
+          "median": 29.693677342531636,
+          "maximum": 29.693677342531636
+        },
+        "minimum_codes": {
+          "minimum": -98.49225066069357,
+          "median": -98.49225066069357,
+          "maximum": -98.49225066069357
+        },
+        "maximum_codes": {
+          "minimum": 115.6314288486169,
+          "median": 115.6314288486169,
+          "maximum": 115.6314288486169
+        },
+        "abs_p95_codes": {
+          "minimum": 46.882922273523036,
+          "median": 46.882922273523036,
+          "maximum": 46.882922273523036
+        },
+        "abs_p99_codes": {
+          "minimum": 51.86197716639917,
+          "median": 51.86197716639917,
+          "maximum": 51.86197716639917
+        }
+      }
+    },
+    {
+      "stage": "probe_battery",
+      "case": "tone_1k",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 27.389934492818952,
+          "median": 27.821198141217177,
+          "maximum": 30.06962611818112
+        },
+        "std_codes": {
+          "minimum": 27.389694420503144,
+          "median": 27.820048642341554,
+          "maximum": 30.06802265022228
+        },
+        "minimum_codes": {
+          "minimum": -109.88977907710591,
+          "median": -94.09612424123782,
+          "maximum": -77.08560608554444
+        },
+        "maximum_codes": {
+          "minimum": 76.94217816692753,
+          "median": 112.51946790858631,
+          "maximum": 124.97328663692088
+        },
+        "abs_p95_codes": {
+          "minimum": 44.5652275249416,
+          "median": 45.0760274724765,
+          "maximum": 47.18297069221717
+        },
+        "abs_p99_codes": {
+          "minimum": 50.37406169044826,
+          "median": 51.21008919608588,
+          "maximum": 51.879948955269114
+        }
+      }
+    },
+    {
+      "stage": "probe_battery",
+      "case": "two_tone",
+      "group": "first",
+      "runs": 1,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 27.594041006344163,
+          "median": 27.594041006344163,
+          "maximum": 27.594041006344163
+        },
+        "std_codes": {
+          "minimum": 27.59314325533721,
+          "median": 27.59314325533721,
+          "maximum": 27.59314325533721
+        },
+        "minimum_codes": {
+          "minimum": -69.561963877072,
+          "median": -69.561963877072,
+          "maximum": -69.561963877072
+        },
+        "maximum_codes": {
+          "minimum": 125.75138318830841,
+          "median": 125.75138318830841,
+          "maximum": 125.75138318830841
+        },
+        "abs_p95_codes": {
+          "minimum": 44.91268453306468,
+          "median": 44.91268453306468,
+          "maximum": 44.91268453306468
+        },
+        "abs_p99_codes": {
+          "minimum": 50.67335245992804,
+          "median": 50.67335245992804,
+          "maximum": 50.67335245992804
+        }
+      }
+    },
+    {
+      "stage": "probe_battery",
+      "case": "two_tone",
+      "group": "subsequent",
+      "runs": 4,
+      "metrics": {
+        "rms_codes": {
+          "minimum": 27.605187571647175,
+          "median": 27.843260593044555,
+          "maximum": 30.399457600318847
+        },
+        "std_codes": {
+          "minimum": 27.60420462033192,
+          "median": 27.842207487663497,
+          "maximum": 30.399428738058766
+        },
+        "minimum_codes": {
+          "minimum": -131.69457297475287,
+          "median": -94.32326398069324,
+          "maximum": -80.42387837840761
+        },
+        "maximum_codes": {
+          "minimum": 72.6070644336819,
+          "median": 95.43307035911926,
+          "maximum": 128.73863317724272
+        },
+        "abs_p95_codes": {
+          "minimum": 44.26876593650468,
+          "median": 45.152025528466304,
+          "maximum": 47.48297098185276
+        },
+        "abs_p99_codes": {
+          "minimum": 49.41868019667317,
+          "median": 51.61979514484891,
+          "maximum": 53.11629454365948
+        }
+      }
+    }
+  ],
+  "limits": "Diagnostic comparison only; no changed acceptance, independence, significance, calibrated noise or causal claim"
+}

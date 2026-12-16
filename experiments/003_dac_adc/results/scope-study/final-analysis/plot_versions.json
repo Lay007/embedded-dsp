@@ -1,0 +1,11 @@
+{
+  "matplotlib": "3.11.2",
+  "psd_display_floor_codes2_per_hz": 1e-15,
+  "display_bins_per_band": "32, last 33",
+  "formats": [
+    "PNG 300 dpi",
+    "SVG",
+    "PDF"
+  ],
+  "ranges": "Observed min/max of four run powers, not confidence intervals"
+}

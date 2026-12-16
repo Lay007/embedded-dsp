@@ -144,6 +144,13 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual(len(info['runs']), 1)
             self.assertEqual(info['runs'][0]['status'], 'FAIL')
 
+    def test_return_control_requires_battery_and_no_usb(self):
+        data = connection('no_probe_after')
+        with self.assertRaises(ValueError):
+            validate_connection('no_probe_after', data)
+        data.update(scope_power='battery', scope_usb_connected=False)
+        validate_connection('no_probe_after', data)
+
     def test_connected_scope_requires_actual_battery_confirmation(self):
         data = connection('probe_battery')
         data.update(ground='CN10-27/GND', tip='CN7-17/D24/PA4')

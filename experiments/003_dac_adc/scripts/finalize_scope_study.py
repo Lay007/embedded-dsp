@@ -65,35 +65,83 @@ def periodogram(values, rate=48000):
                      parseval_relative_error=error, units='code^2/nominal Hz')
 
 
-def load_stage(folder):
+CSV_FILES = {f'{case}_{suffix}.csv' for case in CASES
+             for suffix in ('residual', 'startup', 'histogram', 'spectrum_full', 'spectrum_analysis')}
+NUMERIC_FILES = CSV_FILES | {'diagnostic.json'}
+
+
+def timestamp(value):
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None or parsed.utcoffset().total_seconds():
+        raise ValueError('UTC timestamps required')
+    return parsed
+
+
+def load_stage(folder, replay_dir=None, checks=None):
     info = json.loads((folder / 'stage.json').read_bytes())
     name = info['stage']
     validate_connection(name, info['connection'])
-    if ([r['repetition'] for r in info['runs']] != [1, 2, 3, 4, 5] or
+    directories = [f'run-{i:03d}' for i in range(1, 6)]
+    if (info['planned_repeats'] != 5 or [r['repetition'] for r in info['runs']] != list(range(1, 6)) or
+            [r['directory'] for r in info['runs']] != directories or
+            sorted(p.name for p in folder.glob('run-*')) != directories or
             info.get('interrupted') is not False or 'completed_utc' not in info):
-        raise ValueError('Require five completed recorded attempts in each stage')
+        raise ValueError('Require five distinct completed attempts in each stage')
+    if json.loads((folder / 'connection.json').read_bytes()) != info['connection']:
+        raise ValueError('Inconsistent stage connection')
+    previous = timestamp(info['started_utc'])
     records = []
     hashes = {f'{name}/stage.json': sha256(folder / 'stage.json')}
     for run in info['runs']:
         directory = folder / run['directory']
         manifest = json.loads((directory / 'run.json').read_bytes())
         if (manifest['connection'] != info['connection'] or manifest['stage'] != name or
-                manifest['status'] != run['status']):
+                manifest['status'] != run['status'] or manifest['repetition'] != run['repetition'] or
+                manifest['provenance'] != info['provenance'] or manifest['evidence_level'] != 'TARGET' or
+                manifest.get('capture_error') != run['capture_error']):
             raise ValueError('Run connection differs from stage metadata')
-        for filename, digest in manifest['artifact_sha256'].items():
+        started, ended = timestamp(manifest['started_utc']), timestamp(manifest['completed_utc'])
+        if not previous <= started < ended <= timestamp(info['completed_utc']):
+            raise ValueError('Inconsistent run chronology')
+        previous = ended
+        expected = manifest['artifact_sha256']
+        if not NUMERIC_FILES | {'uart.ndjson'} <= expected.keys():
+            raise ValueError('Incomplete run hash inventory')
+        for filename, digest in expected.items():
+            # Compact checkouts retain all hashes, but regenerate CSVs and omit most renders.
+            if (replay_dir and filename in CSV_FILES | {f'{c}.png' for c in CASES}
+                    and not (directory / filename).exists()):
+                continue
             if sha256(directory / filename) != digest:
                 raise ValueError(f'Artifact hash mismatch: {name}/{run["directory"]}/{filename}')
         raw_path = directory / 'uart.ndjson'
         diagnostic = json.loads((directory / 'diagnostic.json').read_bytes())
         if (diagnostic['evidence_level'] != 'TARGET' or diagnostic['extraction_issues'] or
-                {c['case'] for c in diagnostic['cases']} != set(CASES)):
+                tuple(c['case'] for c in diagnostic['cases']) != CASES):
             raise ValueError('Incomplete or non-TARGET case diagnostics; no silent exclusion permitted')
         if sha256(raw_path) != manifest['raw_sha256'] or sha256(raw_path) != diagnostic['raw_sha256']:
             raise ValueError('Raw capture hash mismatch')
+        status = 'FAIL' if run['capture_error'] else diagnostic['original_acceptance']['status']
+        if status != run['status'] or status not in ('PASS', 'FAIL'):
+            raise ValueError('Inconsistent original acceptance')
+        source = directory
+        if replay_dir:
+            source = replay_dir / name / directory.name
+            regenerated = diagnose(raw_path.read_bytes(), source)
+            if (regenerated['original_acceptance']['status'] != diagnostic['original_acceptance']['status']
+                    or regenerated['evidence_level'] != 'TARGET' or regenerated['extraction_issues']):
+                raise ValueError('Replayed acceptance or evidence mismatch')
+            files = {p.name for p in source.iterdir()}
+            if files != NUMERIC_FILES:
+                raise ValueError('Incomplete replay inventory')
+            mismatches = sorted(f for f in files if sha256(source / f) != expected[f])
+            if any(f != 'diagnostic.json' and '_spectrum_' not in f for f in mismatches):
+                raise ValueError('Replayed time-domain data differ')
+            checks.append(dict(stage=name, run=directory.name, files=len(files), mismatches=mismatches))
         for filename in ('run.json', 'diagnostic.json', 'uart.ndjson'):
             hashes[f'{name}/{run["directory"]}/{filename}'] = sha256(directory / filename)
         for case in diagnostic['cases']:
-            rows = read_csv(directory / f'{case["case"]}_residual.csv')
+            rows = read_csv(source / f'{case["case"]}_residual.csv')
             if ([int(r['sample']) for r in rows] != list(range(4096)) or
                     any(r['residual_codes'] == '' for r in rows)):
                 raise ValueError('Complete aligned residual records required')
@@ -115,35 +163,19 @@ def summarize_group(selected, window):
                 median_abs_p99_codes=statistics.median(v['abs_p99_codes'] for v in values))
 
 
-def reproduce(inputs, destination):
-    checks = []
-    for folder in inputs:
-        for original in sorted(folder.glob('run-*')):
-            target = destination / folder.name / original.name
-            diagnose((original / 'uart.ndjson').read_bytes(), target)
-            files = [p for p in target.iterdir() if p.suffix == '.csv' or p.name == 'diagnostic.json']
-            mismatches = [p.name for p in files if sha256(p) != sha256(original / p.name)]
-            checks.append(dict(stage=folder.name, run=original.name, files=len(files), mismatches=mismatches))
-    result = dict(runs=len(checks), files=sum(c['files'] for c in checks),
-                  passed=not any(c['mismatches'] for c in checks), checks=checks,
-                  scope='Byte comparison of recomputed diagnostic JSON and CSV; rendered figure bytes are not required to match')
-    write_json(destination / 'reproduction.json', result)
-    if not result['passed']:
-        raise ValueError('Reproduction mismatch; original captures were not modified')
-    return result
-
-
-def finalize(inputs, output, plots=False, replay=False):
+def finalize(inputs, output, plots=False, replay=False, regenerate=False):
     if [json.loads((p / 'stage.json').read_bytes())['stage'] for p in inputs] != list(STAGES):
         raise ValueError('Require all four stages in A/B/C/A2 order')
     output.mkdir(parents=True, exist_ok=False)
     all_records, stages, hashes = [], [], {}
+    checks = []
+    replay_dir = output / 'replay' if replay or regenerate else None
     for folder in inputs:
-        info, records, source_hashes = load_stage(folder)
+        info, records, source_hashes = load_stage(folder, replay_dir, checks)
         stages.append(info)
         all_records.extend(records)
         hashes.update(source_hashes)
-    if [s['started_utc'] for s in stages] != sorted(s['started_utc'] for s in stages):
+    if any(timestamp(a['completed_utc']) > timestamp(b['started_utc']) for a, b in zip(stages, stages[1:])):
         raise ValueError('Stage timestamps do not follow capture order')
     runs, psds, histograms = [], {}, {}
     for record in all_records:
@@ -207,12 +239,20 @@ def finalize(inputs, output, plots=False, replay=False):
                   failed_runs={s['stage']: sum(r['status'] != 'PASS' for r in s['runs']) for s in stages},
                   max_parseval_relative_error=max(r['psd']['parseval_relative_error'] for r in runs),
                   limits='Nominal code units, no calibrated physical noise or causal mechanism; one ordered cycle; first runs separate')
-    if replay:
-        result['reproduction'] = reproduce(inputs, output / 'replay')
+    if replay_dir:
+        report = dict(runs=len(checks), files=sum(c['files'] for c in checks),
+                      passed=not any(c['mismatches'] for c in checks), checks=checks,
+                      scope='Byte comparison of recomputed diagnostic JSON and CSV; rendered figure bytes are not required to match')
+        write_json(replay_dir / 'reproduction.json', report)
+        if not report['passed']:
+            if replay:
+                raise ValueError('Byte mismatch. See reproduction.json. Use --regenerate for cross-host analysis.')
+            print('Byte mismatch in diagnostic JSON or amplitude spectra. See reproduction.json and run the numerical audit.')
+        result['reproduction'] = report
     write_json(output / 'final_analysis.json', result)
     if plots:
         plot_publication(output, result)
-    for name in ('finalize_scope_study.py', 'diagnose_scope.py', 'analyze_loopback.py', 'compare_scope_residuals.py'):
+    for name in ('finalize_scope_study.py', 'diagnose_scope.py', 'analyze_loopback.py', 'compare_scope_residuals.py', 'repeat_scope.py'):
         hashes[f'scripts/{name}'] = sha256(Path(__file__).with_name(name))
     hashes['contract.json'] = sha256(CONTRACT)
     for path in (CONTRACT.parent / 'scope_analysis.md', CONTRACT.parent / 'scope_analysis_RU.md'):
@@ -238,10 +278,11 @@ def plot_publication(output, result):
     with plt.rc_context({'font.size': 10, 'svg.fonttype': 'none', 'axes.spines.top': False,
                          'axes.spines.right': False, 'pdf.fonttype': 42}):
         fig, axes = plt.subplots(1, 2, figsize=(12, 4), constrained_layout=True)
-        for case, color, marker in zip(CASES, ('#0072B2', '#D55E00', '#009E73'), ('o', 's', '^')):
+        labels = dict(step='Step', tone_1k='1 kHz', two_tone='Two tones')
+        for case, color, marker, shift in zip(CASES, ('#0072B2', '#D55E00', '#009E73'), ('o', 's', '^'), (-0.12, 0, 0.12)):
             records = [r for r in result['runs'] if r['case'] == case]
             x = [list(STAGES).index(r['stage']) * 5 + r['repetition'] for r in records]
-            axes[0].plot(x, [r['full']['rms_codes'] for r in records], marker=marker, color=color, label=case, markersize=4)
+            axes[0].plot(x, [r['full']['rms_codes'] for r in records], marker=marker, color=color, label=labels[case], markersize=4)
             for r, position in zip(records, x):
                 if r['repetition'] == 1:
                     axes[0].scatter(position, r['full']['rms_codes'], s=80, facecolors='none', edgecolors='black', zorder=5)
@@ -250,7 +291,7 @@ def plot_publication(output, result):
             y = [10 * math.log10(g['late']['median_power_codes2'] / base) for g in selected]
             lower = [v - 10 * math.log10(g['late']['minimum_power_codes2'] / base) for g, v in zip(selected, y)]
             upper = [10 * math.log10(g['late']['maximum_power_codes2'] / base) - v for g, v in zip(selected, y)]
-            axes[1].errorbar(range(4), y, yerr=[lower, upper], color=color, marker=marker, label=case, capsize=3)
+            axes[1].errorbar([i + shift for i in range(4)], y, linestyle='none', yerr=[lower, upper], color=color, marker=marker, label=labels[case], capsize=3)
         for boundary in (5.5, 10.5, 15.5):
             axes[0].axvline(boundary, color='0.7', linewidth=0.7)
         axes[0].axhline(32, color='0.3', linestyle='--', linewidth=0.8, label='Frozen RMS limit')
@@ -268,13 +309,17 @@ def plot_publication(output, result):
             hist = read_csv(output / f'{case}_histogram_mean.csv')
             psd = read_csv(output / f'{case}_psd_mean.csv')
             for alias in ('A', 'B', 'C', 'A2'):
-                axes[row, 0].step([float(r['lower_codes']) for r in hist], [float(r[alias]) for r in hist],
-                                  where='post', color=colors[alias], linestyle=styles[alias], label=alias, linewidth=1)
-                axes[row, 1].plot([float(r['frequency_hz_nominal']) / 1000 for r in psd],
-                                  [10 * math.log10(max(float(r[alias]), 1e-15)) for r in psd],
-                                  color=colors[alias], linestyle=styles[alias], label=alias, linewidth=0.7, alpha=0.85)
-            axes[row, 0].set(title=case, xlabel='Late residual bin, codes', ylabel='Mean empirical bin fraction')
-            axes[row, 1].set(title=case, xlabel='Nominal frequency, kHz', ylabel='Mean PSD, dB re 1 code²/Hz')
+                edges = [int(r['lower_codes']) for r in hist] + [int(hist[-1]['upper_exclusive_codes'])]
+                axes[row, 0].stairs([float(r[alias]) for r in hist], edges, baseline=None,
+                                    color=colors[alias], linestyle=styles[alias], label=alias, linewidth=1)
+                # Average linear density for display only. Keep every FFT bin in the CSV.
+                bands = [psd[i:i + 32] for i in range(0, len(psd) - 1, 32)]
+                bands[-1].append(psd[-1])
+                axes[row, 1].plot([statistics.mean(float(r['frequency_hz_nominal']) for r in b) / 1000 for b in bands],
+                                  [10 * math.log10(max(statistics.mean(float(r[alias]) for r in b), 1e-15)) for b in bands],
+                                  color=colors[alias], linestyle=styles[alias], label=alias, linewidth=1.2)
+            axes[row, 0].set(title=labels[case], xlabel='Late residual bin, codes', ylabel='Mean empirical bin fraction')
+            axes[row, 1].set(title=labels[case], xlabel='Nominal frequency, kHz', ylabel='Mean PSD, dB re 1 code²/Hz')
             axes[row, 0].legend(ncol=4, fontsize=8)
             axes[row, 1].legend(ncol=4, fontsize=8)
         export(fig, 'distributions_psd')
@@ -291,7 +336,7 @@ def plot_publication(output, result):
             ax.legend(fontsize=8)
         export(fig, 'startup')
     write_json(output / 'plot_versions.json', dict(matplotlib=matplotlib.__version__,
-               psd_display_floor_codes2_per_hz=1e-15, formats=['PNG 300 dpi', 'SVG', 'PDF'],
+               psd_display_floor_codes2_per_hz=1e-15, display_bins_per_band='32, last 33', formats=['PNG 300 dpi', 'SVG', 'PDF'],
                ranges='Observed min/max of four run powers, not confidence intervals'))
 
 
@@ -300,9 +345,11 @@ def main():
     parser.add_argument('--stages', type=Path, nargs=4, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--plots', action='store_true')
-    parser.add_argument('--replay', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--replay', action='store_true', help='Require byte-identical replay of all 320 files')
+    mode.add_argument('--regenerate', action='store_true', help='Rebuild from UART and report host math differences')
     args = parser.parse_args()
-    result = finalize(args.stages, args.output, args.plots, args.replay)
+    result = finalize(args.stages, args.output, args.plots, args.replay, args.regenerate)
     print(f"Analyzed {result['capture_runs']} captures / {result['case_records']} cases; original failures: {result['failed_runs']}")
 
 

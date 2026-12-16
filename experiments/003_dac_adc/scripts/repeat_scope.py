@@ -21,7 +21,8 @@ INSTRUCTIONS = {
     'probe_battery': 'Disconnect board USB. Keep D24 -> D32 and DSO-TC3 ground at CN10-27 / GND. '
                      'Connect the tip to CN7-17 / D24. Confirm instrument battery with no USB/charger. Reconnect ST-LINK CN1 USB.',
     'no_probe_after': 'Disconnect board USB. Keep D24 -> D32. Remove the tip from D24 and ground from CN10-27. '
-                      'Insulate the free tip. Reconnect ST-LINK CN1 USB.',
+                      'Insulate the free tip. Keep the scope on battery, without USB/charger, in the same position '
+                      'and with the same settings. Reconnect ST-LINK CN1 USB.',
 }
 
 
@@ -53,9 +54,9 @@ def validate_connection(stage, connection):
         raise ValueError(f'Connection must match {expected}')
     if connection.get('power_cycled_before_stage') is not True:
         raise ValueError('Record the required board power cycle before this stage')
-    if stage in ('ground_only', 'probe_battery') and (connection.get('scope_power') != 'battery' or
-                                                      connection.get('scope_usb_connected') is not False):
-        raise ValueError('Connected scope stages require confirmed battery power without USB/charging')
+    if stage != 'no_probe_before' and (connection.get('scope_power') != 'battery' or
+                                       connection.get('scope_usb_connected') is not False):
+        raise ValueError('Stages B, C and A2 require confirmed battery power without USB/charging')
     if not isinstance(connection.get('actual_scope_settings'), dict):
         raise ValueError('Record actual_scope_settings; use null values for unknown settings')
     if not connection.get('confirmation_note'):
@@ -171,6 +172,10 @@ def compare(inputs, output):
             if result['evidence_level'] != 'TARGET':
                 excluded.append(dict(stage=info['stage'], repetition=run['repetition'], reason='Not TARGET evidence'))
                 continue
+            if (result['extraction_issues'] or
+                    [c['case'] for c in result['cases']] != ['step', 'tone_1k', 'two_tone']):
+                excluded.append(dict(stage=info['stage'], repetition=run['repetition'], reason='Incomplete TARGET cases'))
+                continue
             for case in result['cases']:
                 entry = dict(stage=info['stage'], repetition=run['repetition'], status=run['status'],
                              case=case['case'], rms_codes=case['residual']['rms_codes'],
@@ -198,11 +203,14 @@ def compare(inputs, output):
                 groups.append(dict(case=name, group=group, count=len(values), metrics=aggregate))
         stages.append(dict(stage=info['stage'], started_utc=info['started_utc'], connection=info['connection'],
                            planned_repeats=info['planned_repeats'], completed_repeats=len(info['runs']),
+                           complete=(info.get('interrupted') is False and 'completed_utc' in info and
+                                     [r['repetition'] for r in info['runs']] == list(range(1, 6)) and
+                                     [r['directory'] for r in info['runs']] == [f'run-{i:03d}' for i in range(1, 6)]),
                            failed_runs=sum(r['status'] != 'PASS' for r in info['runs']), groups=groups))
     observed = [s['stage'] for s in stages]
     ordered = (observed == list(STAGES) and
                [s['started_utc'] for s in stages] == sorted(s['started_utc'] for s in stages) and
-               all(s['completed_repeats'] == s['planned_repeats'] for s in stages))
+               not excluded and all(s['complete'] and s['planned_repeats'] == 5 for s in stages))
     result = dict(stages=stages, complete_ordered_cycle=ordered,
                   pending_stages=[s for s in STAGES if s not in observed], excluded=excluded,
                   limits='Repeated finite bursts, not independent samples; assess power-cycle startup and drift; no causal or calibrated noise claim')

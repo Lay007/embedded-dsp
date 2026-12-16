@@ -1,0 +1,1569 @@
+{
+  "evidence_level": "TARGET",
+  "raw_sha256": "8f2849ba1c5d55acecd6b209a0eca3b3b50554ff16ea7241666e30544d459a1a",
+  "contract_sha256": "7e4640e7035acb565c112ff0af6d17b7bf9425d8a00fe7386f35258a000d3a45",
+  "original_acceptance": {
+    "status": "PASS",
+    "evidence_level": "TARGET",
+    "configuration": {
+      "type": "begin",
+      "experiment": 3,
+      "protocol": 1,
+      "platform": "NUCLEO-F767ZI",
+      "compiler": "15.3.1 20260627",
+      "contract_sha256": "7e4640e7035acb565c112ff0af6d17b7bf9425d8a00fe7386f35258a000d3a45",
+      "stimuli_sha256": "179e55aa6a2a4d8aaf5f1fd52c4646bb02f52cd1fb5d57af17db3d6227ebd7ab",
+      "fixture_sha256": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2",
+      "core_hz": 216000000,
+      "clock_ok": true,
+      "device": 1105,
+      "revision": 4097,
+      "reset_flags": 234881024,
+      "rcc_cr": 50364803,
+      "rcc_cfgr": 37898,
+      "rcc_pllcfgr": 687893520,
+      "pwr_cr1": 245760,
+      "pwr_csr1": 212992,
+      "flash_acr": 7,
+      "scb_ccr": 262656,
+      "scb_cpacr": 15728640,
+      "systick_ctrl": 65543,
+      "systick_load": 215999,
+      "dwt_ctrl": 1073741825,
+      "primask": 0,
+      "gpio_moder_before": 2818572288,
+      "gpio_moder": 2818573059,
+      "gpio_pupdr_before": 1677721600,
+      "gpio_pupdr": 1677721600
+    },
+    "cases": [
+      {
+        "case": "step",
+        "samples": 4096,
+        "max_abs_error": 2.259724112274597e-07,
+        "rms_error": 5.502066098926358e-08,
+        "input_fit": {
+          "lag_samples": 0,
+          "gain": 1.0031909942626953,
+          "offset_codes": -4.7685546875,
+          "rms_codes": 16.86897613950468
+        },
+        "adc_min": 989,
+        "adc_max": 3107,
+        "input_edge": 1024,
+        "output_edge": 1039,
+        "delay_samples": 15,
+        "processing_cycles": {
+          "count": 64,
+          "minimum": 18375,
+          "median": 18589.5,
+          "p95": 18686,
+          "p99": 19278,
+          "maximum": 19278,
+          "mean": 18624.625
+        },
+        "service_cycles": {
+          "count": 64,
+          "minimum": 18887,
+          "median": 19380.0,
+          "p95": 19770,
+          "p99": 19773,
+          "maximum": 19773,
+          "mean": 19410.890625
+        },
+        "counters": {
+          "type": "case_end",
+          "case": "step",
+          "pass": true,
+          "elapsed_ms": 85,
+          "captured_blocks": 64,
+          "produced": 64,
+          "claimed": 64,
+          "processed": 64,
+          "overwritten": 0,
+          "gaps": 0,
+          "ready": 0,
+          "inflight": 0,
+          "order_errors": 0,
+          "adc_overruns": 0,
+          "adc_dma_errors": 0,
+          "dac_underruns": 0,
+          "dac_dma_errors": 0,
+          "coalesced": 0,
+          "irq_late": 0,
+          "copy_rejects": 0,
+          "stale_deferred": 0,
+          "finite_errors": 0,
+          "range_errors": 0,
+          "sequence_errors": 0,
+          "deadline_misses": 0,
+          "telemetry_drops": 0,
+          "max_copy_cycles": 1204,
+          "max_irq_delta": 288117,
+          "adc_stop_flags": 32,
+          "dac_stop_flags": 3072,
+          "adc_stop_ndtr": 128,
+          "dac_stop_ndtr": 4096,
+          "guards": true
+        },
+        "configuration": {
+          "type": "case_begin",
+          "case": "step",
+          "samples": 4096,
+          "block": 64,
+          "sample_rate_hz": 48000,
+          "table_samples": 4096,
+          "adc_ccr": 65536,
+          "adc_cr1": 67108864,
+          "adc_cr2": 318767873,
+          "adc_smpr2": 4,
+          "adc_sqr3": 0,
+          "dac_cr": 12325,
+          "dac_dhr": 1024,
+          "tim_psc": 0,
+          "tim_arr": 2249,
+          "tim_ccr2": 864,
+          "tim_cr2": 32,
+          "tim_ccmr1": 24576,
+          "tim_ccer": 16,
+          "adc_dma_cr": 142623,
+          "adc_dma_address": 537039776,
+          "adc_dma_ndtr": 128,
+          "adc_dma_par": 1073815628,
+          "dac_dma_cr": 235089223,
+          "dac_dma_address": 537040096,
+          "dac_dma_ndtr": 4096,
+          "dac_dma_par": 1073771528
+        }
+      },
+      {
+        "case": "tone_1k",
+        "samples": 4096,
+        "max_abs_error": 2.144226390887738e-07,
+        "rms_error": 4.89906692825186e-08,
+        "input_fit": {
+          "lag_samples": 0,
+          "gain": 1.0032337048233797,
+          "offset_codes": -5.112213466559751,
+          "rms_codes": 16.89058093762872
+        },
+        "adc_min": 1247,
+        "adc_max": 2846,
+        "tones": [
+          {
+            "frequency_hz_nominal": 1000.0,
+            "gain": 1.0036062314456244,
+            "gain_db": 0.03126698417962163,
+            "model_gain": 1.0036746665857823,
+            "input_amplitude": 0.1881648603326543,
+            "phase_rad": -1.9635659681545572,
+            "delay_samples": 15.000539036103406
+          }
+        ],
+        "processing_cycles": {
+          "count": 64,
+          "minimum": 18375,
+          "median": 18588.5,
+          "p95": 19166,
+          "p99": 19185,
+          "maximum": 19185,
+          "mean": 18648.515625
+        },
+        "service_cycles": {
+          "count": 64,
+          "minimum": 18915,
+          "median": 19350.0,
+          "p95": 19703,
+          "p99": 19753,
+          "maximum": 19753,
+          "mean": 19346.015625
+        },
+        "counters": {
+          "type": "case_end",
+          "case": "tone_1k",
+          "pass": true,
+          "elapsed_ms": 86,
+          "captured_blocks": 64,
+          "produced": 64,
+          "claimed": 64,
+          "processed": 64,
+          "overwritten": 0,
+          "gaps": 0,
+          "ready": 0,
+          "inflight": 0,
+          "order_errors": 0,
+          "adc_overruns": 0,
+          "adc_dma_errors": 0,
+          "dac_underruns": 0,
+          "dac_dma_errors": 0,
+          "coalesced": 0,
+          "irq_late": 0,
+          "copy_rejects": 0,
+          "stale_deferred": 0,
+          "finite_errors": 0,
+          "range_errors": 0,
+          "sequence_errors": 0,
+          "deadline_misses": 0,
+          "telemetry_drops": 0,
+          "max_copy_cycles": 1204,
+          "max_irq_delta": 288124,
+          "adc_stop_flags": 32,
+          "dac_stop_flags": 3072,
+          "adc_stop_ndtr": 128,
+          "dac_stop_ndtr": 32,
+          "guards": true
+        },
+        "configuration": {
+          "type": "case_begin",
+          "case": "tone_1k",
+          "samples": 4096,
+          "block": 64,
+          "sample_rate_hz": 48000,
+          "table_samples": 48,
+          "adc_ccr": 65536,
+          "adc_cr1": 67108864,
+          "adc_cr2": 318767873,
+          "adc_smpr2": 4,
+          "adc_sqr3": 0,
+          "dac_cr": 12325,
+          "dac_dhr": 2048,
+          "tim_psc": 0,
+          "tim_arr": 2249,
+          "tim_ccr2": 864,
+          "tim_cr2": 32,
+          "tim_ccmr1": 24576,
+          "tim_ccer": 16,
+          "adc_dma_cr": 142623,
+          "adc_dma_address": 537039776,
+          "adc_dma_ndtr": 128,
+          "adc_dma_par": 1073815628,
+          "dac_dma_cr": 235089223,
+          "dac_dma_address": 537040096,
+          "dac_dma_ndtr": 48,
+          "dac_dma_par": 1073771528
+        }
+      },
+      {
+        "case": "two_tone",
+        "samples": 4096,
+        "max_abs_error": 2.183986782533509e-07,
+        "rms_error": 4.90976434023808e-08,
+        "input_fit": {
+          "lag_samples": 0,
+          "gain": 1.0020838102567717,
+          "offset_codes": -2.602543456170679,
+          "rms_codes": 17.338066432745173
+        },
+        "adc_min": 996,
+        "adc_max": 3100,
+        "tones": [
+          {
+            "frequency_hz_nominal": 1000.0,
+            "gain": 1.0036875468442228,
+            "gain_db": 0.0319707143322539,
+            "model_gain": 1.0036746665857823,
+            "input_amplitude": 0.1252704381792985,
+            "phase_rad": -1.9634146726903432,
+            "delay_samples": 14.999383223895547
+          },
+          {
+            "frequency_hz_nominal": 12000.0,
+            "gain": 0.0010796417813596897,
+            "gain_db": -59.33440633813021,
+            "model_gain": 0.0010899798944593638,
+            "input_amplitude": 0.12526332868190507,
+            "phase_rad": 1.5745195949990511
+          }
+        ],
+        "processing_cycles": {
+          "count": 64,
+          "minimum": 18375,
+          "median": 18591.5,
+          "p95": 19167,
+          "p99": 19172,
+          "maximum": 19172,
+          "mean": 18697.3125
+        },
+        "service_cycles": {
+          "count": 64,
+          "minimum": 18989,
+          "median": 19326.0,
+          "p95": 19752,
+          "p99": 19804,
+          "maximum": 19804,
+          "mean": 19357.390625
+        },
+        "counters": {
+          "type": "case_end",
+          "case": "two_tone",
+          "pass": true,
+          "elapsed_ms": 85,
+          "captured_blocks": 64,
+          "produced": 64,
+          "claimed": 64,
+          "processed": 64,
+          "overwritten": 0,
+          "gaps": 0,
+          "ready": 0,
+          "inflight": 0,
+          "order_errors": 0,
+          "adc_overruns": 0,
+          "adc_dma_errors": 0,
+          "dac_underruns": 0,
+          "dac_dma_errors": 0,
+          "coalesced": 0,
+          "irq_late": 0,
+          "copy_rejects": 0,
+          "stale_deferred": 0,
+          "finite_errors": 0,
+          "range_errors": 0,
+          "sequence_errors": 0,
+          "deadline_misses": 0,
+          "telemetry_drops": 0,
+          "max_copy_cycles": 1204,
+          "max_irq_delta": 288112,
+          "adc_stop_flags": 32,
+          "dac_stop_flags": 3072,
+          "adc_stop_ndtr": 128,
+          "dac_stop_ndtr": 32,
+          "guards": true
+        },
+        "configuration": {
+          "type": "case_begin",
+          "case": "two_tone",
+          "samples": 4096,
+          "block": 64,
+          "sample_rate_hz": 48000,
+          "table_samples": 48,
+          "adc_ccr": 65536,
+          "adc_cr1": 67108864,
+          "adc_cr2": 318767873,
+          "adc_smpr2": 4,
+          "adc_sqr3": 0,
+          "dac_cr": 12325,
+          "dac_dhr": 2048,
+          "tim_psc": 0,
+          "tim_arr": 2249,
+          "tim_ccr2": 864,
+          "tim_cr2": 32,
+          "tim_ccmr1": 24576,
+          "tim_ccer": 16,
+          "adc_dma_cr": 142623,
+          "adc_dma_address": 537039776,
+          "adc_dma_ndtr": 128,
+          "adc_dma_par": 1073815628,
+          "dac_dma_cr": 235089223,
+          "dac_dma_address": 537040096,
+          "dac_dma_ndtr": 48,
+          "dac_dma_par": 1073771528
+        }
+      }
+    ],
+    "limits": "Finite wired loopback; common clock/reference; no amplitude/frequency calibration, ENOB/THD/SNR, full analog mask, enabled-cache or hard-WCET validation"
+  },
+  "extraction_issues": [],
+  "fit_scope": "Full record at frozen lags; all diagnostic windows reuse this fit",
+  "cases": [
+    {
+      "case": "step",
+      "original_case_acceptance": {
+        "status": "PASS",
+        "result": {
+          "case": "step",
+          "samples": 4096,
+          "max_abs_error": 2.259724112274597e-07,
+          "rms_error": 5.502066098926358e-08,
+          "input_fit": {
+            "lag_samples": 0,
+            "gain": 1.0031909942626953,
+            "offset_codes": -4.7685546875,
+            "rms_codes": 16.86897613950468
+          },
+          "adc_min": 989,
+          "adc_max": 3107,
+          "input_edge": 1024,
+          "output_edge": 1039,
+          "delay_samples": 15
+        }
+      },
+      "input_fit": {
+        "lag_samples": 0,
+        "gain": 1.0031909942626953,
+        "offset_codes": -4.7685546875,
+        "rms_codes": 16.86897613950468
+      },
+      "residual": {
+        "count": 4096,
+        "mean_codes": 0.0,
+        "rms_codes": 16.86897613950468,
+        "std_codes": 16.86897613950468,
+        "minimum_codes": -33.4990234375,
+        "maximum_codes": 29.9658203125,
+        "max_abs_codes": 33.4990234375
+      },
+      "windows": [
+        {
+          "start": 0,
+          "stop": 1,
+          "metrics": {
+            "count": 1,
+            "mean_codes": -7.4990234375,
+            "rms_codes": 7.4990234375,
+            "std_codes": 0.0,
+            "minimum_codes": -7.4990234375,
+            "maximum_codes": -7.4990234375,
+            "max_abs_codes": 7.4990234375
+          }
+        },
+        {
+          "start": 1,
+          "stop": 8,
+          "metrics": {
+            "count": 7,
+            "mean_codes": -0.21330915178571427,
+            "rms_codes": 8.764759608701038,
+            "std_codes": 8.76216355725466,
+            "minimum_codes": -11.4990234375,
+            "maximum_codes": 15.5009765625,
+            "max_abs_codes": 15.5009765625
+          }
+        },
+        {
+          "start": 8,
+          "stop": 32,
+          "metrics": {
+            "count": 24,
+            "mean_codes": -1.9990234375,
+            "rms_codes": 16.733083837227205,
+            "std_codes": 16.61324772583615,
+            "minimum_codes": -31.4990234375,
+            "maximum_codes": 25.5009765625,
+            "max_abs_codes": 31.4990234375
+          }
+        },
+        {
+          "start": 32,
+          "stop": 64,
+          "metrics": {
+            "count": 32,
+            "mean_codes": -0.9677734375,
+            "rms_codes": 15.465626688363798,
+            "std_codes": 15.435317406438392,
+            "minimum_codes": -28.4990234375,
+            "maximum_codes": 23.5009765625,
+            "max_abs_codes": 28.4990234375
+          }
+        },
+        {
+          "start": 64,
+          "stop": 256,
+          "metrics": {
+            "count": 192,
+            "mean_codes": 1.1051432291666667,
+            "rms_codes": 17.596817634519272,
+            "std_codes": 17.562079868442563,
+            "minimum_codes": -30.4990234375,
+            "maximum_codes": 26.5009765625,
+            "max_abs_codes": 30.4990234375
+          }
+        },
+        {
+          "start": 256,
+          "stop": 1024,
+          "metrics": {
+            "count": 768,
+            "mean_codes": -0.16178385416666666,
+            "rms_codes": 17.361796414222297,
+            "std_codes": 17.361042615967314,
+            "minimum_codes": -33.4990234375,
+            "maximum_codes": 29.5009765625,
+            "max_abs_codes": 33.4990234375
+          }
+        },
+        {
+          "start": 1024,
+          "stop": 4096,
+          "metrics": {
+            "count": 3072,
+            "mean_codes": 0.0,
+            "rms_codes": 16.72821394066909,
+            "std_codes": 16.728213940669093,
+            "minimum_codes": -33.0341796875,
+            "maximum_codes": 29.9658203125,
+            "max_abs_codes": 33.0341796875
+          }
+        },
+        {
+          "start": 1008,
+          "stop": 1024,
+          "metrics": {
+            "count": 16,
+            "mean_codes": 3.7509765625,
+            "rms_codes": 17.18669034958227,
+            "std_codes": 16.772373117719507,
+            "minimum_codes": -25.4990234375,
+            "maximum_codes": 27.5009765625,
+            "max_abs_codes": 27.5009765625
+          }
+        },
+        {
+          "start": 1024,
+          "stop": 1040,
+          "metrics": {
+            "count": 16,
+            "mean_codes": 0.9033203125,
+            "rms_codes": 17.003663762171232,
+            "std_codes": 16.979652344791987,
+            "minimum_codes": -33.0341796875,
+            "maximum_codes": 26.9658203125,
+            "max_abs_codes": 33.0341796875
+          }
+        },
+        {
+          "start": 1040,
+          "stop": 1088,
+          "metrics": {
+            "count": 48,
+            "mean_codes": -1.0341796875,
+            "rms_codes": 16.913590027727338,
+            "std_codes": 16.881943016134134,
+            "minimum_codes": -30.0341796875,
+            "maximum_codes": 26.9658203125,
+            "max_abs_codes": 30.0341796875
+          }
+        }
+      ],
+      "rms_excluding_sample0": {
+        "count": 4095,
+        "mean_codes": 0.0018312633547008547,
+        "rms_codes": 16.87062872287768,
+        "std_codes": 16.870628623488216,
+        "minimum_codes": -33.4990234375,
+        "maximum_codes": 29.9658203125,
+        "max_abs_codes": 33.4990234375
+      },
+      "first_sample": {
+        "dac_command": 1024,
+        "adc_code": 1015,
+        "adc_minus_command_codes": -9,
+        "fitted_residual_codes": -7.4990234375,
+        "fraction_squared_residual": 4.824719018922783e-05
+      },
+      "largest_deviations": [
+        {
+          "sample": 506,
+          "adc_code": 989,
+          "dac_command": 1024,
+          "residual_codes": -33.4990234375
+        },
+        {
+          "sample": 1024,
+          "adc_code": 3044,
+          "dac_command": 3072,
+          "residual_codes": -33.0341796875
+        },
+        {
+          "sample": 2392,
+          "adc_code": 3044,
+          "dac_command": 3072,
+          "residual_codes": -33.0341796875
+        },
+        {
+          "sample": 1119,
+          "adc_code": 3045,
+          "dac_command": 3072,
+          "residual_codes": -32.0341796875
+        },
+        {
+          "sample": 1396,
+          "adc_code": 3045,
+          "dac_command": 3072,
+          "residual_codes": -32.0341796875
+        },
+        {
+          "sample": 1442,
+          "adc_code": 3045,
+          "dac_command": 3072,
+          "residual_codes": -32.0341796875
+        },
+        {
+          "sample": 1910,
+          "adc_code": 3045,
+          "dac_command": 3072,
+          "residual_codes": -32.0341796875
+        },
+        {
+          "sample": 2090,
+          "adc_code": 3045,
+          "dac_command": 3072,
+          "residual_codes": -32.0341796875
+        },
+        {
+          "sample": 3160,
+          "adc_code": 3045,
+          "dac_command": 3072,
+          "residual_codes": -32.0341796875
+        },
+        {
+          "sample": 26,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        },
+        {
+          "sample": 308,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        },
+        {
+          "sample": 356,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        },
+        {
+          "sample": 496,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        },
+        {
+          "sample": 636,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        },
+        {
+          "sample": 685,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        },
+        {
+          "sample": 799,
+          "adc_code": 991,
+          "dac_command": 1024,
+          "residual_codes": -31.4990234375
+        }
+      ],
+      "numerical_fir": {
+        "passed": true,
+        "max_abs_error": 2.259724112274597e-07,
+        "rms_error": 5.502066098926358e-08
+      },
+      "spectra": {
+        "full": {
+          "samples": 4096,
+          "fft_samples": 4096,
+          "nominal_rate_hz": 48000,
+          "window": "symmetric Hann",
+          "mean_removed_codes": 0.0,
+          "normalization": "one-sided peak amplitude / sum(window); DC and Nyquist not doubled",
+          "zero_padding": "interpolates bins; does not improve independent frequency resolution",
+          "largest_bins": [
+            {
+              "bin": 652,
+              "frequency_hz_nominal": 7640.625,
+              "amplitude_codes": 1.7102574373068054
+            },
+            {
+              "bin": 1067,
+              "frequency_hz_nominal": 12503.90625,
+              "amplitude_codes": 1.6824432113195222
+            },
+            {
+              "bin": 1985,
+              "frequency_hz_nominal": 23261.71875,
+              "amplitude_codes": 1.6706885366390474
+            },
+            {
+              "bin": 1290,
+              "frequency_hz_nominal": 15117.1875,
+              "amplitude_codes": 1.6195830415375523
+            },
+            {
+              "bin": 391,
+              "frequency_hz_nominal": 4582.03125,
+              "amplitude_codes": 1.6101766446795525
+            },
+            {
+              "bin": 1209,
+              "frequency_hz_nominal": 14167.96875,
+              "amplitude_codes": 1.5646453192862915
+            },
+            {
+              "bin": 962,
+              "frequency_hz_nominal": 11273.4375,
+              "amplitude_codes": 1.5498051490024092
+            },
+            {
+              "bin": 1301,
+              "frequency_hz_nominal": 15246.09375,
+              "amplitude_codes": 1.5381810157491949
+            },
+            {
+              "bin": 1837,
+              "frequency_hz_nominal": 21527.34375,
+              "amplitude_codes": 1.5115417615952662
+            },
+            {
+              "bin": 669,
+              "frequency_hz_nominal": 7839.84375,
+              "amplitude_codes": 1.5093464952588924
+            }
+          ],
+          "first_sample": 0,
+          "stop_sample": 4096
+        },
+        "analysis": {
+          "samples": 3072,
+          "fft_samples": 4096,
+          "nominal_rate_hz": 48000,
+          "window": "symmetric Hann",
+          "mean_removed_codes": 0.0,
+          "normalization": "one-sided peak amplitude / sum(window); DC and Nyquist not doubled",
+          "zero_padding": "interpolates bins; does not improve independent frequency resolution",
+          "largest_bins": [
+            {
+              "bin": 1985,
+              "frequency_hz_nominal": 23261.71875,
+              "amplitude_codes": 2.2182773530397517
+            },
+            {
+              "bin": 285,
+              "frequency_hz_nominal": 3339.84375,
+              "amplitude_codes": 1.9350729148489383
+            },
+            {
+              "bin": 652,
+              "frequency_hz_nominal": 7640.625,
+              "amplitude_codes": 1.8825770893521725
+            },
+            {
+              "bin": 1290,
+              "frequency_hz_nominal": 15117.1875,
+              "amplitude_codes": 1.7784617935514602
+            },
+            {
+              "bin": 1617,
+              "frequency_hz_nominal": 18949.21875,
+              "amplitude_codes": 1.7748019412807774
+            },
+            {
+              "bin": 1986,
+              "frequency_hz_nominal": 23273.4375,
+              "amplitude_codes": 1.7745722586799555
+            },
+            {
+              "bin": 391,
+              "frequency_hz_nominal": 4582.03125,
+              "amplitude_codes": 1.7486151086193957
+            },
+            {
+              "bin": 1632,
+              "frequency_hz_nominal": 19125.0,
+              "amplitude_codes": 1.7102236570307296
+            },
+            {
+              "bin": 1838,
+              "frequency_hz_nominal": 21539.0625,
+              "amplitude_codes": 1.6853719522265824
+            },
+            {
+              "bin": 1315,
+              "frequency_hz_nominal": 15410.15625,
+              "amplitude_codes": 1.6791935654184784
+            }
+          ],
+          "first_sample": 1024,
+          "stop_sample": 4096
+        }
+      },
+      "diagnostic_only": true
+    },
+    {
+      "case": "tone_1k",
+      "original_case_acceptance": {
+        "status": "PASS",
+        "result": {
+          "case": "tone_1k",
+          "samples": 4096,
+          "max_abs_error": 2.144226390887738e-07,
+          "rms_error": 4.89906692825186e-08,
+          "input_fit": {
+            "lag_samples": 0,
+            "gain": 1.0032337048233797,
+            "offset_codes": -5.112213466559751,
+            "rms_codes": 16.89058093762872
+          },
+          "adc_min": 1247,
+          "adc_max": 2846,
+          "tones": [
+            {
+              "frequency_hz_nominal": 1000.0,
+              "gain": 1.0036062314456244,
+              "gain_db": 0.03126698417962163,
+              "model_gain": 1.0036746665857823,
+              "input_amplitude": 0.1881648603326543,
+              "phase_rad": -1.9635659681545572,
+              "delay_samples": 15.000539036103406
+            }
+          ]
+        }
+      },
+      "input_fit": {
+        "lag_samples": 0,
+        "gain": 1.0032337048233797,
+        "offset_codes": -5.112213466559751,
+        "rms_codes": 16.89058093762872
+      },
+      "residual": {
+        "count": 4096,
+        "mean_codes": 1.9223511671384585e-13,
+        "rms_codes": 16.89058093762872,
+        "std_codes": 16.89058093762872,
+        "minimum_codes": -34.21448358712223,
+        "maximum_codes": 33.16621550594027,
+        "max_abs_codes": 34.21448358712223
+      },
+      "windows": [
+        {
+          "start": 0,
+          "stop": 1,
+          "metrics": {
+            "count": 1,
+            "mean_codes": 25.489585988278122,
+            "rms_codes": 25.489585988278122,
+            "std_codes": 0.0,
+            "minimum_codes": 25.489585988278122,
+            "maximum_codes": 25.489585988278122,
+            "max_abs_codes": 25.489585988278122
+          }
+        },
+        {
+          "start": 1,
+          "stop": 8,
+          "metrics": {
+            "count": 7,
+            "mean_codes": 12.718452927375697,
+            "rms_codes": 14.894275454977109,
+            "std_codes": 7.751154524511952,
+            "minimum_codes": 3.2478433361002317,
+            "maximum_codes": 22.73368426918296,
+            "max_abs_codes": 22.73368426918296
+          }
+        },
+        {
+          "start": 8,
+          "stop": 32,
+          "metrics": {
+            "count": 24,
+            "mean_codes": 1.110557227122759,
+            "rms_codes": 14.077397364392086,
+            "std_codes": 14.033523406482017,
+            "minimum_codes": -26.9970401543801,
+            "maximum_codes": 27.731328640456013,
+            "max_abs_codes": 27.731328640456013
+          }
+        },
+        {
+          "start": 32,
+          "stop": 64,
+          "metrics": {
+            "count": 32,
+            "mean_codes": -6.661963583360993,
+            "rms_codes": 16.750695879514797,
+            "std_codes": 15.368931441774539,
+            "minimum_codes": -30.866906751869237,
+            "maximum_codes": 26.95043535886998,
+            "max_abs_codes": 30.866906751869237
+          }
+        },
+        {
+          "start": 64,
+          "stop": 256,
+          "metrics": {
+            "count": 192,
+            "mean_codes": -2.3802056783885206,
+            "rms_codes": 16.810666815987638,
+            "std_codes": 16.641308233631005,
+            "minimum_codes": -30.1870435293838,
+            "maximum_codes": 31.245487707373286,
+            "max_abs_codes": 31.245487707373286
+          }
+        },
+        {
+          "start": 256,
+          "stop": 1024,
+          "metrics": {
+            "count": 768,
+            "mean_codes": -0.4140598450551873,
+            "rms_codes": 16.766034033854027,
+            "std_codes": 16.760920370584202,
+            "minimum_codes": -33.754512292626714,
+            "maximum_codes": 31.133093248130763,
+            "max_abs_codes": 33.754512292626714
+          }
+        },
+        {
+          "start": 1024,
+          "stop": 4096,
+          "metrics": {
+            "count": 3072,
+            "mean_codes": 0.2757188007781461,
+            "rms_codes": 16.948852386226424,
+            "std_codes": 16.946609582833688,
+            "minimum_codes": -34.21448358712223,
+            "maximum_codes": 33.16621550594027,
+            "max_abs_codes": 34.21448358712223
+          }
+        }
+      ],
+      "rms_excluding_sample0": {
+        "count": 4095,
+        "mean_codes": -0.006224563122708358,
+        "rms_codes": 16.887946328147642,
+        "std_codes": 16.887945181022154,
+        "minimum_codes": -34.21448358712223,
+        "maximum_codes": 33.16621550594027,
+        "max_abs_codes": 34.21448358712223
+      },
+      "first_sample": {
+        "dac_command": 2048,
+        "adc_code": 2075,
+        "adc_minus_command_codes": 27,
+        "fitted_residual_codes": 25.489585988278122,
+        "fraction_squared_residual": 0.0005560021117386383
+      },
+      "largest_deviations": [
+        {
+          "sample": 1431,
+          "adc_code": 1303,
+          "dac_command": 1338,
+          "residual_codes": -34.21448358712223
+        },
+        {
+          "sample": 2055,
+          "adc_code": 1303,
+          "dac_command": 1338,
+          "residual_codes": -34.21448358712223
+        },
+        {
+          "sample": 522,
+          "adc_code": 1471,
+          "dac_command": 1505,
+          "residual_codes": -33.754512292626714
+        },
+        {
+          "sample": 2345,
+          "adc_code": 1405,
+          "dac_command": 1439,
+          "residual_codes": -33.541087774283596
+        },
+        {
+          "sample": 3161,
+          "adc_code": 1405,
+          "dac_command": 1439,
+          "residual_codes": -33.541087774283596
+        },
+        {
+          "sample": 3383,
+          "adc_code": 2183,
+          "dac_command": 2148,
+          "residual_codes": 33.16621550594027
+        },
+        {
+          "sample": 3251,
+          "adc_code": 1253,
+          "dac_command": 1287,
+          "residual_codes": -33.04956464113002
+        },
+        {
+          "sample": 714,
+          "adc_code": 1472,
+          "dac_command": 1505,
+          "residual_codes": -32.754512292626714
+        },
+        {
+          "sample": 412,
+          "adc_code": 1632,
+          "dac_command": 1664,
+          "residual_codes": -32.26867135954399
+        },
+        {
+          "sample": 1607,
+          "adc_code": 2182,
+          "dac_command": 2148,
+          "residual_codes": 32.16621550594027
+        },
+        {
+          "sample": 3154,
+          "adc_code": 1273,
+          "dac_command": 1306,
+          "residual_codes": -32.111005032774074
+        },
+        {
+          "sample": 1861,
+          "adc_code": 1254,
+          "dac_command": 1287,
+          "residual_codes": -32.04956464113002
+        },
+        {
+          "sample": 1188,
+          "adc_code": 1247,
+          "dac_command": 1280,
+          "residual_codes": -32.026928707366324
+        },
+        {
+          "sample": 317,
+          "adc_code": 1548,
+          "dac_command": 1580,
+          "residual_codes": -31.9970401543801
+        },
+        {
+          "sample": 3389,
+          "adc_code": 1548,
+          "dac_command": 1580,
+          "residual_codes": -31.9970401543801
+        },
+        {
+          "sample": 1294,
+          "adc_code": 1818,
+          "dac_command": 1849,
+          "residual_codes": -31.866906751869237
+        }
+      ],
+      "numerical_fir": {
+        "passed": true,
+        "max_abs_error": 2.144226390887738e-07,
+        "rms_error": 4.89906692825186e-08
+      },
+      "spectra": {
+        "full": {
+          "samples": 4096,
+          "fft_samples": 4096,
+          "nominal_rate_hz": 48000,
+          "window": "symmetric Hann",
+          "mean_removed_codes": 1.9223511671384585e-13,
+          "normalization": "one-sided peak amplitude / sum(window); DC and Nyquist not doubled",
+          "zero_padding": "interpolates bins; does not improve independent frequency resolution",
+          "largest_bins": [
+            {
+              "bin": 114,
+              "frequency_hz_nominal": 1335.9375,
+              "amplitude_codes": 1.8594347081439004
+            },
+            {
+              "bin": 1406,
+              "frequency_hz_nominal": 16476.5625,
+              "amplitude_codes": 1.6217526206237156
+            },
+            {
+              "bin": 519,
+              "frequency_hz_nominal": 6082.03125,
+              "amplitude_codes": 1.5998882667259349
+            },
+            {
+              "bin": 756,
+              "frequency_hz_nominal": 8859.375,
+              "amplitude_codes": 1.5985034297854739
+            },
+            {
+              "bin": 289,
+              "frequency_hz_nominal": 3386.71875,
+              "amplitude_codes": 1.5786056357945648
+            },
+            {
+              "bin": 1629,
+              "frequency_hz_nominal": 19089.84375,
+              "amplitude_codes": 1.5639478881988431
+            },
+            {
+              "bin": 630,
+              "frequency_hz_nominal": 7382.8125,
+              "amplitude_codes": 1.531738339869782
+            },
+            {
+              "bin": 1199,
+              "frequency_hz_nominal": 14050.78125,
+              "amplitude_codes": 1.5215983974712917
+            },
+            {
+              "bin": 755,
+              "frequency_hz_nominal": 8847.65625,
+              "amplitude_codes": 1.5116490487895589
+            },
+            {
+              "bin": 115,
+              "frequency_hz_nominal": 1347.65625,
+              "amplitude_codes": 1.5019131586891716
+            }
+          ],
+          "first_sample": 0,
+          "stop_sample": 4096
+        },
+        "analysis": {
+          "samples": 3072,
+          "fft_samples": 4096,
+          "nominal_rate_hz": 48000,
+          "window": "symmetric Hann",
+          "mean_removed_codes": 0.2757188007781461,
+          "normalization": "one-sided peak amplitude / sum(window); DC and Nyquist not doubled",
+          "zero_padding": "interpolates bins; does not improve independent frequency resolution",
+          "largest_bins": [
+            {
+              "bin": 1629,
+              "frequency_hz_nominal": 19089.84375,
+              "amplitude_codes": 2.002998335423654
+            },
+            {
+              "bin": 519,
+              "frequency_hz_nominal": 6082.03125,
+              "amplitude_codes": 1.9781788826580986
+            },
+            {
+              "bin": 1628,
+              "frequency_hz_nominal": 19078.125,
+              "amplitude_codes": 1.8198524296633916
+            },
+            {
+              "bin": 115,
+              "frequency_hz_nominal": 1347.65625,
+              "amplitude_codes": 1.7998541678827857
+            },
+            {
+              "bin": 1069,
+              "frequency_hz_nominal": 12527.34375,
+              "amplitude_codes": 1.7781972075422174
+            },
+            {
+              "bin": 1524,
+              "frequency_hz_nominal": 17859.375,
+              "amplitude_codes": 1.765840361716107
+            },
+            {
+              "bin": 975,
+              "frequency_hz_nominal": 11425.78125,
+              "amplitude_codes": 1.74182383059003
+            },
+            {
+              "bin": 114,
+              "frequency_hz_nominal": 1335.9375,
+              "amplitude_codes": 1.7397530911486854
+            },
+            {
+              "bin": 1766,
+              "frequency_hz_nominal": 20695.3125,
+              "amplitude_codes": 1.7206903769238915
+            },
+            {
+              "bin": 630,
+              "frequency_hz_nominal": 7382.8125,
+              "amplitude_codes": 1.698191335733315
+            }
+          ],
+          "first_sample": 1024,
+          "stop_sample": 4096
+        }
+      },
+      "diagnostic_only": true
+    },
+    {
+      "case": "two_tone",
+      "original_case_acceptance": {
+        "status": "PASS",
+        "result": {
+          "case": "two_tone",
+          "samples": 4096,
+          "max_abs_error": 2.183986782533509e-07,
+          "rms_error": 4.90976434023808e-08,
+          "input_fit": {
+            "lag_samples": 0,
+            "gain": 1.0020838102567717,
+            "offset_codes": -2.602543456170679,
+            "rms_codes": 17.338066432745173
+          },
+          "adc_min": 996,
+          "adc_max": 3100,
+          "tones": [
+            {
+              "frequency_hz_nominal": 1000.0,
+              "gain": 1.0036875468442228,
+              "gain_db": 0.0319707143322539,
+              "model_gain": 1.0036746665857823,
+              "input_amplitude": 0.1252704381792985,
+              "phase_rad": -1.9634146726903432,
+              "delay_samples": 14.999383223895547
+            },
+            {
+              "frequency_hz_nominal": 12000.0,
+              "gain": 0.0010796417813596897,
+              "gain_db": -59.33440633813021,
+              "model_gain": 0.0010899798944593638,
+              "input_amplitude": 0.12526332868190507,
+              "phase_rad": 1.5745195949990511
+            }
+          ]
+        }
+      },
+      "input_fit": {
+        "lag_samples": 0,
+        "gain": 1.0020838102567717,
+        "offset_codes": -2.602543456170679,
+        "rms_codes": 17.338066432745173
+      },
+      "residual": {
+        "count": 4096,
+        "mean_codes": -4.440892098500626e-14,
+        "rms_codes": 17.338066432745173,
+        "std_codes": 17.33806643274517,
+        "minimum_codes": -34.67343519072483,
+        "maximum_codes": 31.366386127404212,
+        "max_abs_codes": 34.67343519072483
+      },
+      "windows": [
+        {
+          "start": 0,
+          "stop": 1,
+          "metrics": {
+            "count": 1,
+            "mean_codes": -6.665099949697833,
+            "rms_codes": 6.665099949697833,
+            "std_codes": 0.0,
+            "minimum_codes": -6.665099949697833,
+            "maximum_codes": -6.665099949697833,
+            "max_abs_codes": 6.665099949697833
+          }
+        },
+        {
+          "start": 1,
+          "stop": 8,
+          "metrics": {
+            "count": 7,
+            "mean_codes": -5.7521227160876025,
+            "rms_codes": 16.460450873363516,
+            "std_codes": 15.422695199396333,
+            "minimum_codes": -20.44421606248011,
+            "maximum_codes": 17.993384091442067,
+            "max_abs_codes": 20.44421606248011
+          }
+        },
+        {
+          "start": 8,
+          "stop": 32,
+          "metrics": {
+            "count": 24,
+            "mean_codes": 4.41554277459564,
+            "rms_codes": 17.472281796972997,
+            "std_codes": 16.905135704825035,
+            "minimum_codes": -30.081862001052286,
+            "maximum_codes": 28.2621956145656,
+            "max_abs_codes": 30.081862001052286
+          }
+        },
+        {
+          "start": 32,
+          "stop": 64,
+          "metrics": {
+            "count": 32,
+            "mean_codes": -1.5737522014556333,
+            "rms_codes": 14.345993584493666,
+            "std_codes": 14.259412187560432,
+            "minimum_codes": -31.910760636746545,
+            "maximum_codes": 25.993384091442067,
+            "max_abs_codes": 31.910760636746545
+          }
+        },
+        {
+          "start": 64,
+          "stop": 256,
+          "metrics": {
+            "count": 192,
+            "mean_codes": -0.4984332830311473,
+            "rms_codes": 17.48495664258347,
+            "std_codes": 17.47785092782836,
+            "minimum_codes": -33.598189098230705,
+            "maximum_codes": 29.2621956145656,
+            "max_abs_codes": 33.598189098230705
+          }
+        },
+        {
+          "start": 256,
+          "stop": 1024,
+          "metrics": {
+            "count": 768,
+            "mean_codes": -0.09869369969781398,
+            "rms_codes": 17.65681322407279,
+            "std_codes": 17.65653739506791,
+            "minimum_codes": -33.7378043854344,
+            "maximum_codes": 31.334900050302167,
+            "max_abs_codes": 33.7378043854344
+          }
+        },
+        {
+          "start": 1024,
+          "stop": 4096,
+          "metrics": {
+            "count": 3072,
+            "mean_codes": 0.05299900863551935,
+            "rms_codes": 17.28011043259201,
+            "std_codes": 17.280029157025716,
+            "minimum_codes": -34.67343519072483,
+            "maximum_codes": 31.366386127404212,
+            "max_abs_codes": 34.67343519072483
+          }
+        }
+      ],
+      "rms_excluding_sample0": {
+        "count": 4095,
+        "mean_codes": 0.0016276190352908263,
+        "rms_codes": 17.339870474241536,
+        "std_codes": 17.339870397852735,
+        "minimum_codes": -34.67343519072483,
+        "maximum_codes": 31.366386127404212,
+        "max_abs_codes": 34.67343519072483
+      },
+      "first_sample": {
+        "dac_command": 2048,
+        "adc_code": 2043,
+        "adc_minus_command_codes": -5,
+        "fitted_residual_codes": -6.665099949697833,
+        "fraction_squared_residual": 3.607879795574808e-05
+      },
+      "largest_deviations": [
+        {
+          "sample": 3493,
+          "adc_code": 2019,
+          "dac_command": 2052,
+          "residual_codes": -34.67343519072483
+        },
+        {
+          "sample": 599,
+          "adc_code": 1570,
+          "dac_command": 1603,
+          "residual_codes": -33.7378043854344
+        },
+        {
+          "sample": 228,
+          "adc_code": 1503,
+          "dac_command": 1536,
+          "residual_codes": -33.598189098230705
+        },
+        {
+          "sample": 2803,
+          "adc_code": 1816,
+          "dac_command": 1848,
+          "residual_codes": -33.24833789834338
+        },
+        {
+          "sample": 3389,
+          "adc_code": 2217,
+          "dac_command": 2248,
+          "residual_codes": -33.081862001052286
+        },
+        {
+          "sample": 855,
+          "adc_code": 1030,
+          "dac_command": 1063,
+          "residual_codes": -32.612546846777605
+        },
+        {
+          "sample": 295,
+          "adc_code": 1911,
+          "dac_command": 1942,
+          "residual_codes": -32.44421606248011
+        },
+        {
+          "sample": 451,
+          "adc_code": 1817,
+          "dac_command": 1848,
+          "residual_codes": -32.24833789834338
+        },
+        {
+          "sample": 555,
+          "adc_code": 1308,
+          "dac_command": 1340,
+          "residual_codes": -32.18976228790348
+        },
+        {
+          "sample": 2043,
+          "adc_code": 1308,
+          "dac_command": 1340,
+          "residual_codes": -32.18976228790348
+        },
+        {
+          "sample": 700,
+          "adc_code": 1761,
+          "dac_command": 1792,
+          "residual_codes": -32.13164452396427
+        },
+        {
+          "sample": 3293,
+          "adc_code": 2218,
+          "dac_command": 2248,
+          "residual_codes": -32.081862001052286
+        },
+        {
+          "sample": 2883,
+          "adc_code": 1701,
+          "dac_command": 1732,
+          "residual_codes": -32.00661590855793
+        },
+        {
+          "sample": 3938,
+          "adc_code": 2151,
+          "dac_command": 2181,
+          "residual_codes": -31.942246713848363
+        },
+        {
+          "sample": 42,
+          "adc_code": 1655,
+          "dac_command": 1686,
+          "residual_codes": -31.910760636746545
+        },
+        {
+          "sample": 366,
+          "adc_code": 1655,
+          "dac_command": 1686,
+          "residual_codes": -31.910760636746545
+        }
+      ],
+      "numerical_fir": {
+        "passed": true,
+        "max_abs_error": 2.183986782533509e-07,
+        "rms_error": 4.90976434023808e-08
+      },
+      "spectra": {
+        "full": {
+          "samples": 4096,
+          "fft_samples": 4096,
+          "nominal_rate_hz": 48000,
+          "window": "symmetric Hann",
+          "mean_removed_codes": -4.440892098500626e-14,
+          "normalization": "one-sided peak amplitude / sum(window); DC and Nyquist not doubled",
+          "zero_padding": "interpolates bins; does not improve independent frequency resolution",
+          "largest_bins": [
+            {
+              "bin": 1667,
+              "frequency_hz_nominal": 19535.15625,
+              "amplitude_codes": 1.809858876541165
+            },
+            {
+              "bin": 542,
+              "frequency_hz_nominal": 6351.5625,
+              "amplitude_codes": 1.7625372639238253
+            },
+            {
+              "bin": 1877,
+              "frequency_hz_nominal": 21996.09375,
+              "amplitude_codes": 1.6158507719321678
+            },
+            {
+              "bin": 1850,
+              "frequency_hz_nominal": 21679.6875,
+              "amplitude_codes": 1.6137503238698678
+            },
+            {
+              "bin": 1536,
+              "frequency_hz_nominal": 18000.0,
+              "amplitude_codes": 1.5989097309481932
+            },
+            {
+              "bin": 209,
+              "frequency_hz_nominal": 2449.21875,
+              "amplitude_codes": 1.5755438517956537
+            },
+            {
+              "bin": 1666,
+              "frequency_hz_nominal": 19523.4375,
+              "amplitude_codes": 1.572020303412967
+            },
+            {
+              "bin": 541,
+              "frequency_hz_nominal": 6339.84375,
+              "amplitude_codes": 1.5640132705583079
+            },
+            {
+              "bin": 1537,
+              "frequency_hz_nominal": 18011.71875,
+              "amplitude_codes": 1.5235622221413974
+            },
+            {
+              "bin": 947,
+              "frequency_hz_nominal": 11097.65625,
+              "amplitude_codes": 1.5097712382744346
+            }
+          ],
+          "first_sample": 0,
+          "stop_sample": 4096
+        },
+        "analysis": {
+          "samples": 3072,
+          "fft_samples": 4096,
+          "nominal_rate_hz": 48000,
+          "window": "symmetric Hann",
+          "mean_removed_codes": 0.05299900863551935,
+          "normalization": "one-sided peak amplitude / sum(window); DC and Nyquist not doubled",
+          "zero_padding": "interpolates bins; does not improve independent frequency resolution",
+          "largest_bins": [
+            {
+              "bin": 734,
+              "frequency_hz_nominal": 8601.5625,
+              "amplitude_codes": 2.1124178923878856
+            },
+            {
+              "bin": 265,
+              "frequency_hz_nominal": 3105.46875,
+              "amplitude_codes": 2.0185409958471388
+            },
+            {
+              "bin": 946,
+              "frequency_hz_nominal": 11085.9375,
+              "amplitude_codes": 1.985555828862561
+            },
+            {
+              "bin": 947,
+              "frequency_hz_nominal": 11097.65625,
+              "amplitude_codes": 1.9724012151959978
+            },
+            {
+              "bin": 542,
+              "frequency_hz_nominal": 6351.5625,
+              "amplitude_codes": 1.9616492861606512
+            },
+            {
+              "bin": 1812,
+              "frequency_hz_nominal": 21234.375,
+              "amplitude_codes": 1.9098619736791969
+            },
+            {
+              "bin": 1924,
+              "frequency_hz_nominal": 22546.875,
+              "amplitude_codes": 1.9010037726423459
+            },
+            {
+              "bin": 1995,
+              "frequency_hz_nominal": 23378.90625,
+              "amplitude_codes": 1.8459191646635515
+            },
+            {
+              "bin": 1537,
+              "frequency_hz_nominal": 18011.71875,
+              "amplitude_codes": 1.8262256069148888
+            },
+            {
+              "bin": 1483,
+              "frequency_hz_nominal": 17378.90625,
+              "amplitude_codes": 1.8139399878168638
+            }
+          ],
+          "first_sample": 1024,
+          "stop_sample": 4096
+        }
+      },
+      "diagnostic_only": true
+    }
+  ],
+  "limits": "Diagnostic only; no sample removal from acceptance; nominal frequency/code units; not ENOB/THD/SNR"
+}

@@ -15,3 +15,9 @@
 /experiments/003_dac_adc/results/figures/*.png -text
 # Retain Matplotlib SVG bytes and its generated path whitespace.
 /experiments/003_dac_adc/results/figures/*.svg -text -whitespace
+# The study hashes the original UART, CSV writer output and rendered files.
+/experiments/003_dac_adc/results/scope-study/**/*.ndjson -text whitespace=cr-at-eol
+/experiments/003_dac_adc/results/scope-study/**/*.csv -text whitespace=cr-at-eol
+/experiments/003_dac_adc/results/scope-study/**/*.png binary
+/experiments/003_dac_adc/results/scope-study/**/*.pdf binary
+/experiments/003_dac_adc/results/scope-study/**/*.svg -text -whitespace
