@@ -21,6 +21,8 @@ __pycache__/
 /experiments/001_fir/captures/
 /experiments/002_adc_dma/captures/
 /experiments/003_dac_adc/captures/
+/experiments/004_dac_adc_startup/captures/
+!/experiments/004_dac_adc_startup/results/**/uart.bin
 # Rebuild bulky derivatives from retained UART and manifests. Keep cited examples.
 /experiments/003_dac_adc/results/scope-study/final-analysis/replay/*/
 /experiments/003_dac_adc/results/scope-study/final-analysis/*_run-*_psd.csv

@@ -157,3 +157,13 @@ python experiments/003_dac_adc/scripts/audit_scope.py
 - [UM1974, плата MB1137 и паяные перемычки](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo-144-boards-mb1137-stmicroelectronics.pdf#page=27)
 - [RM0410, регистры и тактирование STM32F76xxx/STM32F77xx](https://www.st.com/resource/en/reference_manual/rm0410-stm32f76xxx-and-stm32f77xxx-advanced-armbased-32bit-mcus.pdf)
 - [UM1905, пример ST с OverDrive и семью тактами ожидания Flash](https://www.st.com/resource/en/user_manual/um1905-description-of-stm32f7-hal-and-lowlayer-drivers-stmicroelectronics.pdf#page=30)
+
+## Проверки регистратора запуска
+
+Отдельное [исследование Startup Transient](../004_dac_adc_startup/README_RU.md) использует существующую прошивку Experiment 003. Тесты имитируют события хоста без платы. Для регистрации с платой нужна уже используемая библиотека pyserial.
+
+```powershell
+python -m unittest discover -s experiments/004_dac_adc_startup -v
+python -m ruff check experiments/004_dac_adc_startup
+python tools/check_docs.py
+```

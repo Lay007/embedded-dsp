@@ -21,3 +21,8 @@
 /experiments/003_dac_adc/results/scope-study/**/*.png binary
 /experiments/003_dac_adc/results/scope-study/**/*.pdf binary
 /experiments/003_dac_adc/results/scope-study/**/*.svg -text -whitespace
+/experiments/004_dac_adc_startup/** text eol=lf
+/experiments/004_dac_adc_startup/results/**/*.ndjson -text whitespace=cr-at-eol
+/experiments/004_dac_adc_startup/results/**/*.csv -text whitespace=cr-at-eol
+/experiments/004_dac_adc_startup/results/**/*.bin binary
+/experiments/004_dac_adc_startup/results/**/*.zip binary

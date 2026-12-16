@@ -157,3 +157,13 @@ CI's Ubuntu 24.04 Newlib package can omit `PRId64` despite including `<inttypes.
 - [UM1974, Nucleo-144 MB1137 hardware and solder bridges](https://www.st.com/resource/en/user_manual/dm00244518-stm32-nucleo-144-boards-mb1137-stmicroelectronics.pdf#page=27)
 - [RM0410, STM32F76xxx/STM32F77xx registers and clock setup](https://www.st.com/resource/en/reference_manual/rm0410-stm32f76xxx-and-stm32f77xxx-advanced-armbased-32bit-mcus.pdf)
 - [UM1905, ST clock setup example with OverDrive and seven Flash wait states](https://www.st.com/resource/en/user_manual/um1905-description-of-stm32f7-hal-and-lowlayer-drivers-stmicroelectronics.pdf#page=30)
+
+## Startup observer host checks
+
+The separate [Startup Transient study](../004_dac_adc_startup/README.md) uses the running Experiment 003 firmware. These tests simulate host events without a board. Live registration requires the existing pyserial dependency.
+
+```powershell
+python -m unittest discover -s experiments/004_dac_adc_startup -v
+python -m ruff check experiments/004_dac_adc_startup
+python tools/check_docs.py
+```
