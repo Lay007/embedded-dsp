@@ -25,6 +25,10 @@ jobs:
       - name: Replay retained hardware evidence without a board
         run: |
           python experiments/003_dac_adc/scripts/analyze_loopback.py --input experiments/003_dac_adc/results/hardware/uart.ndjson --output experiments/003_dac_adc/captures/ci-replay
+      - name: Recompute the DSO-TC3 study and verify it independently
+        run: |
+          python -m pip install numpy==1.26.4
+          python experiments/003_dac_adc/scripts/audit_scope.py
 
   firmware:
     runs-on: ubuntu-24.04

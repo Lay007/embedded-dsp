@@ -10,7 +10,7 @@ GitHub Actions runs on pushes, pull requests and manual dispatch with read-only 
 | [Experiment 000](../.github/workflows/bringup.yml) | UART tests, Ruff, four ARM builds: 16/216 MHz × constant/fixed PWM; failures do not cancel other matrix legs |
 | [Experiment 001](../.github/workflows/fir.yml) | Frozen fixtures, analyzer tests, portable/CMSIS FIR with ASan/UBSan, ARM at 16/216 MHz |
 | [Experiment 002](../.github/workflows/adc-dma.yml) | Ownership with ASan/UBSan, analyzer tests, Ruff, ARM build and DMA section listing |
-| [Experiment 003](../.github/workflows/loopback.yml) | Frozen stimuli, analyzer tests, Ruff, offline replay of physical data, ARM build and section listing |
+| [Experiment 003](../.github/workflows/loopback.yml) | Frozen stimuli, analyzer tests, Ruff, baseline and rejection replay, regeneration and independent NumPy verification of 20 DSO-TC3 captures, ARM build and section listing |
 
 Hosted ARM builds use Ubuntu 24.04's GCC/Newlib packages. These compatibility builds are distinct from the recorded ST toolchain used for hardware measurements. CMSIS/device revisions and archive hashes are fixed. Checkout and Python setup use their Node 24-based v6 editions. Binaries are inspected in build logs, not published as release artifacts.
 

@@ -10,7 +10,7 @@ GitHub Actions запускается при push, pull request и ручном 
 | [Experiment 000](../.github/workflows/bringup.yml) | Тесты UART, Ruff, четыре ARM: 16/216 МГц × constant/fixed PWM; ошибки не отменяют другие варианты матрицы |
 | [Experiment 001](../.github/workflows/fir.yml) | Зафиксированные эталоны, тесты анализатора, переносимый/CMSIS FIR с ASan/UBSan, ARM при 16/216 МГц |
 | [Experiment 002](../.github/workflows/adc-dma.yml) | Владение с ASan/UBSan, тесты анализатора, Ruff, ARM и список секций DMA |
-| [Experiment 003](../.github/workflows/loopback.yml) | Зафиксированные сигналы, тесты анализатора, Ruff, повторный анализ физической записи, ARM и список секций |
+| [Experiment 003](../.github/workflows/loopback.yml) | Зафиксированные сигналы, тесты анализатора, Ruff, обработка базовой записи и отказа, повторный расчёт 20 захватов DSO-TC3 и независимая проверка NumPy, ARM и список секций |
 
 Сборки ARM на GitHub используют пакеты GCC/Newlib из Ubuntu 24.04. Это проверка совместимости, отдельная от зафиксированного инструментария ST для аппаратных измерений. Ревизии CMSIS/device и хеши архивов закреплены. Checkout и настройка Python используют v6 на Node 24. Бинарные файлы проверяются по журналам сборки, без публикации в релизах.
 
