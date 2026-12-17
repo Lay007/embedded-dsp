@@ -25,7 +25,7 @@ The dynamic-input check passed in [Experiment 003](../experiments/003_dac_adc/re
 
 The [four-stage DSO-TC3 study](../experiments/003_dac_adc/results/scope-study/final_report.md) and [Experiment 003 audit](../experiments/003_dac_adc/audit.md) are complete. All 20 runs in one cycle passed the original gates. RMS fell below the starting level after tip and ground removal. Exact return and mechanism remain unresolved.
 
-The next research question concerns the first sample. The [separate proposal](../experiments/003_dac_adc/startup_plan.md) first needs a readiness logging check for power-up and RESET and a frozen comparison protocol. Firmware variants require a separate contract and Flash approval. Measurements have not started.
+The [Startup Transient proposal](../experiments/003_dac_adc/startup_plan.md) now has separate [Experiment 004 pilots](../experiments/004_dac_adc_startup/pilot_results.md). Two powered hardware RESET events reproduced the first-sample excursion. Two power events missed ready through VCP. Next, qualify the [independent USART3 receiver and access point](../experiments/004_dac_adc_startup/usart3_observation.md), measure power-off loading and validate event synchronization. Review those pilots and freeze ready-to-R timing before authorizing the main 60-session series. Firmware variants still require a separate contract and Flash approval.
 
 DSP priorities include FFT, numerical formats and audio interfaces.
 

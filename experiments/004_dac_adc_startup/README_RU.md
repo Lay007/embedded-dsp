@@ -1,6 +1,6 @@
 # Experiment 004 DAC/ADC Startup Transient
 
-[English](README.md) · [План](plan_RU.md) · [Ревизия последовательности](sequence_review_RU.md) · [Результаты пилотов](pilot_results_RU.md)
+[English](README.md) · [План](plan_RU.md) · [Ревизия последовательности](sequence_review_RU.md) · [Результаты пилотов](pilot_results_RU.md) · [Независимая регистрация USART3](usart3_observation_RU.md)
 
 Хостовые средства используют существующую прошивку Experiment 003. Основные измерения ожидают разбора пилотов. Контракт и исторические данные Experiment 003 сохранены.
 

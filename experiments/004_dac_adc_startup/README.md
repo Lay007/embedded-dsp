@@ -1,6 +1,6 @@
 # Experiment 004 DAC/ADC Startup Transient
 
-[Русский](README_RU.md) · [Plan](plan.md) · [Sequence review](sequence_review.md) · [Pilot results](pilot_results.md)
+[Русский](README_RU.md) · [Plan](plan.md) · [Sequence review](sequence_review.md) · [Pilot results](pilot_results.md) · [Independent USART3 observation](usart3_observation.md)
 
 Host tooling reuses the existing Experiment 003 firmware. Main measurements remain pending pilot review. Experiment 003's contract and historical evidence are preserved.
 
