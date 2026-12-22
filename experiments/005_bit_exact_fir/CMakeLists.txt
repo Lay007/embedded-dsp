@@ -107,6 +107,18 @@ else()
         ENVIRONMENT "EXP005_RAW=${CMAKE_CURRENT_BINARY_DIR}/checks/raw.ndjson")
     add_test(NAME negative_control COMMAND ${ANALYZE} --run $<TARGET_FILE:exp005_fir> --negative-control
         --output "${CMAKE_CURRENT_BINARY_DIR}/negative_control")
+
+    add_executable(exp005_cmsis_padding src/test_cmsis_padding.c
+        "${cmsis_dsp_SOURCE_DIR}/Source/FilteringFunctions/arm_fir_q15.c"
+        "${cmsis_dsp_SOURCE_DIR}/Source/FilteringFunctions/arm_fir_init_q15.c")
+    foreach(property INCLUDE_DIRECTORIES COMPILE_DEFINITIONS COMPILE_OPTIONS LINK_OPTIONS)
+        set_target_properties(exp005_cmsis_padding PROPERTIES
+            ${property} "$<TARGET_PROPERTY:exp005_fir,${property}>")
+    endforeach()
+    if(NOT MSVC)
+        target_link_libraries(exp005_cmsis_padding PRIVATE m)
+    endif()
+    add_test(NAME cmsis_padding COMMAND exp005_cmsis_padding)
 endif()
 target_sources(exp005_fir PRIVATE
     "${cmsis_dsp_SOURCE_DIR}/Source/FilteringFunctions/arm_fir_f32.c"
