@@ -159,6 +159,9 @@ def compare(new, old, path=""):
             raise SystemExit(f"{path}: different fields")
         for key in new:
             compare(new[key], old[key], f"{path}/{key}")
+    elif isinstance(new, list) and isinstance(old, list) and len(new) == len(old):
+        for i, pair in enumerate(zip(new, old)):
+            compare(*pair, f"{path}/{i}")
     elif isinstance(new, float) and isinstance(old, float):
         # FFT and libm results may differ in the last digits.
         if not abs(new - old) <= 1e-9 + 1e-6 * abs(old):

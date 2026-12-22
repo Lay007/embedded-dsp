@@ -65,6 +65,41 @@ def tone(amplitude=0.5, cycles=101, phase=0.0, h=(16384,)):
     return metrics(filtered(quantize(sine(amplitude, cycles, phase, lead=lead)), h, lead), cycles)
 
 
+BITS, CYCLES = range(6, 16), (1, 7, 101, 479, 480, 600, 1200, 1999)
+METRICS = ("fundamental_dbfs", "largest_line_dbfs", "harmonics_2_to_10_dbfs")
+
+
+def coefficient_grid(coarse):
+    """Low-pass taps with 6 to 15 fractional bits at every frequency of the sweep.
+
+    A difference in dB is relative: 4 dB between two lines near -135 dBFS is far
+    below the total error of about -101 dBFS, but it still is a difference.
+    """
+    cells, largest = {}, {}
+    for bits in BITS:
+        for cycles in CYCLES:
+            row = tone(cycles=cycles, h=coarse(bits))
+            away, even = (row[rule] for rule in RULES)
+            cell = {"tie_fraction": row["tie_fraction"]}
+            for metric in METRICS:
+                cell[metric] = [away[metric], even[metric]]
+                if away[metric] is None or even[metric] is None:
+                    continue  # no error at all, only roundoff
+                difference = away[metric] - even[metric]
+                for group in ("all_bits", "10_bits_or_more", "12_bits_or_more"):
+                    if bits < {"all_bits": 6, "10_bits_or_more": 10, "12_bits_or_more": 12}[group]:
+                        continue
+                    best = largest.setdefault(group, {}).setdefault(metric, {"away_minus_even_db": 0.0})
+                    if abs(difference) > abs(best["away_minus_even_db"]) + 1e-6:
+                        best.update(away_minus_even_db=difference, bits=bits, cycles=cycles,
+                                    half_away_dbfs=away[metric], half_even_dbfs=even[metric])
+            for metric in ("rms_lsb", "mean_lsb"):
+                cell[metric] = [away[metric], even[metric]]
+            cells[f"{bits}/{cycles}"] = cell
+    return {"key": "fractional bits / cycles in 4800; pairs are [half_away, half_even]",
+            "largest_differences": largest, "cells": cells}
+
+
 def explain():
     """Predict the ties-away fundamental for a single tap of 0.5.
 
@@ -176,13 +211,14 @@ def main():
         "evidence_level": "HOST", "samples": N, "explanation": explain(), "error_budget_lowpass_31": error_budget(taps_real),
         "sweeps": {
             "amplitude": {str(a): tone(amplitude=a) for a in (1.0, 0.5, 0.25, 0.1, 0.01, 0.001, 0.0001)},
-            "cycles_in_4800": {str(k): tone(cycles=k) for k in (1, 7, 101, 479, 480, 600, 1200, 1999)},
+            "cycles_in_4800": {str(k): tone(cycles=k) for k in CYCLES},
             # Phases off the 2*pi/N grid. On the grid, and for any cycle count
             # coprime with N, the record is a permutation of the same samples.
             "phase_grid_steps": {str(p): tone(phase=p * 2 * np.pi / N) for p in (0, 0.2, 0.31, 0.5, 0.77)},
             "single_tap_fractional_bits": {str(b): tone(h=[1 << (15 - b)]) for b in (1, 2, 3, 4, 6, 8)},
-            "lowpass_31_fractional_bits": {str(b): tone(h=coarse(b)) for b in (6, 8, 10, 12, 15)},
+            "lowpass_31_fractional_bits": {str(b): tone(h=coarse(b)) for b in BITS},
             "lowpass_7_bit_taps": {str(m): tone(h=lowpass(m)) for m in (4, 9, 31, 63, 127)}},
+        "lowpass_31_bits_and_frequency": coefficient_grid(coarse),
         "input_statistics": statistics(taps_q15), "counterexamples": counterexamples()}
     numeric_study.save_or_check(result, args.output, args.check, "Rounding study")
 
