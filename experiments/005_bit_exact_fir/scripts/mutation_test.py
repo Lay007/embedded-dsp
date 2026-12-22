@@ -1,0 +1,144 @@
+"""Inject known defects into temporary copies and record which test notices them.
+
+The repository files are never changed. Each mutant is built and tested in its
+own temporary directory. A mutant that does not compile is INVALID and is left
+out of the score. An unmodified copy must pass first.
+"""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+EXPERIMENT = "experiments/005_bit_exact_fir"
+NEEDED = (f"{EXPERIMENT}/CMakeLists.txt", f"{EXPERIMENT}/src", f"{EXPERIMENT}/scripts",
+          "experiments/001_fir/scripts", "algorithms/fir", "tests/vectors/001_fir",
+          "tests/vectors/005_bit_exact_fir")
+FIR, DUAL = "algorithms/fir/fir_q15.c", "algorithms/fir/fir_q15_dual.c"
+BACKEND, SINK = f"{EXPERIMENT}/src/backend.c", f"{EXPERIMENT}/src/sink.h"
+ANALYZE, STUDY = f"{EXPERIMENT}/scripts/analyze.py", f"{EXPERIMENT}/scripts/numeric_study.py"
+
+# id, file, [(original, mutated), ...], expected effect, a test that must fail
+MUTANTS = (
+    ("C1", FIR, [("-((-sum + 16384) / 32768)", "-((-sum + 16383) / 32768)")],
+     "negative ties round toward zero", "kernels"),
+    ("C2", FIR, [("rounded > INT16_MAX ? INT16_MAX :", "")],
+     "positive overflow wraps instead of saturating", "kernels"),
+    ("C3", FIR, [("int64_t sum = 0;", "int32_t sum = 0;")],
+     "the accumulator wraps above 2^31", "kernels"),
+    ("C4", FIR, [("filter->state + count, history", "filter->state + count - 1, history")],
+     "history shifts by one sample between blocks", "kernels"),
+    ("C5", FIR, [("memset(state, 0, (taps + max_block - 1) * sizeof(int16_t));", "")],
+     "init keeps the previous stream", "kernels"),
+    ("C6", DUAL, [("h + k + 2, newest - k - 2", "h + k + 2, newest - k")],
+     "the second pair uses the wrong samples", "kernels"),
+    ("C7", DUAL, [("sum < 0 ? -16384 : 16384", "sum < 0 ? 16384 : 16384")],
+     "wrong rounding of negative sums", "kernels"),
+    ("C8", BACKEND, [("c->taps.q15[padded - 1 - k] = h[k]", "c->taps.q15[taps - 1 - k] = h[k]")],
+     "CMSIS zero padding lands on the newest sample", "kernels"),
+    # The reviewed defects, put back one at a time.
+    ("D1", ANALYZE, [("    if code:\n", "    if False:\n")],
+     "a failed process passes with valid output", "analyzer"),
+    ("D2", ANALYZE, [("len(hashes) != PASSES or ", "")],
+     "one or three stream hashes are accepted", "analyzer"),
+    ("D3", ANALYZE, [('    save_summary(output, {"status": "INCOMPLETE", "reason": "attempt started, no verdict recorded",\n'
+                      '                          "raw_sha256": None})\n', ""),
+                     ("    result = judge(attempt, mode)\n    save_summary(output, result)\n",
+                      '    result = judge(attempt, mode)\n    if result["status"] == "PASS":\n'
+                      "        save_summary(output, result)\n")],
+     "an old PASS survives a later failure", "analyzer"),
+    ("D4a", SINK, [("        memcpy(&word, from, count);\n",
+                    "        if (count == 4) word = *(const uint32_t *)(const void *)from;\n"
+                    "        else memcpy(&word, from, count);\n")],
+     "optimized code may miss typed stores", "sink_default"),
+    ("D4b", SINK, [("        memcpy(&word, from, count);\n", "        if (count == 4) memcpy(&word, from, count);\n")],
+     "the last sample of an odd Q15 block is ignored", "sink_default"),
+    ("D5", STUDY, [('"positive": int(np.sum(rounded > 32767))', '"positive": int(np.sum(rounded >= 32767))')],
+     "an exact 32767 counts as saturated", "numeric_study"),
+)
+
+
+def execute(command, cwd, timeout=300):
+    done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    return done.returncode, done.stdout + done.stderr
+
+
+def attempt(work, name, changes, path, options):
+    """Return (built, failed tests, executed tests, end of the log)."""
+    copy = work / name
+    for item in NEEDED:
+        source, target = ROOT / item, copy / item
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_dir():
+            shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copyfile(source, target)
+    if path:
+        text = (copy / path).read_text(encoding="utf-8")
+        for original, mutated in changes:
+            if text.count(original) != 1:
+                raise SystemExit(f"{name}: expected one occurrence of {original!r} in {path}")
+            text = text.replace(original, mutated)
+        (copy / path).write_text(text, encoding="utf-8", newline="\n")
+    build, scripts = copy / "build", copy / EXPERIMENT / "scripts"
+    for command in (["cmake", "-S", str(copy / EXPERIMENT), "-B", str(build), *options],
+                    ["cmake", "--build", str(build), "--config", "Release"]):
+        code, log = execute(command, copy)
+        if code:
+            return False, [], 0, log[-600:]
+    _, log = execute(["ctest", "--test-dir", str(build), "-C", "Release", "--timeout", "120"], copy)
+    results = dict(re.findall(r"Test +#\d+: (\w+) \.+ *(?:\*+)?(Passed|Failed|Timeout|Not Run|Exception)", log))
+    if not results:
+        raise SystemExit(f"{name}: no tests were executed\n{log[-600:]}")
+    code, study = execute([sys.executable, "-m", "unittest", "test_numeric_study"], scripts)
+    if "Ran 4 tests" not in study:
+        raise SystemExit(f"{name}: numeric study tests did not run\n{study[-600:]}")
+    results["numeric_study"] = "Failed" if code else "Passed"
+    # CTest skips the analyzer test when the kernel record is bad; that detects nothing.
+    failed = sorted(k for k, v in results.items() if v not in ("Passed", "Not Run"))
+    return True, failed, len(results), log[-600:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output", type=Path, help="write the results as JSON")
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--cmake-option", action="append", default=[], help="passed to every configuration")
+    args = parser.parse_args()
+    report = []
+    with tempfile.TemporaryDirectory(prefix="exp005-mutation-") as temporary, ThreadPoolExecutor(args.jobs) as pool:
+        work = Path(temporary)
+        built, failed, total, log = attempt(work, "control", [], None, args.cmake_option)
+        if not built or failed or "Not Run" in log:
+            raise SystemExit(f"unmodified copy: failed {failed}\n{log}")
+        print(f"control: {total} tests pass")
+
+        def one(mutant):
+            name, path, changes, effect, expected = mutant
+            built, failed, _, _ = attempt(work, name, changes, path, args.cmake_option)
+            status = "INVALID" if not built else "KILLED" if failed else "SURVIVED"
+            return {"id": name, "file": path, "original": [a for a, _ in changes], "mutated": [b for _, b in changes],
+                    "expected_effect": effect, "expected_test": expected, "status": status, "failed_tests": failed}
+
+        for row in pool.map(one, MUTANTS):
+            report.append(row)
+            print(f"{row['id']}: {row['status']} by {', '.join(row['failed_tests']) or '-'} ({row['expected_effect']})")
+    valid = [r for r in report if r["status"] != "INVALID"]
+    killed = [r for r in valid if r["status"] == "KILLED"]
+    unexpected = [r["id"] for r in report if r["expected_test"] not in r["failed_tests"]]
+    print(f"score {len(killed)}/{len(valid)} executed mutants, {len(report) - len(valid)} invalid")
+    if args.output:
+        args.output.write_text(json.dumps({"control_tests": total, "executed": len(valid), "killed": len(killed),
+                                           "mutants": report}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if unexpected:
+        raise SystemExit(f"not detected by the expected test: {', '.join(unexpected)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,236 @@
+{
+ "control_tests": 8,
+ "executed": 14,
+ "killed": 14,
+ "mutants": [
+  {
+   "id": "C1",
+   "file": "algorithms/fir/fir_q15.c",
+   "original": [
+    "-((-sum + 16384) / 32768)"
+   ],
+   "mutated": [
+    "-((-sum + 16383) / 32768)"
+   ],
+   "expected_effect": "negative ties round toward zero",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "C2",
+   "file": "algorithms/fir/fir_q15.c",
+   "original": [
+    "rounded > INT16_MAX ? INT16_MAX :"
+   ],
+   "mutated": [
+    ""
+   ],
+   "expected_effect": "positive overflow wraps instead of saturating",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "C3",
+   "file": "algorithms/fir/fir_q15.c",
+   "original": [
+    "int64_t sum = 0;"
+   ],
+   "mutated": [
+    "int32_t sum = 0;"
+   ],
+   "expected_effect": "the accumulator wraps above 2^31",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "C4",
+   "file": "algorithms/fir/fir_q15.c",
+   "original": [
+    "filter->state + count, history"
+   ],
+   "mutated": [
+    "filter->state + count - 1, history"
+   ],
+   "expected_effect": "history shifts by one sample between blocks",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "C5",
+   "file": "algorithms/fir/fir_q15.c",
+   "original": [
+    "memset(state, 0, (taps + max_block - 1) * sizeof(int16_t));"
+   ],
+   "mutated": [
+    ""
+   ],
+   "expected_effect": "init keeps the previous stream",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels",
+    "negative_control"
+   ]
+  },
+  {
+   "id": "C6",
+   "file": "algorithms/fir/fir_q15_dual.c",
+   "original": [
+    "h + k + 2, newest - k - 2"
+   ],
+   "mutated": [
+    "h + k + 2, newest - k"
+   ],
+   "expected_effect": "the second pair uses the wrong samples",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "C7",
+   "file": "algorithms/fir/fir_q15_dual.c",
+   "original": [
+    "sum < 0 ? -16384 : 16384"
+   ],
+   "mutated": [
+    "sum < 0 ? 16384 : 16384"
+   ],
+   "expected_effect": "wrong rounding of negative sums",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "C8",
+   "file": "experiments/005_bit_exact_fir/src/backend.c",
+   "original": [
+    "c->taps.q15[padded - 1 - k] = h[k]"
+   ],
+   "mutated": [
+    "c->taps.q15[taps - 1 - k] = h[k]"
+   ],
+   "expected_effect": "CMSIS zero padding lands on the newest sample",
+   "expected_test": "kernels",
+   "status": "KILLED",
+   "failed_tests": [
+    "kernels"
+   ]
+  },
+  {
+   "id": "D1",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "    if code:\n"
+   ],
+   "mutated": [
+    "    if False:\n"
+   ],
+   "expected_effect": "a failed process passes with valid output",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D2",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "len(hashes) != PASSES or "
+   ],
+   "mutated": [
+    ""
+   ],
+   "expected_effect": "one or three stream hashes are accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D3",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "    save_summary(output, {\"status\": \"INCOMPLETE\", \"reason\": \"attempt started, no verdict recorded\",\n                          \"raw_sha256\": None})\n",
+    "    result = judge(attempt, mode)\n    save_summary(output, result)\n"
+   ],
+   "mutated": [
+    "",
+    "    result = judge(attempt, mode)\n    if result[\"status\"] == \"PASS\":\n        save_summary(output, result)\n"
+   ],
+   "expected_effect": "an old PASS survives a later failure",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D4a",
+   "file": "experiments/005_bit_exact_fir/src/sink.h",
+   "original": [
+    "        memcpy(&word, from, count);\n"
+   ],
+   "mutated": [
+    "        if (count == 4) word = *(const uint32_t *)(const void *)from;\n        else memcpy(&word, from, count);\n"
+   ],
+   "expected_effect": "optimized code may miss typed stores",
+   "expected_test": "sink_default",
+   "status": "KILLED",
+   "failed_tests": [
+    "sink_O3",
+    "sink_default"
+   ]
+  },
+  {
+   "id": "D4b",
+   "file": "experiments/005_bit_exact_fir/src/sink.h",
+   "original": [
+    "        memcpy(&word, from, count);\n"
+   ],
+   "mutated": [
+    "        if (count == 4) memcpy(&word, from, count);\n"
+   ],
+   "expected_effect": "the last sample of an odd Q15 block is ignored",
+   "expected_test": "sink_default",
+   "status": "KILLED",
+   "failed_tests": [
+    "sink_O3",
+    "sink_default"
+   ]
+  },
+  {
+   "id": "D5",
+   "file": "experiments/005_bit_exact_fir/scripts/numeric_study.py",
+   "original": [
+    "\"positive\": int(np.sum(rounded > 32767))"
+   ],
+   "mutated": [
+    "\"positive\": int(np.sum(rounded >= 32767))"
+   ],
+   "expected_effect": "an exact 32767 counts as saturated",
+   "expected_test": "numeric_study",
+   "status": "KILLED",
+   "failed_tests": [
+    "numeric_study"
+   ]
+  }
+ ]
+}
