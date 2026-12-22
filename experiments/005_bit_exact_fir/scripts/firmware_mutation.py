@@ -98,6 +98,10 @@ MUTANTS = (
                                        "            memcpy(previous, &output, bytes);\n        } else {\n"
                                        "            memcpy(&output, previous, bytes);\n        }\n")],
      "saved correct block copied instead of a call; only cycle counts of a board can show it", "NOT OBSERVABLE", 0),
+    ("M14", TARGET, [("        prepare_output(bytes);\n",
+                      "        if (r < WARMUP || process == empty_process) prepare_output(bytes);\n"),
+                     (CALL, "        if (r < WARMUP || process == empty_process) process(&context, &input, &output, block);\n")],
+     "neither the inversion nor the call after the warm-up", "NOT OBSERVABLE", 0),
 )
 
 

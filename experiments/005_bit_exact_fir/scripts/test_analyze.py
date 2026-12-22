@@ -153,6 +153,30 @@ class BaselineTest(unittest.TestCase):
             self.assertEqual(self.run_with(*factors), baseline.EXIT_CODE[status], factors)
         self.assertIn("twice", self.run_with(1, 1, 1, resized=1))
 
+    def judge_directories(self, contents):
+        """Exit code of baseline.py for logs that all lie beside the recorded summary."""
+        with tempfile.TemporaryDirectory() as temporary:
+            directories = [Path(temporary) / str(n) for n in range(len(contents))]
+            for directory, content in zip(directories, contents):
+                directory.mkdir()
+                (directory / "uart.ndjson").write_bytes(content)
+                (directory / "summary.json").write_bytes((baseline.RECORDED / "summary.json").read_bytes())
+            return subprocess.run([sys.executable, baseline.__file__, *directories], capture_output=True).returncode
+
+    def recorded_frame(self):
+        raw = (baseline.RECORDED / "uart.ndjson").read_bytes()
+        return raw[raw.rindex(b'{"type":"begin"'):]
+
+    @unittest.expectedFailure
+    def test_truncated_logs_beside_an_old_summary(self):
+        """D10: only the summaries were read, so 15 bytes of a log were enough."""
+        self.assertNotEqual(self.judge_directories([self.recorded_frame()[:15 + n] for n in range(3)]), 0)
+
+    @unittest.expectedFailure
+    def test_one_frame_in_three_files_is_not_three_runs(self):
+        """D10: different fragments before the frame made the files different."""
+        self.assertNotEqual(self.judge_directories([b"x" * (1 + n) + b"\n" + self.recorded_frame() for n in range(3)]), 0)
+
     def test_recorded_medians(self):
         _, recorded = baseline.medians(baseline.RECORDED)
         self.assertEqual({k: v[0] for k, v in recorded.items()},
@@ -420,6 +444,25 @@ class EvidenceTest(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(analyze.EvidenceError, "cannot come from"):
                         analyze.analyze(raw, source=source)
+
+    @unittest.expectedFailure
+    def test_values_that_the_firmware_cannot_print(self):
+        """D12: a negative sequence, a text in a register and true instead of 1 were accepted."""
+        raw = self.board_record()
+        lines = [json.loads(line) for line in raw.splitlines()]
+        for change in ({"sequence": -1}, {"reset_flags": "bad"}):
+            with self.subTest(change):
+                self.refuses(edit(raw, {"type": "begin"}, lambda r: r.update(change)))
+        with self.subTest("block true"):
+            self.refuses(b"".join(json.dumps({**r, "block": True} if r["type"] == "check" and r["block"] == 1 else r).encode()
+                                  + b"\n" for r in lines))
+
+    @unittest.expectedFailure
+    def test_filters_as_fast_as_the_empty_call(self):
+        """D12: every call at the lower limit passed, although the empty call took as long."""
+        lines = [json.loads(line) for line in self.board_record().splitlines()]
+        self.refuses(b"".join(json.dumps({**r, "cycles": [31 * r["block"] // 2] * 1000} if r["type"] == "timing" else r).encode()
+                              + b"\n" for r in lines))
 
     def test_truncated_record_is_incomplete_not_failed(self):
         for size in (0, 1, len(self.raw) // 2, len(self.raw) - 1):
