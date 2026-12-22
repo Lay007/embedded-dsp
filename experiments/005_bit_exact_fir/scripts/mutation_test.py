@@ -64,6 +64,8 @@ MUTANTS = (
      "a linear checksum cancels repeated blocks", "sink_default"),
     ("D6b", ANALYZE, [("if implementation != \"empty\" and 2 * min(cycles)", "if False and 2 * min(cycles)")],
      "a call shorter than its arithmetic is accepted", "analyzer"),
+    ("D7", ANALYZE, [("if typed(odd, name, int) != value:", "if typed(odd, name, int) != value and name != \"mismatches\":")],
+     "impossible CMSIS probe counters are accepted", "analyzer"),
 )
 
 

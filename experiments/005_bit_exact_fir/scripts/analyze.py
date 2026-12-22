@@ -330,7 +330,7 @@ def examine(raw, mode):
         errors = [float_errors(cases[c], words[name, c]) for c in cases]
         result["implementations"][name] = {"profile": "float32", "max_abs_error": max(e[0] for e in errors),
                                            "max_fraction_of_bound": max(e[1] for e in errors)}
-    result.update(check_probes(probes, platform, begin, len(cases["random_lowpass"]["x"])))
+    result.update(check_probes(probes, begin, cases["random_lowpass"]))
     if platform != "host":
         if set(timings) != timing_keys():
             raise EvidenceError("incomplete timing set")
@@ -350,31 +350,34 @@ def examine(raw, mode):
     return result
 
 
-def check_probes(probes, platform, begin, samples):
+def check_probes(probes, begin, case):
     """Both CMSIS probes are mandatory, except SMLALD in a sanitizer build."""
+    platform = begin["platform"]
     # The C fallback has undefined behavior for this input, so UBSan would stop it.
     sanitized = platform == "host" and typed(begin, "sanitizers", bool)
     wanted = {"cmsis_odd_taps"} | (set() if sanitized else {"cmsis_smlald"})
     if set(probes) != wanted:
         raise EvidenceError(f"CMSIS probes {sorted(probes)}, expected {sorted(wanted)}")
-    odd = probes["cmsis_odd_taps"]
-    status, wrong, equal = (typed(odd, n, int) for n in ("status", "mismatches", "equal_without_h0"))
-    if (typed(odd, "taps", int), typed(odd, "samples", int)) != (31, samples):
-        raise EvidenceError("CMSIS odd-length probe used other data")
-    # Arm DSP builds must reject the odd length; the generic build accepts it
-    # and must then lose exactly h[0].
+    odd, taps, samples = probes["cmsis_odd_taps"], case["taps"], len(case["x"])
     if platform == "host":
-        ok = status == 0 and equal == samples and wrong > 0
+        # The generic build accepts the odd length and must lose exactly h[0].
+        # The number of outputs this changes follows from the vectors.
+        changed = sum((a - taps[0] * x) >> 15 != a >> 15 for a, x in zip(case["acc"], case["x"]))
+        expected = {"taps": len(taps), "status": 0, "samples": samples, "mismatches": changed,
+                    "equal_without_h0": samples}
     else:
-        ok = status == -1 and equal == wrong == 0
-    if not ok:
-        raise EvidenceError("CMSIS odd-length behavior changed")
+        # Arm DSP builds must reject it, so no output is compared.
+        expected = {"taps": len(taps), "status": -1, "samples": samples, "mismatches": 0, "equal_without_h0": 0}
+    for name, value in expected.items():
+        if typed(odd, name, int) != value:
+            raise EvidenceError(f"CMSIS odd-length probe: {name} is {odd[name]}, expected {value}")
     result = {"cmsis_odd_taps": odd}
     if not sanitized:
-        value = typed(probes["cmsis_smlald"], "high", int) << 32 | typed(probes["cmsis_smlald"], "low", int)
+        high, low = (typed(probes["cmsis_smlald"], n, int) for n in ("high", "low"))
         # The fallback may only show its known wrap; the instruction must be exact.
-        if value != 2**31 and (platform != "host" or value != 2**64 - 2**31):
-            raise EvidenceError("SMLALD result is wrong")
+        if (high, low) != (0, 2**31) and (platform != "host" or (high, low) != (2**32 - 1, 2**31)):
+            raise EvidenceError(f"SMLALD result {high:#x}, {low:#x} is wrong")
+        value = high << 32 | low
         result["cmsis_smlald_of_two_max_products"] = {"value": value, "exact": value == 2**31}
     return result
 

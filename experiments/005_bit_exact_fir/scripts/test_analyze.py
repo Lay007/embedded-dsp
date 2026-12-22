@@ -205,6 +205,28 @@ class EvidenceTest(unittest.TestCase):
             self.refuses(remove(self.raw, {"type": "cmsis_smlald"}))
             self.rejects({"type": "cmsis_smlald"}, lambda r: r.update(low=1))
 
+    def test_probe_counters_must_equal_the_values_derived_from_the_vectors(self):
+        """D7: impossible counters such as 331 mismatches of 330 samples were accepted."""
+        probe = next(r for r in map(json.loads, self.raw.splitlines()) if r["type"] == "cmsis_odd_taps")
+        # The reviewed count, here only to pin what the analyzer derives.
+        self.assertEqual((probe["samples"], probe["mismatches"], probe["equal_without_h0"]), (330, 296, 330))
+        for name in ("taps", "status", "samples", "mismatches", "equal_without_h0"):
+            for value in (probe[name] - 1, probe[name] + 1, -1 if probe[name] != -1 else 0, 331, 999, 2**32,
+                          float(probe[name]), str(probe[name]), None, bool(probe[name])):
+                self.rejects({"type": "cmsis_odd_taps"}, lambda r: r.update({name: value}))
+            self.rejects({"type": "cmsis_odd_taps"}, lambda r: r.pop(name))
+        # The same rules for an Arm record, which must report the refusal.
+        board = self.board_record()
+        for change in ({"status": 0}, {"mismatches": 1}, {"equal_without_h0": 330}, {"samples": 329},
+                       {"status": 0, "mismatches": 296, "equal_without_h0": 330}):
+            self.refuses(edit(board, {"type": "cmsis_odd_taps"}, lambda r: r.update(change)))
+        # Words outside 32 bits can add up to the correct 64-bit value.
+        for high, low in ((-1, 2**32 + 2**31), (0, 2**31 + 1), (2**32 - 1, 2**31), (1, 2**31), (False, 2**31), (0, None)):
+            self.refuses(edit(board, {"type": "cmsis_smlald"}, lambda r: r.update(high=high, low=low)))
+        if not json.loads(self.raw.splitlines()[0])["sanitizers"]:
+            for high, low in ((-1, 2**32 + 2**31), (-1, 2**31), (1, 2**31), (2**32, 2**31)):
+                self.rejects({"type": "cmsis_smlald"}, lambda r: r.update(high=high, low=low))
+
     def test_emulator_record_needs_probes_and_timings(self):
         # A host record relabelled as Cortex-M7 lacks both.
         self.rejects({"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
