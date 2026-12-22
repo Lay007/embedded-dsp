@@ -258,7 +258,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_board_record_end_to_end(self):
         raw = self.board_record()
-        result = analyze.analyze(raw)
+        result = analyze.analyze(raw, source="port")
         self.assertEqual((result["status"], result["evidence_level"]), ("PASS", "TARGET"))
         self.assertEqual(result["caches"], {"instruction": False, "data": False})
         self.assertEqual(len(result["timings"]), 42)
@@ -349,12 +349,37 @@ class EvidenceTest(unittest.TestCase):
             with mock.patch.dict(sys.modules, serial=serial):
                 attempt = analyze.capture("COM0", 0.5 if status == "INCOMPLETE" else 30)
             self.assertLess(len(attempt.raw), len(raw) + 8192)
-            self.assertEqual(analyze.judge(attempt)["status"], status)
+            self.assertEqual(analyze.judge(attempt, source="port")["status"], status)
 
-    def test_mode_must_match_the_request(self):
-        with self.assertRaises(analyze.EvidenceError):
+    def test_only_existing_combinations_of_program_and_mode(self):
+        """D9: a board record with mode negative_control passed without any timing."""
+        board = self.board_record()
+        emulator = edit(board, {"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
+        self.assertEqual(analyze.analyze(emulator)["evidence_level"], "HOST")
+        for raw in (board, emulator):
+            other = edit(raw, {"type": "begin"}, lambda r: r.update(mode="negative_control"))
+            lines = other.splitlines(keepends=True)
+            for record in (other, lines[0] + lines[-1]):
+                for mode in ("checks", "negative_control"):
+                    with self.assertRaisesRegex(analyze.EvidenceError, "has no mode"):
+                        analyze.analyze(record, mode)
+            # Sanitizers exist only on the host.
+            for value in (True, False):
+                self.refuses(edit(raw, {"type": "begin"}, lambda r: r.update(sanitizers=value)))
+            self.refuses(remove(raw, {"type": "timing", "data": "exp001", "implementation": "c_f32", "block": 64}))
+        for change in ({"platform": "other"}, {"platform": None}, {"mode": "other"}, {"mode": None}, {"protocol": 2},
+                       {"protocol": 3.0 + 1}, {"experiment": 1}):
+            self.rejects({"type": "begin"}, lambda r: r.update(change))
+        with self.assertRaisesRegex(analyze.EvidenceError, "mode is checks"):
             analyze.analyze(self.raw, "negative_control")
-        self.rejects({"type": "begin"}, lambda r: r.update(mode="other"))
+        allowed = {("run", self.raw), ("input", self.raw), ("input", emulator), ("port", board), ("input", board)}
+        for source in ("run", "port", "input", None):
+            for raw in (self.raw, emulator, board):
+                if (source, raw) in allowed:
+                    self.assertEqual(analyze.analyze(raw, source=source)["source"], source)
+                else:
+                    with self.assertRaisesRegex(analyze.EvidenceError, "cannot come from"):
+                        analyze.analyze(raw, source=source)
 
     def test_truncated_record_is_incomplete_not_failed(self):
         for size in (0, 1, len(self.raw) // 2, len(self.raw) - 1):
@@ -459,8 +484,10 @@ class AttemptTest(unittest.TestCase):
         with self.assertRaises(analyze.EvidenceError):
             analyze.verify(self.output)
         self.attempt("PASS", self.good)
+        with self.assertRaises(analyze.EvidenceError):
+            analyze.verify(self.output, "negative_control")
         summary = json.loads((self.output / "summary.json").read_bytes())
-        for change in ({"streams": 1}, {"exit_code": 7}):
+        for change in ({"streams": 1}, {"exit_code": 7}, {"source": "port"}, {"source": None}, {"mode": "negative_control"}):
             (self.output / "summary.json").write_text(json.dumps({**summary, **change}))
             with self.assertRaises(analyze.EvidenceError):
                 analyze.verify(self.output)
@@ -482,7 +509,7 @@ class AttemptTest(unittest.TestCase):
                                          (1, "FAIL", self.good, "sys.exit(7)")):
             self.assertEqual(self.cli("--run", "program", program=self.program(raw, extra)), code)
             stored = self.on_disk(status, raw)
-            self.assertEqual(stored, analyze.record(self.output, self.program(raw, extra), "checks"))
+            self.assertEqual(stored, analyze.record(self.output, self.program(raw, extra), source="run"))
         saved = self.root / "saved.ndjson"
         for code, status, raw in ((0, "PASS", self.good), (1, "FAIL", self.bad), (3, "INCOMPLETE", half)):
             saved.write_bytes(raw)

@@ -70,6 +70,10 @@ MUTANTS = (
      "a failed later frame of a capture stays hidden", "analyzer"),
     ("D8b", ANALYZE, [("json.loads(line, object_pairs_hook=unique)", "json.loads(line)")],
      "a repeated field overrides the verdict", "analyzer"),
+    ("D9a", ANALYZE, [("if mode not in MODES[platform]:", "if mode not in MODES[HOST]:")],
+     "a mode that the firmware does not have is accepted", "analyzer"),
+    ("D9b", ANALYZE, [("if source not in SOURCES[begin[\"platform\"]]:", "if False:")],
+     "a host record passes as a board capture", "analyzer"),
 )
 
 

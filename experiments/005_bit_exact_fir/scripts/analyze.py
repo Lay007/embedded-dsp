@@ -29,7 +29,11 @@ PROTOCOL = 3  # 2 used a linear checksum that ignored skipped timed calls
 PASSES = 2
 WARMUP, REPETITIONS = 8, 1000
 SAMPLE_RATE = 48_000
+# What each program can really produce. A record that claims anything else is
+# refused before its contents are examined.
 HOST, EMULATOR, BOARD = "host", "unicorn-cortex-m7", "NUCLEO-F767ZI"
+MODES = {HOST: ("checks", "negative_control"), EMULATOR: ("checks",), BOARD: ("checks",)}
+SOURCES = {HOST: ("run", "input"), EMULATOR: ("input",), BOARD: ("port", "input")}
 HASH = re.compile(r"[0-9a-f]{8}")
 EXIT_CODE = {"PASS": 0, "FAIL": 1, "INCOMPLETE": 3}
 
@@ -270,17 +274,21 @@ def split_frames(raw):
 
 
 def check_begin(begin):
-    """Accept only the known protocol, programs and vectors."""
+    """Accept only a configuration that one of the programs can report."""
     if (begin.get("experiment"), begin.get("protocol")) != (5, PROTOCOL):
         raise EvidenceError("unsupported experiment or protocol")
     platform, mode = typed(begin, "platform", str), typed(begin, "mode", str)
-    if platform not in (HOST, EMULATOR, BOARD):
+    if platform not in MODES:
         raise EvidenceError("unexpected platform")
-    if mode not in ("checks", "negative_control"):
-        raise EvidenceError("unexpected mode")
+    if mode not in MODES[platform]:
+        raise EvidenceError(f"{platform} has no mode {mode}")
     if typed(begin, "fixture_sha256", str) != vectors.digest(vectors.SNAPSHOT / "manifest.json"):
         raise EvidenceError("fixture checksum mismatch")
     typed(begin, "compiler", str)
+    if platform == HOST:
+        typed(begin, "sanitizers", bool)
+    elif "sanitizers" in begin:
+        raise EvidenceError(f"{platform} has no sanitizers")
     if platform == BOARD:
         typed(begin, "sequence", int)
         # Experiment 001 requires caches off. Record them here instead.
@@ -310,7 +318,7 @@ def read_frames(raw):
     return frames
 
 
-def analyze(raw, mode=None):
+def analyze(raw, mode="checks", source="input"):
     """Return the PASS summary or raise EvidenceError.
 
     Every complete frame has to pass. The summary describes the first one.
@@ -318,10 +326,12 @@ def analyze(raw, mode=None):
     try:
         frames = read_frames(raw)
         begin = frames[0][0]
-        if mode and begin["mode"] != mode:
+        if source not in SOURCES[begin["platform"]]:
+            raise EvidenceError(f"a record from {begin['platform']} cannot come from --{source}")
+        if begin["mode"] != mode:
             raise EvidenceError(f"mode is {begin['mode']}, expected {mode}")
         results = [examine(records) for records in frames]
-        return {**results[0], "raw_sha256": hashlib.sha256(raw).hexdigest(),
+        return {**results[0], "source": source, "raw_sha256": hashlib.sha256(raw).hexdigest(),
                 "complete_frames": len(frames)}
     except (KeyError, TypeError, AttributeError, IndexError, struct.error) as error:
         raise EvidenceError(f"malformed record: {error!r}") from error
@@ -429,7 +439,7 @@ def check_probes(probes, begin, case):
     """Both CMSIS probes are mandatory, except SMLALD in a sanitizer build."""
     platform = begin["platform"]
     # The C fallback has undefined behavior for this input, so UBSan would stop it.
-    sanitized = platform == HOST and typed(begin, "sanitizers", bool)
+    sanitized = platform == HOST and begin["sanitizers"]
     wanted = {"cmsis_odd_taps"} | (set() if sanitized else {"cmsis_smlald"})
     if set(probes) != wanted:
         raise EvidenceError(f"CMSIS probes {sorted(probes)}, expected {sorted(wanted)}")
@@ -482,10 +492,10 @@ def run_program(command, timeout=300):
     return Attempt(done.stdout.replace(b"\r\n", b"\n"), done.stderr, code, problem, abnormal)
 
 
-def judge(attempt, mode=None):
+def judge(attempt, mode="checks", source="input"):
     """Turn an attempt into a summary. Valid output never hides a failed process."""
     try:
-        result, status, reason = analyze(attempt.raw, mode), "PASS", None
+        result, status, reason = analyze(attempt.raw, mode, source), "PASS", None
     except IncompleteEvidence as error:
         status, reason = "INCOMPLETE", str(error)
     except EvidenceError as error:
@@ -512,7 +522,7 @@ def save_summary(output, result):
     replace(output / "summary.json", (json.dumps(result, indent=1) + "\n").encode("utf-8"))
 
 
-def record(output, obtain, mode=None):
+def record(output, obtain, mode="checks", source="input"):
     """Run obtain() and store its attempt. No earlier verdict survives the start."""
     output.mkdir(parents=True, exist_ok=True)
     save_summary(output, {"status": "INCOMPLETE", "reason": "attempt started, no verdict recorded",
@@ -520,12 +530,12 @@ def record(output, obtain, mode=None):
     attempt = obtain()
     replace(output / "raw.ndjson", attempt.raw)
     replace(output / "stderr.txt", attempt.stderr)
-    result = judge(attempt, mode)
+    result = judge(attempt, mode, source)
     save_summary(output, result)
     return result
 
 
-def verify(output):
+def verify(output, mode="checks"):
     """Accept a stored PASS only if it follows from the raw record beside it."""
     summary = json.loads((output / "summary.json").read_bytes())
     raw = (output / "raw.ndjson").read_bytes()
@@ -533,7 +543,7 @@ def verify(output):
         raise EvidenceError("summary.json belongs to a different raw.ndjson")
     code = summary.pop("exit_code", 0)
     if summary["status"] != "PASS" or code != 0 or \
-            summary != json.loads(json.dumps(analyze(raw))):
+            summary != json.loads(json.dumps(analyze(raw, mode, summary.get("source")))):
         raise EvidenceError(f"stored status {summary['status']} is not a reproducible PASS")
     return summary
 
@@ -568,14 +578,16 @@ def main():
     source.add_argument("--input", type=Path, help="saved NDJSON")
     source.add_argument("--port", help="ST-LINK VCP; the board must already run this firmware")
     source.add_argument("--verify", action="store_true", help="recheck summary.json against raw.ndjson in --output")
-    parser.add_argument("--negative-control", action="store_true")
+    parser.add_argument("--negative-control", action="store_true",
+                        help="expect the record of the deliberately wrong kernel; only the host program has one")
     parser.add_argument("--seconds", type=float, default=300, help="limit for --run and --port")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    mode = "negative_control" if args.negative_control else "checks" if args.run else None
+    mode = "negative_control" if args.negative_control else "checks"
+    source = "run" if args.run else "input" if args.input else "port"
     if args.verify:
         try:
-            print(f"stored {verify(args.output)['status']} verified")
+            print(f"stored {mode} {verify(args.output, mode)['status']} verified")
         except (EvidenceError, OSError) as error:
             raise SystemExit(f"FAIL: {error}") from None
         return
@@ -597,7 +609,7 @@ def main():
 
         def obtain():
             return capture(args.port, args.seconds)
-    result = record(args.output, obtain, mode)
+    result = record(args.output, obtain, mode, source)
     if result["status"] != "PASS":
         print(f"{result['status']}: {result['reason']}")
     else:
