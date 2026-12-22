@@ -21,6 +21,9 @@ typedef struct {
 
 extern const fir_fixture fixtures[];
 extern const size_t fixture_count;
+/* Benchmark data of Experiment 001. */
+enum { EXP001_TAPS = 31, EXP001_NOISE = 128 };
+extern const float exp001_taps[EXP001_TAPS], exp001_noise[EXP001_NOISE];
 extern const char fixture_sha256[];
 
 #endif

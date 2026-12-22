@@ -18,7 +18,8 @@ file(GLOB VECTOR_FILES CONFIGURE_DEPENDS "${VECTORS}/*.csv" "${VECTORS}/*.json")
 set(FIXTURES "${CMAKE_CURRENT_BINARY_DIR}/fixtures.c")
 add_custom_command(OUTPUT "${FIXTURES}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/scripts/make_fixtures.py" "${FIXTURES}"
-    DEPENDS scripts/make_fixtures.py scripts/vectors.py ${VECTOR_FILES} VERBATIM)
+    DEPENDS scripts/make_fixtures.py scripts/vectors.py ${VECTOR_FILES}
+        "${CMAKE_CURRENT_LIST_DIR}/../../tests/vectors/001_fir/vectors.json" VERBATIM)
 
 add_executable(exp005_fir src/backend.c src/suite.c "${FIXTURES}"
     ../../algorithms/fir/fir_f32.c ../../algorithms/fir/fir_q15.c ../../algorithms/fir/fir_q15_dual.c)
@@ -119,6 +120,17 @@ else()
         target_link_libraries(exp005_cmsis_padding PRIVATE m)
     endif()
     add_test(NAME cmsis_padding COMMAND exp005_cmsis_padding)
+
+    # The default flags and the strongest strict-aliasing assumptions.
+    foreach(level default O3)
+        add_executable(exp005_sink_${level} src/test_sink.c)
+        target_compile_options(exp005_sink_${level} PRIVATE "$<TARGET_PROPERTY:exp005_fir,COMPILE_OPTIONS>")
+        target_link_options(exp005_sink_${level} PRIVATE "$<TARGET_PROPERTY:exp005_fir,LINK_OPTIONS>")
+        add_test(NAME sink_${level} COMMAND exp005_sink_${level})
+    endforeach()
+    if(NOT MSVC)
+        target_compile_options(exp005_sink_O3 PRIVATE -O3 -fstrict-aliasing -Wstrict-aliasing=2)
+    endif()
 endif()
 target_sources(exp005_fir PRIVATE
     "${cmsis_dsp_SOURCE_DIR}/Source/FilteringFunctions/arm_fir_f32.c"

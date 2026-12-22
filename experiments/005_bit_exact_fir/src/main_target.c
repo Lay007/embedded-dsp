@@ -1,6 +1,7 @@
 #include "backend.h"
 #include "board.h"
 #include "cycle_counter.h"
+#include "sink.h"
 #include "stm32f7xx.h"
 #include <inttypes.h>
 #include <stdio.h>
@@ -10,7 +11,6 @@ enum { WARMUP = 8, REPETITIONS = 1000 };
 static fir_context context;
 static union { float f32[MAX_BLOCK]; int16_t q15[MAX_BLOCK]; } input, output;
 static uint32_t cycles[REPETITIONS];
-static volatile uint32_t sink;
 
 static void empty_process(fir_context *c, const void *in, void *out, size_t count)
 {
@@ -20,19 +20,17 @@ static void empty_process(fir_context *c, const void *in, void *out, size_t coun
     (void)count;
 }
 
-static void time_backend(const fir_backend *b, const fir_fixture *f, size_t block, bool empty)
+/* Separate calls leave few live variables in the loop. The compiler then holds
+ * them in registers, so the timed interval has no stack access of its own. */
+static __attribute__((noinline)) uint32_t consume_output(uint32_t sink, size_t bytes)
 {
-    void (*const process)(fir_context *, const void *, void *, size_t) =
-        empty ? empty_process : b->process;
-    for (size_t n = 0; n < block; ++n) {
-        if (b->is_float) {
-            input.f32[n] = (float)f->x[n] / 32768.0f;
-        } else {
-            input.q15[n] = f->x[n];
-        }
-    }
-    (void)context_init(&context, b, f->h, f->taps);
-    sink = 0;
+    return sink_fold(sink, &output, bytes);
+}
+
+static __attribute__((noinline)) uint32_t measure(
+    void (*process)(fir_context *, const void *, void *, size_t), size_t block, size_t bytes)
+{
+    uint32_t sink = 0;
     for (size_t r = 0; r < WARMUP + REPETITIONS; ++r) {
         __DSB();
         __ISB();
@@ -42,36 +40,75 @@ static void time_backend(const fir_backend *b, const fir_fixture *f, size_t bloc
         __ISB();
         const uint32_t end = cycle_counter_read();
         if (r >= WARMUP) cycles[r - WARMUP] = cycle_counter_elapsed(start, end);
-        /* Consume every output outside the timed interval; LTO is disabled. */
-        const uint32_t *words = (const uint32_t *)(const void *)&output;
-        const size_t bytes = block * (b->is_float ? sizeof(float) : sizeof(int16_t));
-        for (size_t i = 0; i < bytes / sizeof(uint32_t); ++i) sink ^= words[i];
+        /* Outside the timed interval. The PC recomputes the reported value. */
+        sink = consume_output(sink, bytes);
     }
-    printf("{\"type\":\"timing\",\"implementation\":\"%s\",\"taps\":%u,\"block\":%u,"
+    return sink;
+}
+
+static void time_series(const char *data, const char *name, size_t taps, size_t block, bool is_float,
+                        void (*process)(fir_context *, const void *, void *, size_t))
+{
+    memset(&output, 0, sizeof(output));
+    const uint32_t sink = measure(process, block, block * (is_float ? sizeof(float) : sizeof(int16_t)));
+    printf("{\"type\":\"timing\",\"data\":\"%s\",\"implementation\":\"%s\",\"taps\":%u,\"block\":%u,"
            "\"warmup\":%u,\"sink\":%" PRIu32 ",\"cycles\":[",
-           empty ? "empty" : b->name, (unsigned)f->taps, (unsigned)block, WARMUP, sink);
+           data, name, (unsigned)taps, (unsigned)block, WARMUP, sink);
     for (size_t r = 0; r < REPETITIONS; ++r) printf("%s%" PRIu32, r ? "," : "", cycles[r]);
     puts("]}");
 }
 
-static bool run_benchmarks(void)
+static void time_backend(const fir_backend *b, const fir_fixture *f, size_t block, bool empty)
 {
-    static const size_t blocks[] = {16, 32, 64, 128, 256};
+    for (size_t n = 0; n < block; ++n) {
+        if (b->is_float) {
+            input.f32[n] = (float)f->x[n] / 32768.0f;
+        } else {
+            input.q15[n] = f->x[n];
+        }
+    }
+    (void)context_init(&context, b, f->h, f->taps);
+    time_series("q15_taps", empty ? "empty" : b->name, f->taps, block, b->is_float,
+                empty ? empty_process : b->process);
+}
+
+/* Experiment 001 coefficients and noise in this firmware. Comparing with the
+ * original image separates the measurement setup from the coefficient change. */
+static void time_exp001(const fir_backend *b, const fir_fixture *f, size_t block, bool empty)
+{
+    memcpy(input.f32, exp001_noise, block * sizeof(float));
+    (void)context_init(&context, b, f->h, EXP001_TAPS);
+    /* These taps are symmetric, so both storage orders are the same. */
+    memcpy(context.taps.f32, exp001_taps, sizeof(exp001_taps));
+    time_series("exp001", empty ? "empty" : b->name, EXP001_TAPS, block, true,
+                empty ? empty_process : b->process);
+}
+
+bool run_benchmarks(void)
+{
+    static const size_t blocks[] = {16, 32, 64, 128, 256}, exp001_blocks[] = {16, 64, 128};
     const fir_fixture *f = NULL;
     for (size_t c = 0; c < fixture_count; ++c) {
         if (!strcmp(fixtures[c].name, "random_lowpass")) f = &fixtures[c];
     }
-    if (!f || f->taps != 31 || f->count < MAX_BLOCK) return false;
+    if (!f || f->taps != EXP001_TAPS || f->count < MAX_BLOCK) return false;
     for (size_t i = 0; i < sizeof(blocks) / sizeof(blocks[0]); ++i) {
         time_backend(&backends[0], f, blocks[i], true);
         for (size_t b = 0; b < backend_count; ++b) time_backend(&backends[b], f, blocks[i], false);
     }
+    for (size_t i = 0; i < sizeof(exp001_blocks) / sizeof(exp001_blocks[0]); ++i) {
+        time_exp001(&backends[0], f, exp001_blocks[i], true);
+        for (size_t b = 0; b < backend_count; ++b) {
+            if (backends[b].is_float) time_exp001(&backends[b], f, exp001_blocks[i], false);
+        }
+    }
+    fflush(stdout);
     return true;
 }
 
 static void report_begin(uint32_t sequence, uint32_t reset_flags, bool ok)
 {
-    printf("{\"type\":\"begin\",\"experiment\":5,\"protocol\":1,"
+    printf("{\"type\":\"begin\",\"experiment\":5,\"protocol\":2,"
            "\"platform\":\"NUCLEO-F767ZI\",\"mode\":\"checks\",\"sequence\":%" PRIu32 ",\"clock_ok\":%s,"
            "\"compiler\":\"%s\",\"fixture_sha256\":\"%s\",\"core_hz\":%" PRIu32 ","
            "\"reset_flags\":%" PRIu32 ",\"rcc_cr\":%" PRIu32 ",\"rcc_pllcfgr\":%" PRIu32 ","

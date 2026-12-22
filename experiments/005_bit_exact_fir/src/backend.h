@@ -39,5 +39,6 @@ bool context_init(fir_context *context, const fir_backend *backend, const int16_
 bool context_intact(const fir_context *context);
 bool run_checks(void);
 bool run_negative_control(void);
+bool run_benchmarks(void); /* target only */
 
 #endif
