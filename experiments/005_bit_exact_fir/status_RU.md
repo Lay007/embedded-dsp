@@ -19,8 +19,10 @@
 | 5. Сборка прошивки | PASS | 216 МГц, 16 МГц и 216 МГц с кэшами |
 | 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json` |
 | 5. Запуск на STM32F767ZI | NOT RUN | Нужно разрешение на запись Flash; плата занята Experiment 004 |
-| 6. CI на GitHub | NOT RUN | Workflow проверены линтером, их команды выполнены локально, push не было |
-| 6. Clang с санитайзерами | NOT RUN | Настроен только в CI |
+| 6. CI на GitHub, embedded-dsp | PASS | [Запуск на 9c0e07c](https://github.com/Lay007/embedded-dsp/actions/runs/51021818391): задачи host, firmware, study и cross-repository |
+| 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск на 21db931](https://github.com/Lay007/zynq-sdr-course/actions/runs/51021885817): полная симуляция в Icarus |
+| 6. CI на GitHub, cpp-dsp-showcase | NOT RUN | Workflow запускаются только для `main` и pull request; локальные результаты указаны в фазе 3 |
+| 6. Clang с санитайзерами | PASS | Задача CI `host (clang-sanitizers)` в том же запуске embedded-dsp |
 | 7. Отчёт | PASS, без времени на плате | [report_RU.md](report_RU.md) |
 | RTL на плате FPGA | PLANNED | Нужна обёртка с реальными ограничениями ввода-вывода |
 
@@ -28,7 +30,7 @@
 
 1. Выполнить команды для ПК из [руководства](README_RU.md). Все пять тестов CTest должны пройти.
 2. Проверить фиксацию векторов: `scripts/vectors.py --source`. Команда сверяет их с указанным commit в cpp-dsp-showcase.
-3. Публиковать cpp-dsp-showcase первым. Межрепозиторная задача CI берёт зафиксированный commit и не пройдёт, пока его нет на GitHub. Squash или rebase меняют commit: тогда до публикации остальных репозиториев нужно выполнить `vectors.py --sync` для обеих копий.
+3. Все три ветки `feat/exp005-bit-exact-fir` опубликованы на GitHub. Первым следует влить cpp-dsp-showcase, сохранив commit d565299: его берёт межрепозиторная задача CI. После squash или rebase нужно выполнить `vectors.py --sync` для обеих копий до слияния остальных репозиториев.
 4. Перейти к задачам с оборудованием.
 
 На Windows один тест Experiment 001 компилирует код C через `cl`, поэтому нужна консоль разработчика Visual Studio. В обычной консоли он падал и до этого эксперимента; в Linux проходят все восемь тестов.

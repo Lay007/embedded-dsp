@@ -139,7 +139,7 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 - Vectors are finite. Outside them, the width formula is supported by a proof and the kernels by review and sanitizers.
 - XSim and Verilator covered alternative rounding rules only at 1 and 4 taps. Questa could not run because of its license.
 - All tests use real-valued signals and little-endian byte order.
-- CI workflows were linted locally but have not run on GitHub.
+- CI on GitHub passed in embedded-dsp and zynq-sdr-course. The cpp-dsp-showcase workflows do not start for feature branches, so its tests ran only locally.
 
 ## Planned figures and tables
 

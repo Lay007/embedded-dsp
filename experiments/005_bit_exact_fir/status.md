@@ -19,8 +19,10 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json` |
 | 5. Run on STM32F767ZI | NOT RUN | Needs Flash approval; the board belongs to Experiment 004 |
-| 6. CI on GitHub | NOT RUN | Workflows were linted and their commands run locally, but nothing was pushed |
-| 6. Clang with sanitizers | NOT RUN | Only configured in CI |
+| 6. CI on GitHub, embedded-dsp | PASS | [Run at 9c0e07c](https://github.com/Lay007/embedded-dsp/actions/runs/51021818391): host, firmware, study and cross-repository jobs |
+| 6. CI on GitHub, zynq-sdr-course | PASS | [Run at 21db931](https://github.com/Lay007/zynq-sdr-course/actions/runs/51021885817): full Icarus simulation |
+| 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
+| 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
 | 7. Report | PASS, without target timing | [report.md](report.md) |
 | RTL on an FPGA board | PLANNED | Needs a wrapper with real I/O constraints |
 
@@ -28,7 +30,7 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 
 1. Run the host commands in the [guide](README.md#host-reproduction). All five CTest entries must pass.
 2. Check the vector lock with `scripts/vectors.py --source`. It names the exact cpp-dsp-showcase commit.
-3. Publish cpp-dsp-showcase first. The cross-repository CI job checks out the locked commit and fails until GitHub has it. A squash or rebase changes the commit: run `vectors.py --sync` for both snapshots before publishing the other repositories.
+3. All three `feat/exp005-bit-exact-fir` branches are on GitHub. Merge cpp-dsp-showcase first and keep commit d565299: the cross-repository CI job checks it out. After a squash or rebase, run `vectors.py --sync` for both snapshots before merging the other repositories.
 4. Continue with the hardware tasks below.
 
 On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a Visual Studio developer shell. Its failure in an ordinary shell predates this experiment; all eight tests pass on Linux.
