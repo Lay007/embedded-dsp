@@ -26,7 +26,7 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 
 ## Resume
 
-1. Run the host commands in the [guide](README.md#host-reproduction). All four CTest entries must pass.
+1. Run the host commands in the [guide](README.md#host-reproduction). All five CTest entries must pass.
 2. Check the vector lock with `scripts/vectors.py --source`. It names the exact cpp-dsp-showcase commit.
 3. Publish cpp-dsp-showcase first. The cross-repository CI job checks out the locked commit and fails until GitHub has it. A squash or rebase changes the commit: run `vectors.py --sync` for both snapshots before publishing the other repositories.
 4. Continue with the hardware tasks below.
@@ -47,4 +47,4 @@ On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a V
 
 - Is the dual-MAC kernel close to CMSIS-DSP Q15 in cycles? Only a board run can tell.
 - Should the shared contract move to ties to even? That would change existing C and C++ results and needs a separate decision.
-- Should the two CMSIS-DSP host behaviors be reported upstream? Nothing has been sent.
+- When should the pinned CMSIS-DSP 1.16.2 move to 1.18.0 or later? The `SMLALD` fallback is fixed there, but Experiments 001 and 005 would need new measurements.

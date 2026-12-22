@@ -7,7 +7,7 @@
 - C, C++, a dual-MAC Cortex-M7 kernel and three RTL schedules produce identical Q1.15 outputs on all 40 cases when they share one rounding contract.
 - Every observed difference between correct implementations comes from the rounding rule. Four rules are in use across the three repositories and CMSIS-DSP.
 - Random full-scale tests did not detect a wrong nearest rule in 1,671 outputs. Constructed ties did.
-- CMSIS-DSP 1.16.2 gives a full-scale error on a PC for one input pattern. The Arm instruction it emulates is correct.
+- In CMSIS-DSP 1.16.2, the C fallback for `SMLALD` overflows for one input pattern and gives a full-scale error on a PC. The Arm instruction is not affected. Version 1.18.0 contains a fix.
 - Board timing is missing. This report makes no claim about Q15 speed on STM32 or about FPGA against MCU performance.
 
 ## Evidence
@@ -42,10 +42,10 @@ The unchanged four-tap course RTL was driven with the shared vectors. It matches
 
 ### CMSIS-DSP
 
-`arm_fir_q15` matches the `floor` profile in every output on Cortex-M7 instructions. Two properties matter to users:
+`arm_fir_q15` matches the `floor` profile in every output on Cortex-M7 instructions. Two properties matter to users; only the second is a library defect:
 
-1. **Odd tap count.** The Arm build rejects 31 taps. The generic build accepts them and drops the newest-sample tap `h[0]`. In the probe, 296 of 330 outputs were wrong and all 330 equaled the sum without `h[0]`.
-2. **Host emulation of SMLALD.** `none.h` adds two 32-bit products before widening. Two products of `(-32768)^2` give 2^31, which overflows. With loop unrolling on a PC, `legacy_wide_sum` then returns -32768 instead of 32767. Emulated Cortex-M7 code returns the exact 2^31. A PC test of this path is thus not evidence about the target. The host suite uses the scalar path, and an option reproduces the defect.
+1. **Odd tap count, unsupported by the library.** The `arm_fir_init_q15` documentation requires an even count of at least four. The Arm build enforces this and rejects 31 taps. The generic build returns success and never applies the newest-sample tap `h[0]`. In the probe, 296 of 330 outputs were wrong and all 330 equaled the sum without `h[0]`. The caller violates the contract here; the library only fails to report it. A 32-tap filter with a zero for the *oldest* sample is exact. This is the first element of the time-reversed array. A zero at the end of that array instead delays the output by one sample, which the symmetric example in the CMSIS documentation does not reveal. The `cmsis_padding` test checks both cases.
+2. **C fallback for SMLALD, a library defect.** For builds without DSP instructions, `none.h` adds two 32-bit products before widening. Two products of `(-32768)^2` give 2^31, which overflows; UBSan reports this together with left shifts of negative values. With loop unrolling on a PC, `legacy_wide_sum` then returns -32768 instead of 32767. Emulated Cortex-M7 code returns the exact 2^31. A PC test of this path is thus not evidence about the target. According to the [upstream issue](https://github.com/ARM-software/CMSIS-DSP/issues/319), cores without the DSP extension are affected too. The defect is present through 1.17.1 and absent in 1.18.0. This experiment stays on the pinned 1.16.2: the host suite uses the scalar path, and an option reproduces the defect.
 
 ## Research questions
 
@@ -126,7 +126,7 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 
 | Hypothesis | Result |
 | --- | --- |
-| 1. The rounding rule explains all differences | Held for correct builds. Refuted as a general statement by two CMSIS-DSP host behaviors |
+| 1. The rounding rule explains all differences | Held for correct builds. Refuted as a general statement by the CMSIS-DSP `SMLALD` fallback, and by an odd tap count outside the documented contract |
 | 2. Random full-scale tests detect a wrong nearest rule | Refuted: 0 differences in the `random_*` cases |
 | 3. `32 + floor(log2 M)` bits are sufficient and necessary | Held for 4, 9, 31, 63 and 127 taps in simulation, and by proof |
 | 4. Partition, gaps and stalls do not change results | Held in the tested patterns |

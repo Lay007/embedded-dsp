@@ -61,7 +61,7 @@ cmake --build experiments/005_bit_exact_fir/build/host --config Release
 ctest --test-dir experiments/005_bit_exact_fir/build/host -C Release --output-on-failure
 ```
 
-Omit `-DEXP005_SANITIZE=ON` with MSVC. `-DEXP005_CMSIS_HOST_UNROLL=ON` reproduces the CMSIS-DSP host defect described in the report. Its `kernels` test is expected to fail.
+Omit `-DEXP005_SANITIZE=ON` with MSVC. `-DEXP005_CMSIS_HOST_UNROLL=ON` reproduces the CMSIS-DSP 1.16.2 fallback defect described in the report. Its `kernels` test is expected to fail.
 
 Rounding study and cross-repository check:
 

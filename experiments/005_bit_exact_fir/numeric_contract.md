@@ -85,7 +85,7 @@ Version 1.16.2, commit `d5717e454fec0337bef114a21f1d2d01d74f2701`. Properties re
 
 - `arm_fir_q15` accumulates in 64 bits, discards 15 bits and saturates. This is the `floor` profile.
 - Coefficients are stored in time-reversed order.
-- With DSP instructions, `arm_fir_init_q15` rejects an odd tap count. A 31-tap filter must be padded with a zero for the oldest sample and runs as 32 taps.
+- The documentation requires an even tap count of at least four. With DSP instructions, `arm_fir_init_q15` rejects an odd count. A 31-tap filter must be padded with a zero for the oldest sample, the first element of the reversed array, and runs as 32 taps.
 - Without `ARM_MATH_DSP`, init accepts an odd count, but the processing loop handles `numTaps >> 1` pairs. The last stored coefficient, `h[0]`, is then never applied. The experiment always pads and tests this behavior separately.
 
 CMSIS Q15 is compared with the `floor` column, never with a tolerance against the reference contract.
