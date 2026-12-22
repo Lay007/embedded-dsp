@@ -1,7 +1,7 @@
 {
  "control_tests": 8,
- "executed": 21,
- "killed": 21,
+ "executed": 34,
+ "killed": 34,
  "mutants": [
   {
    "id": "C1",
@@ -253,10 +253,10 @@
    "id": "D6b",
    "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
    "original": [
-    "if implementation != \"empty\" and 2 * min(cycles)"
+    "if per_cycle * low[key] <"
    ],
    "mutated": [
-    "if False and 2 * min(cycles)"
+    "if False and per_cycle * low[key] <"
    ],
    "expected_effect": "a call shorter than its arithmetic is accepted",
    "expected_test": "analyzer",
@@ -301,10 +301,10 @@
    "id": "D8b",
    "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
    "original": [
-    "json.loads(line, object_pairs_hook=unique)"
+    "json.loads(line, object_pairs_hook=unique, "
    ],
    "mutated": [
-    "json.loads(line)"
+    "json.loads(line, "
    ],
    "expected_effect": "a repeated field overrides the verdict",
    "expected_test": "analyzer",
@@ -339,6 +339,214 @@
     "if False:"
    ],
    "expected_effect": "a host record passes as a board capture",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D10a",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "if not analyze.same(summary, result):"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "a summary that contradicts its raw log is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D10b",
+   "file": "experiments/005_bit_exact_fir/scripts/baseline.py",
+   "original": [
+    "for frame in rows_001(run[\"result\"]):"
+   ],
+   "mutated": [
+    "for frame in rows_001(run[\"result\"])[:1]:"
+   ],
+   "expected_effect": "a deviation in a later frame of a capture stays hidden",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D10c",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "if passed - (new[\"sequence\"] - old[\"sequence\"]) > 0.5:"
+   ],
+   "mutated": [
+    "if True:"
+   ],
+   "expected_effect": "a board that ran on counts as reset",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D10d",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "if len({r[\"session\"][\"capture_id\"] for r in runs}) != len(runs):"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "one capture counts as several runs",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D10e",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "if wanted is not None and not analyze.same(content_001(frame), wanted):"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "another firmware passes as the Experiment 001 image",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D10f",
+   "file": "experiments/005_bit_exact_fir/scripts/baseline.py",
+   "original": [
+    "    if worst > STOP_PERCENT:"
+   ],
+   "mutated": [
+    "    if worst > 5:"
+   ],
+   "expected_effect": "the limit for STOP is too high",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D11a",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "(\"intervals\", [[calls, [\"read\", kernel, \"read\"]]],"
+   ],
+   "mutated": [
+    "(\"intervals\", record[\"intervals\"],"
+   ],
+   "expected_effect": "a timed interval without the kernel is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D11b",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "(\"elapsed\", cycles,"
+   ],
+   "mutated": [
+    "(\"elapsed\", record[\"elapsed\"],"
+   ],
+   "expected_effect": "a time of another interval is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D11c",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if products != (0 if idle else (32 if implementation == \"cmsis_q15\" else 31) * block):"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "a replayed call without products is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D11d",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if set(traces) != set(timings):"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "a series without a trace is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D12a",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if wanted is int and not low <= value < high:"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "numbers outside the printed type are accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D12b",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if type(record.get(name)) is not kind:"
+   ],
+   "mutated": [
+    "if not isinstance(record.get(name), kind):"
+   ],
+   "expected_effect": "true is accepted as the number 1",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D12c",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if low[key] <= low[data.removesuffix(\"_ram\"), \"empty\", block]:"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "a filter as fast as the empty call is accepted",
    "expected_test": "analyzer",
    "status": "KILLED",
    "failed_tests": [

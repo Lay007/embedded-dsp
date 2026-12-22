@@ -23,6 +23,7 @@ NEEDED = (f"{EXPERIMENT}/CMakeLists.txt", f"{EXPERIMENT}/src", f"{EXPERIMENT}/sc
 FIR, DUAL = "algorithms/fir/fir_q15.c", "algorithms/fir/fir_q15_dual.c"
 BACKEND, SINK = f"{EXPERIMENT}/src/backend.c", f"{EXPERIMENT}/src/sink.h"
 ANALYZE, STUDY = f"{EXPERIMENT}/scripts/analyze.py", f"{EXPERIMENT}/scripts/numeric_study.py"
+SESSION, BASELINE = f"{EXPERIMENT}/scripts/session.py", f"{EXPERIMENT}/scripts/baseline.py"
 
 # id, file, [(original, mutated), ...], expected effect, a test that must fail
 MUTANTS = (
@@ -62,18 +63,44 @@ MUTANTS = (
      "an exact 32767 counts as saturated", "numeric_study"),
     ("D6a", SINK, [("(hash ^ byte) * 16777619u", "(hash << 1 | hash >> 31) ^ byte")],
      "a linear checksum cancels repeated blocks", "sink_default"),
-    ("D6b", ANALYZE, [("if implementation != \"empty\" and 2 * min(cycles)", "if False and 2 * min(cycles)")],
+    ("D6b", ANALYZE, [("if per_cycle * low[key] <", "if False and per_cycle * low[key] <")],
      "a call shorter than its arithmetic is accepted", "analyzer"),
     ("D7", ANALYZE, [("if typed(odd, name, int) != value:", "if typed(odd, name, int) != value and name != \"mismatches\":")],
      "impossible CMSIS probe counters are accepted", "analyzer"),
     ("D8a", ANALYZE, [("[examine(records) for records in frames]", "[examine(records) for records in frames[:1]]")],
      "a failed later frame of a capture stays hidden", "analyzer"),
-    ("D8b", ANALYZE, [("json.loads(line, object_pairs_hook=unique)", "json.loads(line)")],
+    ("D8b", ANALYZE, [("json.loads(line, object_pairs_hook=unique, ", "json.loads(line, ")],
      "a repeated field overrides the verdict", "analyzer"),
     ("D9a", ANALYZE, [("if mode not in MODES[platform]:", "if mode not in MODES[HOST]:")],
      "a mode that the firmware does not have is accepted", "analyzer"),
     ("D9b", ANALYZE, [("if source not in SOURCES[begin[\"platform\"]]:", "if False:")],
      "a host record passes as a board capture", "analyzer"),
+    ("D10a", SESSION, [("if not analyze.same(summary, result):", "if False:")],
+     "a summary that contradicts its raw log is accepted", "analyzer"),
+    ("D10b", BASELINE, [('for frame in rows_001(run["result"]):', 'for frame in rows_001(run["result"])[:1]:')],
+     "a deviation in a later frame of a capture stays hidden", "analyzer"),
+    ("D10c", SESSION, [('if passed - (new["sequence"] - old["sequence"]) > 0.5:', "if True:")],
+     "a board that ran on counts as reset", "analyzer"),
+    ("D10d", SESSION, [('if len({r["session"]["capture_id"] for r in runs}) != len(runs):', "if False:")],
+     "one capture counts as several runs", "analyzer"),
+    ("D10e", SESSION, [("if wanted is not None and not analyze.same(content_001(frame), wanted):", "if False:")],
+     "another firmware passes as the Experiment 001 image", "analyzer"),
+    ("D10f", BASELINE, [("    if worst > STOP_PERCENT:", "    if worst > 5:")],
+     "the limit for STOP is too high", "analyzer"),
+    ("D11a", ANALYZE, [('("intervals", [[calls, ["read", kernel, "read"]]],', '("intervals", record["intervals"],')],
+     "a timed interval without the kernel is accepted", "analyzer"),
+    ("D11b", ANALYZE, [('("elapsed", cycles,', '("elapsed", record["elapsed"],')],
+     "a time of another interval is accepted", "analyzer"),
+    ("D11c", ANALYZE, [("if products != (0 if idle else (32 if implementation == \"cmsis_q15\" else 31) * block):", "if False:")],
+     "a replayed call without products is accepted", "analyzer"),
+    ("D11d", ANALYZE, [("if set(traces) != set(timings):", "if False:")],
+     "a series without a trace is accepted", "analyzer"),
+    ("D12a", ANALYZE, [("if wanted is int and not low <= value < high:", "if False:")],
+     "numbers outside the printed type are accepted", "analyzer"),
+    ("D12b", ANALYZE, [("if type(record.get(name)) is not kind:", "if not isinstance(record.get(name), kind):")],
+     "true is accepted as the number 1", "analyzer"),
+    ("D12c", ANALYZE, [('if low[key] <= low[data.removesuffix("_ram"), "empty", block]:', "if False:")],
+     "a filter as fast as the empty call is accepted", "analyzer"),
 )
 
 
@@ -105,7 +132,7 @@ def attempt(work, name, changes, path, options):
         code, log = execute(command, copy)
         if code:
             return False, [], 0, log[-600:]
-    _, log = execute(["ctest", "--test-dir", str(build), "-C", "Release", "--timeout", "120"], copy)
+    _, log = execute(["ctest", "--test-dir", str(build), "-C", "Release", "--timeout", "300"], copy)
     results = dict(re.findall(r"Test +#\d+: (\w+) \.+ *(?:\*+)?(Passed|Failed|Timeout|Not Run|Exception)", log))
     if not results:
         raise SystemExit(f"{name}: no tests were executed\n{log[-600:]}")

@@ -1,7 +1,12 @@
 {
+ "compilers_with_these_results": [
+  "GCC 13.2.1",
+  "GNU Tools for STM32 15.3.1"
+ ],
+ "note": "Counts are from GCC 13.2.1. ST GCC 15.3.1 gave the same verdicts and hash counts; the trace count of M7 was 8 there, because it depends on which calls the image hash selects for replay.",
  "timed_series": 42,
  "with_a_filter": 34,
- "detected": 16,
+ "detected_or_refused": 32,
  "mutants": [
   {
    "id": "M1",
@@ -16,7 +21,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M2",
@@ -30,8 +36,9 @@
    "defect": "no call after the warm-up, output left as it is",
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
-   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M3",
@@ -45,8 +52,9 @@
    "defect": "first measured call missing",
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
-   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M4",
@@ -60,8 +68,9 @@
    "defect": "last measured call missing",
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
-   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M5",
@@ -75,8 +84,9 @@
    "defect": "one call in the middle missing",
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
-   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M6",
@@ -91,7 +101,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M7",
@@ -106,7 +117,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 9
   },
   {
    "id": "M8",
@@ -120,8 +132,9 @@
    "defect": "last sample of the block not stored",
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
-   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "reason": "q15_taps/empty/block=16: call 8: empty_process did not store the output",
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M9",
@@ -136,7 +149,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 9
   },
   {
    "id": "M10a",
@@ -155,7 +169,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M10b",
@@ -171,10 +186,11 @@
     ]
    ],
    "defect": "measured filter calls return the previous block, which equals the current one",
-   "verdict": "EQUIVALENT",
-   "analyzer_status": "PASS",
-   "reason": null,
-   "timed_series_with_wrong_hash": 0
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: call 8: fir_f32_process did not store the output",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 34
   },
   {
    "id": "M10c",
@@ -188,8 +204,9 @@
    "defect": "a kernel returns its previous block; streams with changing input notice",
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
-   "reason": "passes differ: init did not clear the previous stream",
-   "timed_series_with_wrong_hash": 5
+   "reason": "the program reported a mismatch: c_q15/legacy_wide_sum/1/0",
+   "timed_series_with_wrong_hash": 5,
+   "timed_series_with_wrong_trace": 5
   },
   {
    "id": "M11a",
@@ -204,7 +221,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "invalid timing record",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M11b",
@@ -223,7 +241,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M11c",
@@ -238,7 +257,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 42
+   "timed_series_with_wrong_hash": 42,
+   "timed_series_with_wrong_trace": 0
   },
   {
    "id": "M11d",
@@ -253,12 +273,17 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "invalid timing record",
-   "timed_series_with_wrong_hash": 0
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
   },
   {
    "id": "M12",
    "file": "experiments/005_bit_exact_fir/src/main_target.c",
    "changes": [
+    [
+     "    memcpy(input.f32, exp001_noise, block * sizeof(float));\n",
+     "    (void)*(const volatile float *)exp001_taps;\n    memcpy(input.f32, exp001_noise, block * sizeof(float));\n"
+    ],
     [
      "(void)context_init(&context, b, f->h, f->taps);",
      "(void)context_init(&context, b, f->x, f->taps);"
@@ -276,7 +301,8 @@
    "verdict": "DETECTED",
    "analyzer_status": "FAIL",
    "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
-   "timed_series_with_wrong_hash": 34
+   "timed_series_with_wrong_hash": 34,
+   "timed_series_with_wrong_trace": 3
   },
   {
    "id": "M13",
@@ -291,11 +317,292 @@
      "        if (r < WARMUP || process == empty_process) {\n            process(&context, &input, &output, block);\n            memcpy(previous, &output, bytes);\n        } else {\n            memcpy(&output, previous, bytes);\n        }\n"
     ]
    ],
-   "defect": "saved correct block copied instead of a call; only cycle counts of a board can show it",
-   "verdict": "NOT OBSERVABLE",
+   "defect": "saved correct block copied instead of a call",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: not every interval holds exactly one call of fir_f32_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 34
+  },
+  {
+   "id": "M14",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        prepare_output(bytes);\n",
+     "        if (r < WARMUP || process == empty_process) prepare_output(bytes);\n"
+    ],
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r < WARMUP || process == empty_process) process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "neither the inversion nor the call after the warm-up",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: not every interval holds exactly one call of fir_f32_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 34
+  },
+  {
+   "id": "M15",
+   "file": "experiments/005_bit_exact_fir/src/backend.c",
+   "changes": [
+    [
+     "(void)fir_q15_process(&c->filter.q15, in, out, count);",
+     "(void)fir_q15_process_dual(&c->filter.q15, in, out, count);"
+    ]
+   ],
+   "defect": "c_q15 calls the other portable kernel with the same results; the linker drops the declared one",
+   "verdict": "REFUSED",
+   "analyzer_status": "INCOMPLETE",
+   "reason": "INCOMPLETE at 0x00000000: 0 functions are named fir_q15_process",
+   "timed_series_with_wrong_hash": null,
+   "timed_series_with_wrong_trace": null
+  },
+  {
+   "id": "M16",
+   "file": "experiments/005_bit_exact_fir/src/backend.c",
+   "changes": [
+    [
+     "{\"c_q15\", false",
+     "{\"other\", false"
+    ],
+    [
+     "{\"dual_q15\", false",
+     "{\"c_q15\", false"
+    ],
+    [
+     "{\"other\", false",
+     "{\"dual_q15\", false"
+    ]
+   ],
+   "defect": "names of two kernels with the same results exchanged",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/dual_q15/block=16: not every interval holds exactly one call of fir_q15_process_dual",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 10
+  },
+  {
+   "id": "M17",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "static uint32_t cycles[REPETITIONS];\n",
+     "static uint32_t cycles[REPETITIONS];\nstatic uint32_t previous[MAX_BLOCK], current[MAX_BLOCK];\n"
+    ],
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r == WARMUP + REPETITIONS / 2 && process != empty_process) {\n            memcpy(&output, previous, bytes);\n        } else {\n            process(&context, &input, &output, block);\n        }\n"
+    ],
+    [
+     "        sink = consume_output(sink, r, bytes);\n",
+     "        memcpy(previous, &output, bytes);\n        sink = consume_output(sink, r, bytes);\n"
+    ]
+   ],
+   "defect": "one measured call replaced by the saved block",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: not every interval holds exactly one call of fir_f32_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 34
+  },
+  {
+   "id": "M18",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        sink = consume_output(sink, r, bytes);\n",
+     "        if (r == WARMUP + REPETITIONS / 2) {\n            static fir_context saved;\n            memcpy(&saved, &context, sizeof(saved));\n            process(&context, &input, &output, block);\n            memcpy(&context, &saved, sizeof(saved));\n        }\n        sink = consume_output(sink, r, bytes);\n"
+    ]
+   ],
+   "defect": "an extra call outside the timed interval",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
+  },
+  {
+   "id": "M19",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     ""
+    ],
+    [
+     "        const uint32_t start = cycle_counter_read();\n",
+     "        process(&context, &input, &output, block);\n        const uint32_t start = cycle_counter_read();\n"
+    ]
+   ],
+   "defect": "the call lies before the timed interval",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
+  },
+  {
+   "id": "M20",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     ""
+    ],
+    [
+     "        const uint32_t end = cycle_counter_read();\n",
+     "        const uint32_t end = cycle_counter_read();\n        process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "the call lies after the timed interval",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
+  },
+  {
+   "id": "M21",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        const uint32_t end = cycle_counter_read();\n",
+     "        (void)cycle_counter_read();\n        const uint32_t end = cycle_counter_read();\n"
+    ]
+   ],
+   "defect": "an additional counter read inside the interval",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
+  },
+  {
+   "id": "M22",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        const uint32_t end = cycle_counter_read();\n",
+     "        const uint32_t end = start + 100u;\n"
+    ]
+   ],
+   "defect": "the second counter read is missing and the time is invented",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: not every interval holds exactly one call of empty_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
+  },
+  {
+   "id": "M23",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "cycles[r - WARMUP] =",
+     "cycles[WARMUP + REPETITIONS - 1 - r] ="
+    ]
+   ],
+   "defect": "times stored in the reverse order",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: a reported time does not belong to its interval",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 42
+  },
+  {
+   "id": "M24",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        void (*const chosen)(fir_context *, const void *, void *, size_t) =\n            r != WARMUP + 100 ? process : process == backends[2].process ? backends[3].process :\n            process == backends[3].process ? backends[2].process : process;\n        chosen(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "one call exchanged between two series with the same results",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_q15/block=16: not every interval holds exactly one call of fir_q15_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 10
+  },
+  {
+   "id": "M25",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "    if (flash) context.filter.f32.coefficients = exp001_taps;\n",
+     "    (void)flash;\n"
+    ]
+   ],
+   "defect": "the Flash taps of Experiment 001 are read from RAM",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "exp001/c_f32/block=16: call 8 read its taps from the wrong memory",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 3
+  },
+  {
+   "id": "M26",
+   "file": "algorithms/fir/fir_q15.c",
+   "changes": [
+    [
+     "    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n",
+     "    if (fits) {\n        memcpy(old_state, filter->state, used * sizeof(int16_t));\n        memcpy(old_output, output, count * sizeof(int16_t));\n        old_taps = filter->coefficients;\n        old_count = count;\n        old_history = history;\n    }\n    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n"
+    ],
+    [
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n",
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n    static int16_t old_state[1024], old_output[1024];\n    static const int16_t *old_taps;\n    static size_t old_count, old_history, repeats;\n    const size_t used = history + count;\n    const bool fits = used <= 1024;\n    if (fits && old_taps == filter->coefficients && old_count == count && old_history == history &&\n        !memcmp(old_state, filter->state, used * sizeof(int16_t))) {\n        if (true) {\n            memcpy(output, old_output, count * sizeof(int16_t));\n            memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n            return true;\n        }\n    } else {\n        repeats = 0;\n    }\n"
+    ]
+   ],
+   "defect": "the kernel is entered, but copies its last block when nothing changed",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_q15/block=16: call 8 computed 0 products",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 5
+  },
+  {
+   "id": "M28",
+   "file": "experiments/005_bit_exact_fir/src/backend.c",
+   "changes": [
+    [
+     "#include <string.h>\n",
+     "#include <string.h>\n#define fir_q15_init copy_init\n#define fir_q15_process copy_process\n#include \"fir_q15.c\"\n#undef fir_q15_init\n#undef fir_q15_process\n"
+    ],
+    [
+     "(void)fir_q15_process(&c->filter.q15, in, out, count);",
+     "bool (*volatile const declared)(fir_q15 *, const int16_t *, int16_t *, size_t) = fir_q15_process;\n    (void)declared;\n    (void)copy_process(&c->filter.q15, in, out, count);"
+    ]
+   ],
+   "defect": "a private copy of the right kernel, as after inlining; refused because it cannot be identified",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_q15/block=16: not every interval holds exactly one call of fir_q15_process",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 5
+  },
+  {
+   "id": "M27",
+   "file": "algorithms/fir/fir_q15.c",
+   "changes": [
+    [
+     "    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n",
+     "    if (fits) {\n        memcpy(old_state, filter->state, used * sizeof(int16_t));\n        memcpy(old_output, output, count * sizeof(int16_t));\n        old_taps = filter->coefficients;\n        old_count = count;\n        old_history = history;\n    }\n    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n"
+    ],
+    [
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n",
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n    static int16_t old_state[1024], old_output[1024];\n    static const int16_t *old_taps;\n    static size_t old_count, old_history, repeats;\n    const size_t used = history + count;\n    const bool fits = used <= 1024;\n    if (fits && old_taps == filter->coefficients && old_count == count && old_history == history &&\n        !memcmp(old_state, filter->state, used * sizeof(int16_t))) {\n        if (++repeats == 500) {\n            memcpy(output, old_output, count * sizeof(int16_t));\n            memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n            return true;\n        }\n    } else {\n        repeats = 0;\n    }\n"
+    ]
+   ],
+   "defect": "the same shortcut in one call of each series",
+   "verdict": "BY CHANCE",
    "analyzer_status": "PASS",
    "reason": null,
-   "timed_series_with_wrong_hash": 0
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 0
   }
  ]
 }
