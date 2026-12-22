@@ -21,8 +21,8 @@
 | 5. Сборка прошивки | PASS | 216 МГц, 16 МГц и 216 МГц с кэшами |
 | 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json`, включая выходы всех 42 измерительных серий |
 | 5. Запуск на STM32F767ZI | NOT RUN | [План](hardware_plan_RU.md) готов; нужно разрешение на запись Flash; плата занята Experiment 004 |
-| 6. CI на GitHub, embedded-dsp | PASS | [Запуск на 9c0e07c](https://github.com/Lay007/embedded-dsp/actions/runs/51021818391): задачи host, firmware, study и cross-repository |
-| 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск на 21db931](https://github.com/Lay007/zynq-sdr-course/actions/runs/51021885817): полная симуляция в Icarus |
+| 6. CI на GitHub, embedded-dsp | PASS | [Запуск на 4a61ce4](https://github.com/Lay007/embedded-dsp/actions/runs/51035468546): задачи host с мутационным тестом, firmware, study и cross-repository |
+| 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск на 22e75fd](https://github.com/Lay007/zynq-sdr-course/actions/runs/51034970712): полная симуляция в Icarus, случайный тест и мутации RTL |
 | 6. CI на GitHub, cpp-dsp-showcase | NOT RUN | Workflow запускаются только для `main` и pull request; локальные результаты указаны в фазе 3 |
 | 6. Clang с санитайзерами | PASS | Задача CI `host (clang-sanitizers)` в том же запуске embedded-dsp |
 | 7. Отчёт | PASS, без времени на плате | [report_RU.md](report_RU.md) |

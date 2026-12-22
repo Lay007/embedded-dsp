@@ -21,8 +21,8 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, including the outputs of all 42 timed series |
 | 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready; needs Flash approval; the board belongs to Experiment 004 |
-| 6. CI on GitHub, embedded-dsp | PASS | [Run at 9c0e07c](https://github.com/Lay007/embedded-dsp/actions/runs/51021818391): host, firmware, study and cross-repository jobs |
-| 6. CI on GitHub, zynq-sdr-course | PASS | [Run at 21db931](https://github.com/Lay007/zynq-sdr-course/actions/runs/51021885817): full Icarus simulation |
+| 6. CI on GitHub, embedded-dsp | PASS | [Run at 4a61ce4](https://github.com/Lay007/embedded-dsp/actions/runs/51035468546): host with mutation test, firmware, study and cross-repository jobs |
+| 6. CI on GitHub, zynq-sdr-course | PASS | [Run at 22e75fd](https://github.com/Lay007/zynq-sdr-course/actions/runs/51034970712): full Icarus simulation, randomized scoreboard and RTL mutation test |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
 | 7. Report | PASS, without target timing | [report.md](report.md) |
