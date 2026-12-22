@@ -18,12 +18,13 @@ def sat16(value):
 
 
 # Shift-only forms, unlike the exact-fraction definitions in the generator.
-ROUND = {
-    "half_away": lambda a: sat16((a + 16384 - (a < 0)) >> 15),
-    "half_even": lambda a: sat16(((a + 16384) >> 15) - ((a & 0xFFFF) == 0x4000)),
-    "half_up": lambda a: sat16((a + 16384) >> 15),
-    "floor": lambda a: sat16(a >> 15),
+UNCLIPPED = {
+    "half_away": lambda a: (a + 16384 - (a < 0)) >> 15,
+    "half_even": lambda a: ((a + 16384) >> 15) - ((a & 0xFFFF) == 0x4000),
+    "half_up": lambda a: (a + 16384) >> 15,
+    "floor": lambda a: a >> 15,
 }
+ROUND = {name: lambda a, rule=rule: sat16(rule(a)) for name, rule in UNCLIPPED.items()}
 
 
 def convolve(taps, x):

@@ -20,13 +20,28 @@ EXP003_RECORD = ROOT / "experiments/003_dac_adc/results/hardware/uart.ndjson"
 PROFILES = tuple(vectors.ROUND)
 
 
-def requantize(acc):
-    """All rounding profiles for an int64 array; checked against the vectors below."""
+def round_only(acc):
+    """Rounded integers of all profiles before saturation, for an int64 array."""
     tie_even = (acc & 0xFFFF) == 0x4000
-    raw = {"half_away": (acc + 16384 - (acc < 0)) >> 15,
-           "half_even": ((acc + 16384) >> 15) - tie_even,
-           "half_up": (acc + 16384) >> 15, "floor": acc >> 15}
-    return {k: np.clip(v, -32768, 32767) for k, v in raw.items()}
+    return {"half_away": (acc + 16384 - (acc < 0)) >> 15,
+            "half_even": ((acc + 16384) >> 15) - tie_even,
+            "half_up": (acc + 16384) >> 15, "floor": acc >> 15}
+
+
+def saturate(rounded):
+    """Clip one profile and count what clipping changed.
+
+    An output of 32767 or -32768 alone is not saturation. The rounded integer
+    has to lie outside the Q1.15 range, so the threshold depends on the profile.
+    """
+    y = np.clip(rounded, -32768, 32767)
+    return y, {"positive": int(np.sum(rounded > 32767)), "negative": int(np.sum(rounded < -32768)),
+               "max_error_lsb": int(np.abs(y - rounded).max())}
+
+
+def requantize(acc):
+    """All rounding profiles with saturation; checked against the vectors below."""
+    return {k: saturate(v)[0] for k, v in round_only(acc).items()}
 
 
 def accumulate(x, h):
@@ -42,14 +57,14 @@ def dbfs(power):
 def rounding_statistics(acc):
     result = {"samples": len(acc), "tie_fraction": float(np.mean((acc & 0x7FFF) == 0x4000))}
     exact = acc / 32768
-    for name, y in requantize(acc).items():
-        error = y - exact
-        inside = np.abs(exact) < 32767
-        error = error[inside]
+    for name, rounded in round_only(acc).items():
+        y, saturation = saturate(rounded)
+        error = (y - exact)[y == rounded]
         # The standard error tells a measured bias from sampling noise.
         result[name] = {"mean_lsb": float(error.mean()),
                         "standard_error_lsb": float(error.std() / np.sqrt(len(error))),
-                        "rms_lsb": float(np.sqrt(np.mean(error**2))), "max_abs_lsb": float(np.abs(error).max())}
+                        "rms_lsb": float(np.sqrt(np.mean(error**2))), "max_abs_lsb": float(np.abs(error).max()),
+                        "saturation": saturation}
     return result
 
 
@@ -126,7 +141,7 @@ def replay(taps_real, taps_q15):
         measured = np.frombuffer(words, dtype=">f4").astype(float) * 4095 / 4096
         case = {"samples": len(code), "code_range": [int(code.min()), int(code.max())],
                 "ties": int(np.sum((acc & 0x7FFF) == 0x4000)),
-                "saturated": int(np.sum((acc >= 32767 << 15) | (acc < -(32768 << 15)))),
+                "saturation": {k: saturate(v)[1] for k, v in round_only(acc).items()},
                 "target_float32_vs_float64_max_abs": float(np.abs(measured - ideal).max()),
                 "coefficient_error_lsb": {"mean": float(np.mean(acc / 32768 - ideal * 32768)),
                                           "max_abs": float(np.abs(acc / 32768 - ideal * 32768).max())},
