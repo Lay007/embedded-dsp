@@ -1,0 +1,97 @@
+name: Experiment 005 checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EXP: experiments/005_bit_exact_fir
+
+jobs:
+  host:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc-sanitizers, os: ubuntu-24.04, options: -DCMAKE_C_COMPILER=gcc -DEXP005_SANITIZE=ON }
+          - { name: clang-sanitizers, os: ubuntu-24.04, options: -DCMAKE_C_COMPILER=clang -DEXP005_SANITIZE=ON }
+          - { name: gcc, os: ubuntu-24.04, options: -DCMAKE_C_COMPILER=gcc }
+          - { name: msvc, os: windows-2022, options: '' }
+    name: host (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Build all kernels and compare every output
+        run: |
+          cmake -S ${{ env.EXP }} -B ${{ env.EXP }}/build/host ${{ matrix.options }}
+          cmake --build ${{ env.EXP }}/build/host --config Release --parallel 2
+          ctest --test-dir ${{ env.EXP }}/build/host -C Release --output-on-failure
+
+  study:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Reproduce the saved rounding study and ADC replay
+        run: |
+          python -m pip install -r "$EXP/requirements.txt" ruff==0.15.1
+          ruff check "$EXP/scripts"
+          python "$EXP/scripts/numeric_study.py" "$EXP/results/numeric_study.json" --check
+
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install ARM compiler and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
+          python -m pip install -r "$EXP/requirements.txt"
+      - name: Build target images
+        run: |
+          for clock in 16 216; do
+            cmake -S "$EXP" -B "$EXP/build/target-$clock" -G Ninja -DEXP005_TARGET=ON -DEXP005_CLOCK_MHZ=$clock
+            cmake --build "$EXP/build/target-$clock"
+            arm-none-eabi-size "$EXP/build/target-$clock/exp005_fir.elf"
+          done
+      - name: Execute the numeric checks as Cortex-M7 instructions
+        run: |
+          cmake -S "$EXP" -B "$EXP/build/emulation" -G Ninja -DEXP005_TARGET=ON -DEXP005_EMULATION=ON
+          cmake --build "$EXP/build/emulation"
+          python "$EXP/scripts/emulate_m7.py" "$EXP/build/emulation/exp005_fir.elf" "$EXP/build/emulation/raw.ndjson"
+          python "$EXP/scripts/analyze.py" --input "$EXP/build/emulation/raw.ndjson" --output "$EXP/build/emulation/checks"
+
+  cross-repository:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Read the locked vector commit
+        id: lock
+        run: |
+          python -c "import json; print('commit=' + json.load(open('tests/vectors/005_bit_exact_fir/vectors.lock.json'))['commit'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: Lay007/cpp-dsp-showcase
+          ref: ${{ steps.lock.outputs.commit }}
+          path: build/cpp-dsp-showcase
+      - name: Regenerate the vectors and compare both copies
+        run: |
+          python build/cpp-dsp-showcase/tools/generate_fir_profile_vectors.py --check
+          python "$EXP/scripts/vectors.py" --source build/cpp-dsp-showcase
+      - name: Compare the C and C++ kernels on the original shared cases
+        run: python tests/check_shared_fir.py build/cpp-dsp-showcase/verification/vectors/fir_q15 --cpp build/cpp-dsp-showcase

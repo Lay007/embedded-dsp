@@ -1,0 +1,50 @@
+# Experiment 005 status
+
+[Русский](status_RU.md) · [Guide](README.md) · [Plan](plan.md) · [Report](report.md)
+
+Updated 2026-12-22. The state is recorded here so that work can resume without other notes. PASS means executed with a passing result; NOT RUN means prepared but not executed.
+
+## Phases
+
+| Phase | State | Evidence or blocker |
+| --- | --- | --- |
+| 0. Audit of three repositories | PASS | Prior evidence in the [plan](plan.md) |
+| 1. Numeric contract | PASS | [numeric_contract.md](numeric_contract.md) |
+| 2. Shared vectors | PASS | Generator check, independent recomputation, two locked snapshots |
+| 3. C kernels on a PC | PASS | `results/host_*.json`, `results/negative_control.json` |
+| 3. C++ kernels on a PC | PASS | cpp-dsp-showcase CTest: 18 tests each with MSVC, GCC, GCC with AVX2 and GCC with sanitizers |
+| 4. RTL simulation | PASS | zynq-sdr-course `reports/fpga/fir-q15-stream-simulation.json` |
+| 4. Questa simulation | BLOCKED | License error "Invalid host"; XSim was used |
+| 4. Out-of-context routing | PASS for 15 of 18 variants | The parallel schedule misses 10 ns setup at 4, 31 and 127 taps; hold is not closed |
+| 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
+| 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json` |
+| 5. Run on STM32F767ZI | NOT RUN | Needs Flash approval; the board belongs to Experiment 004 |
+| 6. CI on GitHub | NOT RUN | Workflows were linted and their commands run locally, but nothing was pushed |
+| 6. Clang with sanitizers | NOT RUN | Only configured in CI |
+| 7. Report | PASS, without target timing | [report.md](report.md) |
+| RTL on an FPGA board | PLANNED | Needs a wrapper with real I/O constraints |
+
+## Resume
+
+1. Run the host commands in the [guide](README.md#host-reproduction). All four CTest entries must pass.
+2. Check the vector lock with `scripts/vectors.py --source`. It names the exact cpp-dsp-showcase commit.
+3. Publish cpp-dsp-showcase first. The cross-repository CI job checks out the locked commit and fails until GitHub has it. A squash or rebase changes the commit: run `vectors.py --sync` for both snapshots before publishing the other repositories.
+4. Continue with the hardware tasks below.
+
+On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a Visual Studio developer shell. Its failure in an ordinary shell predates this experiment; all eight tests pass on Linux.
+
+## Tasks that need hardware
+
+| Task | Requirement | Acceptance |
+| --- | --- | --- |
+| Numeric checks on the board | Approval to change Flash, restorable Experiment 004 image | Same hashes as on the PC, 0 Q15 mismatches |
+| Cycle benchmark | Same session | Float results agree with Experiment 001 before Q15 results are used |
+| Cache variant | Separate build | Reported separately |
+| FPGA board run | Board, wrapper, constraints with real I/O delays | Closed setup and hold; captured outputs equal the vectors |
+| Power comparison | Current measurement on both boards | Same numeric contract and sample rate |
+
+## Open questions
+
+- Is the dual-MAC kernel close to CMSIS-DSP Q15 in cycles? Only a board run can tell.
+- Should the shared contract move to ties to even? That would change existing C and C++ results and needs a separate decision.
+- Should the two CMSIS-DSP host behaviors be reported upstream? Nothing has been sent.

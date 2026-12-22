@@ -54,6 +54,8 @@ Experiment 003 прошёл физическую петлю DAC→АЦП со с
 
 В [Experiment 004](experiments/004_dac_adc_startup/README_RU.md) завершены предварительные проверки питания/RESET с существующей прошивкой. Ready пропущен в обоих физических пилотах питания. В обоих пилотах аппаратного RESET ready принят и повторился ADC[0] = 1630 при DAC 1024 и подключённом CN1. [Проект независимой регистрации USART3](experiments/004_dac_adc_startup/usart3_observation_RU.md) требует проверки приёмника и доступа к цепи на плате. Основная серия из 60 сеансов не начата, физическая причина неизвестна.
 
+[Experiment 005](experiments/005_bit_exact_fir/README_RU.md) проверяет один контракт FIR в Q1.15 на C, C++, CMSIS-DSP, эмулированных инструкциях Cortex-M7 и в симуляции RTL. Расхождения реализаций объясняются четырьмя правилами округления. Такты на плате не измерялись. [Отчёт](experiments/005_bit_exact_fir/report_RU.md).
+
 ## Общая проверка FIR для float32 и Q15
 
 Разместите [cpp-dsp-showcase](https://github.com/Lay007/cpp-dsp-showcase/tree/cc8ef78e171dbe10abab724c673d65c0833166cf) рядом с этим репозиторием. Запустите команду из корня embedded-dsp в окружении с Python 3 и компиляторами C11 и C++17 (cc и c++ в Linux или консоль разработчика MSVC).

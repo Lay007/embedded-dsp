@@ -29,4 +29,6 @@ The [Startup Transient proposal](../experiments/003_dac_adc/startup_plan.md) now
 
 DSP priorities include FFT, numerical formats and audio interfaces.
 
+[Experiment 005](../experiments/005_bit_exact_fir/README.md) compares Q15 rounding contracts across C, C++, emulated Cortex-M7 code and RTL simulation. Target timing is planned and needs Flash approval.
+
 See [Issues](https://github.com/Lay007/embedded-dsp/issues) for actionable tasks. Scope and sequence may change with experimental evidence.
