@@ -49,6 +49,14 @@ if "-w" in a:
     if fault == "power lost while writing": sys.exit(3)
 '''
 
+# Acts like "cmake --build": afterwards the image belongs to the sources.
+CMAKE = '''
+import pathlib, sys
+here, a = pathlib.Path(__file__).parent, sys.argv[1:]
+if (here / "fault").read_text() == "build" or a[0] != "--build": sys.exit(1)
+(pathlib.Path(a[1]) / "exp005_fir.elf").write_bytes((here / "built").read_bytes())
+'''
+
 # The clock is simulated, so that a capture of several seconds takes no time.
 CLOCK = '''
 import pathlib, time
@@ -140,6 +148,8 @@ class BoardSessionTest(unittest.TestCase):
         self.tools, self.work = Path(temporary.name).resolve() / "tools", Path(temporary.name).resolve() / "work"
         self.tools.mkdir()
         (self.tools / "programmer.py").write_text(PROGRAMMER)
+        (self.tools / "cmake.py").write_text(CMAKE)
+        (self.tools / "built").write_bytes(image(bytes([5]) * 900))
         (self.tools / "sitecustomize.py").write_text(CLOCK)
         (self.tools / "serial.py").write_text(SERIAL)
         (self.tools / "clock").write_text("1000000.0")
@@ -148,13 +158,17 @@ class BoardSessionTest(unittest.TestCase):
         flash[5000:5010] = b"other data"
         self.initial = bytes(flash)
         (self.tools / "flash.bin").write_bytes(flash)
+        self.programmer, self.cmake = self.command("programmer"), self.command("cmake")
+
+    def command(self, name):
         if os.name == "nt":
-            self.programmer = self.tools / "programmer.cmd"
-            self.programmer.write_text(f'@"{sys.executable}" "{self.tools / "programmer.py"}" %*\n@exit /b %ERRORLEVEL%\n')
+            path = self.tools / f"{name}.cmd"
+            path.write_text(f'@"{sys.executable}" "{self.tools / name}.py" %*\n@exit /b %ERRORLEVEL%\n')
         else:
-            self.programmer = self.tools / "programmer"
-            self.programmer.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{self.tools / "programmer.py"}" "$@"\n')
-            self.programmer.chmod(0o755)
+            path = self.tools / name
+            path.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{path}.py" "$@"\n')
+            path.chmod(0o755)
+        return path
 
     def step(self, name, *options, stops=None, approved=True, fault=None):
         (self.tools / "fault").write_text(fault or "")
@@ -163,7 +177,7 @@ class BoardSessionTest(unittest.TestCase):
                        "PSModuleAnalysisCachePath": str(self.tools / "ModuleAnalysisCache")}
         done = subprocess.run([SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                                str(self.root / EXPERIMENT / "scripts/board_session.ps1"), "-Step", name, "-Work", str(self.work),
-                               "-Programmer", str(self.programmer), "-Python", sys.executable, *options,
+                               "-Programmer", str(self.programmer), "-Python", sys.executable, "-CMake", str(self.cmake), *options,
                                *["-Approved"] * approved], capture_output=True, text=True, env=environment, timeout=120, cwd=self.tools)
         text = done.stdout + done.stderr
         self.assertEqual(done.returncode, 0 if stops is None else 1, text)
@@ -269,6 +283,14 @@ class BoardSessionTest(unittest.TestCase):
         self.step("backup")
         self.step("program", "-Image", "exp001", *full, stops="less than")
         self.assertFalse([c for c in self.calls() if "-w" in c.split()])
+
+    def test_the_image_is_built_from_the_checked_commit(self):
+        self.images[5].write_bytes(image(b"\7" * 900))
+        self.step("check", approved=False, fault="build", stops="cmake")
+        self.assertFalse((self.work / "state.json").exists())
+        self.step("check", approved=False)
+        state = json.loads((self.work / "state.json").read_text(encoding="ascii"))
+        self.assertEqual(state["exp005"], vectors.digest(self.tools / "built"))
 
     def test_changed_sources_and_images_are_refused(self):
         kernel = self.root / "algorithms/fir/fir_q15.c"

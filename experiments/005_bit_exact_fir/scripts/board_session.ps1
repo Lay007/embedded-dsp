@@ -7,7 +7,8 @@ Every step stops at the first failed command: a nonzero exit code, an "Error:"
 line of the programmer, a missing file or a different hash. A step that did not
 finish leaves no record that it did. Steps that touch the board need -Approved.
 
-check    Tools, free space, commit and images. Does not touch the board.
+check    Tools, free space, commit and images. Brings the Experiment 005 image up
+         to date with the commit. Does not touch the board.
 backup   Reads the CPU id and the whole Flash twice, and identifies the image.
 program  Writes and verifies -Image, then reads the Flash back and compares.
 capture  Records one UART frame after the operator action named by -Action.
@@ -25,6 +26,7 @@ param(
     [string]$Work = (Join-Path $env:USERPROFILE 'exp005-session'),
     [string]$Programmer,
     [string]$Python = 'python',
+    [string]$CMake = 'cmake',
     [long]$MinimumFree = 200MB
 )
 Set-StrictMode -Version 2
@@ -153,6 +155,8 @@ try {
                 $wanted = (Get-Content $manifests[$name] -Raw | ConvertFrom-Json).executable_sha256
                 Assert ((Get-Sha $images[$name]) -eq $wanted) "$name is not the recorded image"
             }
+            # An image left from an earlier commit would be recorded under this one.
+            $null = Invoke-Checked $CMake @('--build', (Split-Path $images.exp005))
             $digest = Get-Sha $images.exp005
             # The unmodified board image has to call every kernel in its timed intervals.
             $null = Invoke-Checked $Python @("$scripts/emulate_m7.py", $images.exp005, "$Work/trace.ndjson", '--benchmark-only')

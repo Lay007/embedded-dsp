@@ -122,7 +122,7 @@ The Cortex-M7 has one integer MAC pipeline with a throughput of one MAC per cycl
 | --- | --- | --- |
 | Experiment 001, 216 MHz | `093bd555dd25435124edc791f39aa7b39feec0d7fea83efee59d544393e401c4` | local file equals the committed manifest |
 | Experiment 003, used by 004, restore image | `d849b656f3a887c4e16657be21e973b83c9126e7674a15e6af63c4a8f3a7fda8` | local file equals the committed manifest |
-| Experiment 005, 216 MHz | record at build time | build it from a clean, pushed commit |
+| Experiment 005, 216 MHz | record at build time | `check` brings it up to date with the clean, pushed commit |
 
 The ELF contains debug paths, so its hash depends on the build directory. Record commit, compiler version and hash together.
 
@@ -136,8 +136,8 @@ The ELF contains debug paths, so its hash depends on the build directory. Record
 $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
 ```
 
-1. Obtain approval for this session. Confirm that no Experiment 004 run is active. Record the connected modules and jumpers. Build the Experiment 005 image from a clean, pushed commit.
-2. Check tools, free space, commit, image hashes and the kernel trace of the board image. Nothing touches the board.
+1. Obtain approval for this session. Confirm that no Experiment 004 run is active. Record the connected modules and jumpers. Configure the Experiment 005 image as described in the [guide](README.md#firmware-and-emulation).
+2. Check tools, free space, commit, image hashes and the kernel trace of the board image. The step first runs `cmake --build`, so that an image left from an earlier commit is not used. Nothing touches the board.
 
    ```powershell
    & $session check
