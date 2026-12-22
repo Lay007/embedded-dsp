@@ -1,9 +1,16 @@
 """The analyzer must reject altered evidence, not only accept a good record."""
 
+import contextlib
+import hashlib
+import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import analyze
 import vectors
@@ -19,6 +26,14 @@ def edit(raw, match, change):
             lines[i] = json.dumps(record).encode() + b"\n"
             return b"".join(lines)
     raise AssertionError("record not found")
+
+
+def remove(raw, match):
+    lines = raw.splitlines(keepends=True)
+    kept = [line for line in lines if not match.items() <= json.loads(line).items()]
+    if len(kept) != len(lines) - 1:
+        raise AssertionError("expected exactly one record")
+    return b"".join(kept)
 
 
 class VectorTest(unittest.TestCase):
@@ -41,6 +56,47 @@ class VectorTest(unittest.TestCase):
             self.assertGreaterEqual(peak, 1 << (width - 2))
 
 
+class TimingTest(unittest.TestCase):
+    """Benchmark records come from Arm images; these run on any host."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.case = vectors.load()[1]["random_lowpass"]
+
+    def timing(self, data="q15_taps", implementation="c_q15", block=16):
+        sink, _ = analyze.timed_sink(data, implementation, block, self.case)
+        return {"type": "timing", "data": data, "implementation": implementation, "block": block,
+                "warmup": 8, "taps": 31, "sink": sink, "cycles": [100 + i for i in range(1000)]}
+
+    def test_checksum_matches_a_plain_simulation(self):
+        # Every call is filtered and folded separately, without the periodicity shortcut.
+        x = self.case["x"][:32]
+        acc = vectors.convolve(self.case["taps"], x * 1008)
+        sink = 0
+        for i in range(0, len(acc), 2):
+            low, high = (vectors.ROUND["floor"](a) & 0xFFFF for a in acc[i:i + 2])
+            sink = (sink * 2 % 2**32 + (sink >> 31)) ^ (high << 16 | low)
+        self.assertEqual(analyze.timed_sink("q15_taps", "cmsis_q15", 32, self.case)[0], sink)
+
+    def test_accepts_valid_and_rejects_altered_records(self):
+        for data, implementation, block in (("q15_taps", "c_q15", 16), ("q15_taps", "cmsis_f32", 32),
+                                            ("exp001", "c_f32", 64), ("exp001", "empty", 16)):
+            good = self.timing(data, implementation, block)
+            analyze.check_timing(good, self.case)
+            for change in ({"sink": good["sink"] ^ 1}, {"cycles": good["cycles"][1:]}, {"warmup": 7},
+                           {"cycles": [0] + good["cycles"][1:]}, {"cycles": [1.5] + good["cycles"][1:]},
+                           {"taps": 32}, {"block": 17}, {"data": "other"}):
+                with self.assertRaises(ValueError, msg=str(change)[:40]):
+                    analyze.check_timing({**good, **change}, self.case)
+
+    def test_statistics_and_deadline_budget(self):
+        stats = analyze.timing_statistics(list(range(1000, 0, -1)), 16, 216_000_000)
+        self.assertEqual(stats["cycles"], {"min": 1, "median": 500.5, "p95": 950, "p99": 990, "max_observed": 1000})
+        self.assertEqual(stats["median_of_first_101"], 950)
+        self.assertEqual(stats["budget_cycles_at_48_khz"], 72_000)
+        self.assertAlmostEqual(stats["observed_deadline_margin"], 1 - 1000 / 72_000)
+
+
 @unittest.skipUnless(os.environ.get("EXP005_RAW"), "set EXP005_RAW to a kernel record")
 class EvidenceTest(unittest.TestCase):
     @classmethod
@@ -48,29 +104,243 @@ class EvidenceTest(unittest.TestCase):
         cls.raw = Path(os.environ["EXP005_RAW"]).read_bytes()
 
     def rejects(self, match, change):
-        with self.assertRaises((ValueError, KeyError)):
-            analyze.analyze(edit(self.raw, match, change))
+        self.refuses(edit(self.raw, match, change))
+
+    def refuses(self, raw, kind=analyze.EvidenceError):
+        with self.assertRaises(kind) as caught:
+            analyze.analyze(raw)
+        return caught.exception
 
     def test_accepts_original(self):
-        self.assertEqual(analyze.analyze(self.raw)["status"], "PASS")
+        result = analyze.analyze(self.raw)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual((result["passes"], result["streams"]), (2, 2 * 5 * 40 * 11))
 
     def test_rejects_output_hash_even_when_device_reports_success(self):
         self.rejects({"type": "check", "implementation": "c_q15"},
                      lambda r: r.update(fnv1a=["00000000", "00000000"]))
 
-    def test_rejects_reset_dependence_and_guard_damage(self):
-        self.rejects({"type": "check"}, lambda r: r.update(fnv1a=[r["fnv1a"][0], "0"]))
-        self.rejects({"type": "check"}, lambda r: r.update(guards=False))
+    def test_requires_exactly_two_equal_well_formed_hashes(self):
+        def replaced(make):
+            return lambda r: r.update(fnv1a=make(r["fnv1a"][0]))
+
+        for make in (lambda h: [], lambda h: [h], lambda h: [h, h, h], lambda h: h, lambda h: None,
+                     lambda h: [h, f"{int(h, 16) ^ 1:08x}"], lambda h: [h[:7], h[:7]], lambda h: [h + "0", h + "0"],
+                     lambda h: ["0x" + h[2:]] * 2, lambda h: [h.upper() + "\n"] * 2, lambda h: [int(h, 16)] * 2,
+                     lambda h: [h, None], lambda h: {h: h}):
+            for implementation in ("c_q15", "c_f32"):
+                self.rejects({"type": "check", "implementation": implementation}, replaced(make))
+        self.rejects({"type": "check"}, lambda r: r.pop("fnv1a"))
+
+    def test_rejects_failed_or_untyped_flags(self):
+        for name in ("init", "guards"):
+            for value in (False, "false", "true", 1, None):
+                self.rejects({"type": "check"}, lambda r: r.update({name: value}))
+            self.rejects({"type": "check"}, lambda r: r.pop(name))
+        for value in (1, False, "0", 0.0, None):
+            self.rejects({"type": "check"}, lambda r: r.update(mismatches=value))
+        for value in (False, 1, "true", None):
+            self.rejects({"type": "end"}, lambda r: r.update({"pass": value}))
 
     def test_rejects_float_word_outside_bound(self):
         self.rejects({"implementation": "c_f32", "block": 64, "case": "tone"},
                      lambda r: r.update(output_hex="3f800000" + r["output_hex"][8:]))
 
-    def test_rejects_missing_check_and_wrong_fixture(self):
+    def test_float_words_are_mandatory_at_one_partition(self):
+        where = {"implementation": "cmsis_f32", "case": "tone"}
+        self.rejects({**where, "block": 64}, lambda r: r.pop("output_hex"))
+        self.rejects({**where, "block": 32}, lambda r: r.update(output_hex=""))
+
+    def test_rejects_missing_duplicate_or_unknown_records(self):
         lines = self.raw.splitlines(keepends=True)
-        with self.assertRaises(ValueError):
-            analyze.analyze(b"".join(lines[:1] + lines[2:]))
+        self.refuses(b"".join(lines[:1] + lines[2:]))
+        self.refuses(b"".join(lines[:2] + lines[1:]))
+        self.refuses(b"".join(lines[:1] + [b'{"type":"note"}\n'] + lines[1:]))
+        self.refuses(b"".join(lines[:1] + [b'{"note":1}\n'] + lines[1:]))
         self.rejects({"type": "begin"}, lambda r: r.update(fixture_sha256="0"))
+
+    def test_rejects_data_outside_the_single_frame(self):
+        lines = self.raw.splitlines(keepends=True)
+        self.refuses(self.raw + b"".join(lines[:1]) + b'{"type":"end","pass":false}\n')
+        self.refuses(self.raw + b"assertion failed\n")
+        self.refuses(b"warning\n" + self.raw)
+
+    def test_cmsis_probes_are_mandatory_and_bound_to_the_configuration(self):
+        sanitized = json.loads(self.raw.splitlines()[0])["sanitizers"]
+        self.refuses(remove(self.raw, {"type": "cmsis_odd_taps"}))
+        for change in ({"samples": 0, "mismatches": 0, "equal_without_h0": 0}, {"taps": 30}, {"status": -1},
+                       {"mismatches": 0}, {"mismatches": True}):
+            self.rejects({"type": "cmsis_odd_taps"}, lambda r: r.update(change))
+        # Either claim about sanitizers contradicts the probes actually present.
+        self.rejects({"type": "begin"}, lambda r: r.update(sanitizers=not sanitized))
+        self.rejects({"type": "begin"}, lambda r: r.pop("sanitizers"))
+        if not sanitized:
+            self.refuses(remove(self.raw, {"type": "cmsis_smlald"}))
+            self.rejects({"type": "cmsis_smlald"}, lambda r: r.update(low=1))
+
+    def test_emulator_record_needs_probes_and_timings(self):
+        # A host record relabelled as Cortex-M7 lacks both.
+        self.rejects({"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
+        raw = edit(self.raw, {"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
+        raw = edit(raw, {"type": "cmsis_odd_taps"}, lambda r: r.update(status=-1, mismatches=0, equal_without_h0=0))
+        if json.loads(self.raw.splitlines()[0])["sanitizers"]:
+            self.assertIn("cmsis_smlald", str(self.refuses(raw)))
+        else:
+            raw = edit(raw, {"type": "cmsis_smlald"}, lambda r: r.update(high=0, low=2**31))
+            self.assertIn("timing", str(self.refuses(raw)))
+            self.assertIn("cmsis_smlald", str(self.refuses(remove(raw, {"type": "cmsis_smlald"}))))
+
+    def test_mode_must_match_the_request(self):
+        with self.assertRaises(analyze.EvidenceError):
+            analyze.analyze(self.raw, "negative_control")
+        self.rejects({"type": "begin"}, lambda r: r.update(mode="other"))
+
+    def test_truncated_record_is_incomplete_not_failed(self):
+        for size in (0, 1, len(self.raw) // 2, len(self.raw) - 1):
+            self.refuses(self.raw[:size], analyze.IncompleteEvidence)
+
+
+@unittest.skipUnless(os.environ.get("EXP005_RAW"), "set EXP005_RAW to a kernel record")
+class AttemptTest(unittest.TestCase):
+    """The stored summary must always belong to the latest attempt."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.good = Path(os.environ["EXP005_RAW"]).read_bytes()
+        cls.bad = edit(cls.good, {"type": "check"}, lambda r: r.update(mismatches=1))
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.output = self.root / "out"
+
+    def program(self, raw, code="", limit=60):
+        """A real child process that prints raw and then executes code."""
+        source = self.root / "source.ndjson"
+        source.write_bytes(raw)
+        script = ("import os, sys, time\n"
+                  f"sys.stdout.buffer.write(open({str(source)!r}, 'rb').read()); sys.stdout.flush()\n"
+                  f"sys.stderr.write('diagnostic'); sys.stderr.flush()\n{code}\n")
+        run = analyze.run_program  # bound now: cli() patches the module attribute
+        return lambda: run([sys.executable, "-c", script], limit)
+
+    def attempt(self, status, *program, **options):
+        """Run once through the API and check what is left on disk."""
+        result = analyze.record(self.output, self.program(*program, **options), "checks")
+        self.on_disk(status, program[0])
+        self.assertEqual(result["status"], status)
+        return result
+
+    def on_disk(self, status, raw):
+        stored = json.loads((self.output / "summary.json").read_bytes())
+        self.assertEqual(stored["status"], status, stored.get("reason"))
+        self.assertEqual((self.output / "raw.ndjson").read_bytes(), raw)
+        self.assertEqual(stored["raw_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(sorted(p.name for p in self.output.iterdir()), ["raw.ndjson", "stderr.txt", "summary.json"])
+        if status == "PASS":
+            analyze.verify(self.output)
+        else:
+            with self.assertRaises(analyze.EvidenceError):
+                analyze.verify(self.output)
+        return stored
+
+    def test_valid_output_does_not_hide_a_nonzero_exit(self):
+        result = self.attempt("FAIL", self.good, "sys.exit(7)")
+        self.assertEqual((result["exit_code"], result["reason"]), (7, "exit code 7"))
+        self.assertEqual((self.output / "stderr.txt").read_bytes(), b"diagnostic")
+
+    def test_abnormal_termination_is_incomplete(self):
+        code = "import signal; os.kill(os.getpid(), signal.SIGKILL)" if os.name == "posix" else \
+            "import ctypes; ctypes.windll.kernel32.ExitProcess(0xC0000005)"
+        self.assertIn("abnormal termination", self.attempt("INCOMPLETE", self.good, code)["reason"])
+
+    def test_timeout_keeps_partial_output(self):
+        half = self.good[:len(self.good) // 2]
+        result = self.attempt("INCOMPLETE", half, "time.sleep(60)", limit=3)
+        self.assertIn("timeout after 3 s", result["reason"])
+
+    def test_missing_program_and_empty_output(self):
+        result = analyze.record(self.output, lambda: analyze.run_program([str(self.root / "missing")]))
+        self.assertEqual(result["status"], "INCOMPLETE")
+        self.on_disk("INCOMPLETE", b"")
+        self.attempt("INCOMPLETE", b"")
+
+    def test_partial_output_before_an_error(self):
+        result = self.attempt("INCOMPLETE", self.good[:len(self.good) // 2], "sys.exit(1)")
+        self.assertIn("exit code 1", result["reason"])
+
+    def test_no_stale_verdict_after_any_transition(self):
+        half = self.good[:len(self.good) // 2]
+        for status, program, options in (
+                ("FAIL", (self.bad,), {}),                              # PASS -> FAIL
+                ("INCOMPLETE", (half,), {}),                            # PASS -> incomplete capture
+                ("FAIL", (self.good, "sys.exit(1)"), {}),               # PASS -> process error
+                ("INCOMPLETE", (half, "time.sleep(60)"), {"limit": 3})):  # PASS -> timeout
+            self.attempt("PASS", self.good)                             # also FAIL -> PASS
+            self.attempt(status, *program, **options)
+
+    def test_interrupted_attempt_leaves_no_verdict(self):
+        self.attempt("PASS", self.good)
+
+        def interrupted():
+            raise KeyboardInterrupt
+
+        with self.assertRaises(KeyboardInterrupt):
+            analyze.record(self.output, interrupted)
+        self.assertEqual(json.loads((self.output / "summary.json").read_bytes())["status"], "INCOMPLETE")
+        with self.assertRaises(analyze.EvidenceError):
+            analyze.verify(self.output)
+
+    def test_verify_detects_a_mixed_or_edited_pair(self):
+        self.attempt("PASS", self.good)
+        (self.output / "raw.ndjson").write_bytes(self.good + b"\n")
+        with self.assertRaises(analyze.EvidenceError):
+            analyze.verify(self.output)
+        self.attempt("PASS", self.good)
+        summary = json.loads((self.output / "summary.json").read_bytes())
+        for change in ({"streams": 1}, {"exit_code": 7}):
+            (self.output / "summary.json").write_text(json.dumps({**summary, **change}))
+            with self.assertRaises(analyze.EvidenceError):
+                analyze.verify(self.output)
+
+    def cli(self, *arguments, program=None):
+        real = analyze.run_program
+        with mock.patch.object(sys, "argv", ["analyze.py", *map(str, arguments), "--output", str(self.output)]), \
+                mock.patch.object(analyze, "run_program", lambda command, limit: program() if program else
+                                  real(command, limit)), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as stopped:
+                analyze.main()
+        return stopped.exception.code
+
+    def test_command_line_agrees_with_the_api(self):
+        half = self.good[:len(self.good) // 2]
+        for code, status, raw, extra in ((0, "PASS", self.good, ""), (1, "FAIL", self.bad, ""),
+                                         (3, "INCOMPLETE", half, ""), (0, "PASS", self.good, ""),
+                                         (1, "FAIL", self.good, "sys.exit(7)")):
+            self.assertEqual(self.cli("--run", "program", program=self.program(raw, extra)), code)
+            stored = self.on_disk(status, raw)
+            self.assertEqual(stored, analyze.record(self.output, self.program(raw, extra), "checks"))
+        saved = self.root / "saved.ndjson"
+        for code, status, raw in ((0, "PASS", self.good), (1, "FAIL", self.bad), (3, "INCOMPLETE", half)):
+            saved.write_bytes(raw)
+            self.assertEqual(self.cli("--input", saved), code)
+            self.on_disk(status, raw)
+
+    def test_a_wrong_input_path_keeps_the_stored_result(self):
+        self.attempt("PASS", self.good)
+        script = Path(analyze.__file__)
+        done = subprocess.run([sys.executable, str(script), "--input", str(self.root / "missing"),
+                               "--output", str(self.output)], capture_output=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.on_disk("PASS", self.good)
+
+    def test_board_capture_never_overwrites_a_record(self):
+        self.attempt("FAIL", self.bad)
+        with mock.patch.object(analyze, "capture", side_effect=AssertionError("port opened")):
+            self.assertEqual(self.cli("--port", "COM0"), 2)
+        self.on_disk("FAIL", self.bad)
 
 
 if __name__ == "__main__":
