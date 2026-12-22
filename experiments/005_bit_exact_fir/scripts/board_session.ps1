@@ -24,7 +24,8 @@ param(
     [switch]$Approved,
     [string]$Work = (Join-Path $env:USERPROFILE 'exp005-session'),
     [string]$Programmer,
-    [string]$Python = 'python'
+    [string]$Python = 'python',
+    [long]$MinimumFree = 200MB
 )
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
@@ -89,7 +90,7 @@ function Set-State($State, [string]$Name, $Value) {
 function Assert-Space {
     # Four Flash dumps and all records need about 15 MB.
     $drive = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot([IO.Path]::GetFullPath($Work))))
-    Assert ($drive.AvailableFreeSpace -gt 200MB) "less than 200 MB free on $($drive.Name)"
+    Assert ($drive.AvailableFreeSpace -gt $MinimumFree) "less than $([math]::Round($MinimumFree / 1MB)) MB free on $($drive.Name)"
 }
 
 function Read-Flash([string]$Path) {

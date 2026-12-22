@@ -260,6 +260,15 @@ class BoardSessionTest(unittest.TestCase):
         self.assertIn("stage A: STOP", self.step("program", "-Image", "exp005", stops=""))
         self.step("restore")
 
+    def test_a_full_disk_stops_before_the_board_is_touched(self):
+        full = "-MinimumFree", str(10**15)
+        self.step("check", *full, approved=False, stops="less than")
+        self.step("check", approved=False)
+        self.step("backup", *full, stops="less than")
+        self.step("backup")
+        self.step("program", "-Image", "exp001", *full, stops="less than")
+        self.assertFalse([c for c in self.calls() if "-w" in c.split()])
+
     def test_changed_sources_and_images_are_refused(self):
         kernel = self.root / "algorithms/fir/fir_q15.c"
         content = kernel.read_bytes()
