@@ -127,7 +127,7 @@ def timed_sink(data, implementation, block, case):
         clipped = [vectors.UNCLIPPED[profile](a) != y for a, y in zip(acc, outputs)]
         packed = struct.pack(f"<{len(outputs)}h", *outputs)
     else:
-        if data == "exp001":
+        if data != "q15_taps":
             source = json.loads((vectors.ROOT / "tests/vectors/001_fir/vectors.json").read_bytes())
             noise = next(c for c in source["cases"] if c["name"] == "noise")
             taps, x = noise["coefficients"], noise["input"][:block]
@@ -179,9 +179,14 @@ def timing_statistics(cycles, block, core_hz):
 
 
 def timing_keys():
-    """Q15-derived taps for all kernels; Experiment 001 float data for the two float kernels."""
+    """Q15-derived taps for all kernels, Experiment 001 float data for the float kernels.
+
+    In "exp001" the C kernel reads its taps from Flash, as Experiment 001 did.
+    "exp001_ram" repeats it with taps in RAM, where all other series keep them.
+    """
     return {("q15_taps", i, b) for i in ("empty", *PROFILE, *FLOATS) for b in TIMED_BLOCKS} | \
-           {("exp001", i, b) for i in ("empty", *FLOATS) for b in (16, 64, 128)}
+           {("exp001", i, b) for i in ("empty", *FLOATS) for b in (16, 64, 128)} | \
+           {("exp001_ram", "c_f32", b) for b in (16, 64, 128)}
 
 
 def read_frame(raw):
@@ -207,6 +212,9 @@ def read_frame(raw):
     if begin["platform"] == "NUCLEO-F767ZI":
         # Experiment 001 requires caches off. Record them here instead.
         exp001.clock_check({**begin, "scb_ccr": begin["scb_ccr"] & ~0x30000})
+        # The capture may begin inside an earlier frame. Its verdict still counts.
+        if any(b'"pass":true' not in line for line in raw.splitlines() if line.startswith(b'{"type":"end"')):
+            raise EvidenceError("another frame of the capture reported failure")
     elif len(raw.splitlines()) != len(records):
         # A board repeats its frame; a program prints exactly one.
         raise EvidenceError("data outside the frame")

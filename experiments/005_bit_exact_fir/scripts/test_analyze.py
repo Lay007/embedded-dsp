@@ -80,7 +80,7 @@ class TimingTest(unittest.TestCase):
 
     def test_accepts_valid_and_rejects_altered_records(self):
         for data, implementation, block in (("q15_taps", "c_q15", 16), ("q15_taps", "cmsis_f32", 32),
-                                            ("exp001", "c_f32", 64), ("exp001", "empty", 16)):
+                                            ("exp001", "c_f32", 64), ("exp001_ram", "c_f32", 16), ("exp001", "empty", 16)):
             good = self.timing(data, implementation, block)
             analyze.check_timing(good, self.case)
             for change in ({"sink": good["sink"] ^ 1}, {"cycles": good["cycles"][1:]}, {"warmup": 7},
@@ -189,6 +189,39 @@ class EvidenceTest(unittest.TestCase):
             raw = edit(raw, {"type": "cmsis_smlald"}, lambda r: r.update(high=0, low=2**31))
             self.assertIn("timing", str(self.refuses(raw)))
             self.assertIn("cmsis_smlald", str(self.refuses(remove(raw, {"type": "cmsis_smlald"}))))
+
+    def board_record(self):
+        """A synthetic board frame: this run's numbers with 216 MHz registers and made-up cycles."""
+        lines = [json.loads(line) for line in self.raw.splitlines()]
+        begin, checks, end = lines[0], [r for r in lines if r["type"] == "check"], lines[-1]
+        begin.update(platform="NUCLEO-F767ZI", clock_ok=True, core_hz=216_000_000, rcc_cr=1 << 25 | 2,
+                     rcc_pllcfgr=9 << 24 | 432 << 6 | 16, rcc_cfgr=4 << 13 | 5 << 10 | 2 << 2, flash_acr=7,
+                     pwr_cr1=0x3C000, pwr_csr1=0x34000, scb_ccr=0, scb_cpacr=0xF00000, primask=0,
+                     systick_ctrl=7, systick_load=215_999, dwt_ctrl=1)
+        probes = [{"type": "cmsis_odd_taps", "taps": 31, "status": -1, "samples": 330, "mismatches": 0,
+                   "equal_without_h0": 0}, {"type": "cmsis_smlald", "high": 0, "low": 2**31}]
+        case = vectors.load()[1]["random_lowpass"]
+        timings = [{"type": "timing", "data": d, "implementation": i, "block": b, "warmup": 8, "taps": 31,
+                    "sink": analyze.timed_sink(d, i, b, case)[0], "cycles": [50 * b] * 1000}
+                   for d, i, b in sorted(analyze.timing_keys())]
+        return b"".join(json.dumps(r, separators=(",", ":")).encode() + b"\n"
+                        for r in [begin, *checks, *probes, *timings, end])
+
+    def test_board_record_end_to_end(self):
+        raw = self.board_record()
+        result = analyze.analyze(b'0,17]}\n{"type":"end","pass":true}\n' + raw)
+        self.assertEqual((result["status"], result["evidence_level"]), ("PASS", "TARGET"))
+        self.assertEqual(result["caches"], {"instruction": False, "data": False})
+        self.assertEqual(len(result["timings"]), 42)
+        self.assertAlmostEqual(result["timings"][0]["observed_deadline_margin"], 1 - 50 / 4500)
+        cached = analyze.analyze(edit(raw, {"type": "begin"}, lambda r: r.update(scb_ccr=0x30000)))
+        self.assertEqual(cached["caches"], {"instruction": True, "data": True})
+        self.refuses(b'{"type":"end","pass":false}\n' + raw)
+        self.refuses(raw + raw.replace(b'"pass":true', b'"pass":false'))
+        self.refuses(remove(raw, {"type": "timing", "data": "exp001", "implementation": "c_f32", "block": 64}))
+        self.refuses(edit(raw, {"type": "timing"}, lambda r: r.update(sink=r["sink"] ^ 1)))
+        self.refuses(edit(raw, {"type": "begin"}, lambda r: r.update(core_hz=200_000_000)))
+        self.refuses(raw[:-30], analyze.IncompleteEvidence)
 
     def test_mode_must_match_the_request(self):
         with self.assertRaises(analyze.EvidenceError):

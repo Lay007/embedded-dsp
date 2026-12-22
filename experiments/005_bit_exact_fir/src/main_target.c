@@ -73,23 +73,27 @@ static void time_backend(const fir_backend *b, const fir_fixture *f, size_t bloc
 }
 
 /* Experiment 001 coefficients and noise in this firmware. Comparing with the
- * original image separates the measurement setup from the coefficient change. */
-static void time_exp001(const fir_backend *b, const fir_fixture *f, size_t block, bool empty)
+ * original image separates the measurement setup from the coefficient change.
+ * The original C kernel read its taps from Flash, all kernels here use RAM. */
+static void time_exp001(const char *data, const fir_backend *b, const fir_fixture *f, size_t block,
+                        bool empty, bool flash)
 {
     memcpy(input.f32, exp001_noise, block * sizeof(float));
     (void)context_init(&context, b, f->h, EXP001_TAPS);
     /* These taps are symmetric, so both storage orders are the same. */
     memcpy(context.taps.f32, exp001_taps, sizeof(exp001_taps));
-    time_series("exp001", empty ? "empty" : b->name, EXP001_TAPS, block, true,
+    if (flash) context.filter.f32.coefficients = exp001_taps;
+    time_series(data, empty ? "empty" : b->name, EXP001_TAPS, block, true,
                 empty ? empty_process : b->process);
 }
 
 bool run_benchmarks(void)
 {
     static const size_t blocks[] = {16, 32, 64, 128, 256}, exp001_blocks[] = {16, 64, 128};
+    const fir_backend *const c = &backends[0], *const cmsis = &backends[1]; /* both float32 */
     const fir_fixture *f = NULL;
-    for (size_t c = 0; c < fixture_count; ++c) {
-        if (!strcmp(fixtures[c].name, "random_lowpass")) f = &fixtures[c];
+    for (size_t n = 0; n < fixture_count; ++n) {
+        if (!strcmp(fixtures[n].name, "random_lowpass")) f = &fixtures[n];
     }
     if (!f || f->taps != EXP001_TAPS || f->count < MAX_BLOCK) return false;
     for (size_t i = 0; i < sizeof(blocks) / sizeof(blocks[0]); ++i) {
@@ -97,10 +101,10 @@ bool run_benchmarks(void)
         for (size_t b = 0; b < backend_count; ++b) time_backend(&backends[b], f, blocks[i], false);
     }
     for (size_t i = 0; i < sizeof(exp001_blocks) / sizeof(exp001_blocks[0]); ++i) {
-        time_exp001(&backends[0], f, exp001_blocks[i], true);
-        for (size_t b = 0; b < backend_count; ++b) {
-            if (backends[b].is_float) time_exp001(&backends[b], f, exp001_blocks[i], false);
-        }
+        time_exp001("exp001", c, f, exp001_blocks[i], true, false);
+        time_exp001("exp001", c, f, exp001_blocks[i], false, true);
+        time_exp001("exp001", cmsis, f, exp001_blocks[i], false, false);
+        time_exp001("exp001_ram", c, f, exp001_blocks[i], false, false);
     }
     fflush(stdout);
     return true;
