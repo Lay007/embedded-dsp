@@ -37,7 +37,7 @@ Each comparison should change one factor. The last column names everything that 
 | A2 | Experiment 005, `exp001`, float32 | A | image layout **and** measurement code, not separable |
 | A3 | Experiment 005, `exp001_ram`, C float32 | A2 | tap placement: Flash or RAM |
 | B | Experiment 005, `q15_taps`, float32 | A3 for C, A2 for CMSIS | coefficient **and** input values, not separable |
-| C | `c_q15` | B, `c_f32` | number format with portable C |
+| C | `c_q15` | B, `c_f32` | number format with portable C; another code address |
 | D | `cmsis_q15`, 31 taps padded to 32 | C and E | library kernel, floor instead of ties away, 32 instead of 31 taps, another code address |
 | E | `dual_q15` | C | two MACs per instruction, same rounding, taps and data; another code address |
 
@@ -45,15 +45,38 @@ D and E differ in algorithm, tap count **and** rounding contract. Their cycle ra
 
 ## Acceptance of stage A
 
-The recorded medians for 16, 64 and 128 samples are 18,205, 70,739 and 140,840 cycles for C and 3,559, 12,641 and 24,745 for CMSIS. `scripts/baseline.py` applies these limits to the largest deviation of any median in any run:
+The recorded medians for 16, 64 and 128 samples are 18,205, 70,739 and 140,840 cycles for C and 3,559, 12,641 and 24,745 for CMSIS. `scripts/baseline.py` reads every raw log again. It compares the median **and** the minimum of each filter series in every complete frame with the record and takes the largest deviation:
 
 | Largest deviation | Result | Consequence |
 | --- | --- | --- |
-| up to 1 % | `PASS` with at least three runs | continue with A2 |
+| up to 0.1 % | `PASS` | normal repeatability, continue with A2 |
+| above 0.1 %, up to 1 % | `PASS`, listed as "needs an explanation" | explain it in the report before using B to E |
 | above 1 %, up to 3 % | `REPEAT` | find the cause, then capture again |
 | above 3 % | `STOP` | B to E are not compared with Experiment 001 |
 
-The three runs need a reset between them, one of them a power cycle. The limits are a preliminary convention, not a statistical guarantee. They are deliberately wide: the image is identical, and the medians of the two frames in the existing record are equal to the cycle. A deviation above 0.1 % would already be unexplained and has to be reported even with `PASS`. The limits do not apply to A2. Its deviation is the measured effect of layout and measurement code.
+`PASS` also needs at least three independent runs with a reset between them, at least one of them after a power cycle. Without that the result is `INCOMPLETE`.
+
+**Where the limits come from.** The image is identical, caches are off, and core, SysTick and UART clocks come from one PLL. The one known source of variation is the position of the SysTick interrupt relative to the calls. It can move a median between a call without and with an interrupt. In the record this is at most 0.08 % (C at 128 samples, 140,747 to 140,856 cycles) and it does not move a minimum. So 0.1 % lies just above the explained variation. The limits of 1 and 3 % are a convention: small against the differences expected in stages C to E, but not derived from measured spread, because there is no second session yet. If stage A shows a larger natural spread, change the limits in a separate commit before looking at B to E, not after.
+
+### What counts as an independent run
+
+Three files are not three runs. Each capture is registered by `scripts/session.py` in its own directory:
+
+| File | Content |
+| --- | --- |
+| `raw.ndjson` | every received byte |
+| `session.json` | random capture id, times of the PC, arrival time and size of the frame, hash of the image and of the Flash read back after programming, stated operator action |
+| `summary.json` | verdict; accepted only if a new analysis of the raw log gives the same content |
+
+| Checked from data | Method |
+| --- | --- |
+| Reset between two runs | The frame counter restarted. Without a reset it would follow the clock of the PC |
+| Power cycle | Flag `PORRSTF` in `reset_flags`. All 20 Experiment 003 records of this board contain it. If it is missing, the run is accepted but the report must say so |
+| Image | Flash read back holds every byte of the ELF; for Experiment 001 also all outputs, registers and the compiler name equal the record |
+| Same capture given twice, or copied | Same id, or overlapping times |
+| Frame sent by a real line | It cannot arrive faster than 115,200 baud allow |
+
+Equal frames are **not** a reason for refusal. SysTick and UART start from the same clock after the PLL has locked, so the first frame after a reset may repeat byte for byte. Which button was pressed, that the supply was really off, and that nobody edited the files remain statements of the operator. A deliberate forgery is not detected.
 
 What the existing record shows, and what it does not:
 
@@ -69,7 +92,7 @@ What the existing record shows, and what it does not:
 | --- | --- |
 | Cycles per block and per sample; min, median, p95, p99, maximum observed | `timings` in `summary.json` |
 | Median of the first 101 calls | same, for comparison with Experiment 001 |
-| Minimum duration of a call | same; `analyze.py` rejects calls below 31/2 cycles per sample |
+| Minimum duration of a call | same; see [plausibility](#plausibility-of-the-durations) |
 | Budget and margin at 48 kHz | same; margin uses the maximum observed |
 | Saturated outputs in the timed series | same; recomputed on the PC |
 | Numerical error | output hashes and float words of the check phase |
@@ -83,6 +106,16 @@ The budget is `216 MHz / 48 kHz = 4500` cycles per sample. It assumes that the F
 
 Images built with GNU Arm 15.3.1 use 122,372 bytes of Flash and 18,192 bytes of RAM at 216 MHz. This includes all kernels, vectors and test code, so it is not the cost of one filter.
 
+## Plausibility of the durations
+
+| Class | Condition | Effect |
+| --- | --- | --- |
+| Impossible | Shorter than the multiplications allow, or not longer than the empty call | `FAIL` |
+| Suspicious | Shorter than half a cycle per instruction of the examined builds; no SysTick visible where at least five are expected; a larger block not slower; two kernels with the same median | `PASS` with a `SUSPICIOUS` line and an entry in `plausibility` |
+| Unusual | Everything else, for example a slow outlier | reported in the statistics |
+
+The Cortex-M7 has one integer MAC pipeline with a throughput of one MAC per cycle ([Arm DDI 0489F](https://developer.arm.com/documentation/ddi0489/f/), 1.2.1). A Q15 kernel with one product per instruction therefore needs at least 31 cycles per sample, and one with `SMLALD` at least 16. For floating point the documentation gives only dual issue as a general limit, so the bound there is 31/2. These are bounds for impossible times. Real calls take several times longer, because the kernels execute between 58 and 195 instructions per sample.
+
 ## Images
 
 | Image | SHA-256 of the ELF | Checked |
@@ -95,77 +128,88 @@ The ELF contains debug paths, so its hash depends on the build directory. Record
 
 ## Procedure
 
-Run from the repository root in PowerShell and stop at the first failed step. Steps 3 to 10 need approval. Checked without a board: the PowerShell syntax of all blocks, the image hashes, the analyzers and `baseline.py` on recorded or synthetic data. Not checked: everything that talks to the board.
+`scripts/board_session.ps1` performs one step per call from the repository root in PowerShell. PowerShell does not stop when an external program fails, so the script checks the exit code, the programmer output, the files and their hashes after every command. It stops at the first problem and a step that did not finish is not recorded as done. Steps that touch the board refuse to run without `-Approved`. All files go to `exp005-session` in the user profile, outside the repository.
 
-1. Obtain approval for this session. Confirm that no Experiment 004 run is active. Record the connected modules and jumpers.
-2. Define the tools and check the images. Build the Experiment 005 image from a clean, pushed commit and record commit, compiler and hash.
+`scripts/test_board_session.py` runs the script with a simulated programmer, Flash and serial port: the complete session, failures of each step and the order of the steps. **Not checked:** the behavior of the real programmer, ST-LINK, serial port and board.
 
-   ```powershell
-   $programmer = Get-ChildItem "$env:LOCALAPPDATA/stm32cube/bundles/programmer" -Filter STM32_Programmer_CLI.exe -Recurse |
-       Select-Object -First 1 -ExpandProperty FullName
-   $link = 'port=SWD', 'mode=UR', 'reset=HWrst', 'freq=950'
-   $exp001 = 'experiments/001_fir/build/target-216/exp001_fir.elf'
-   $exp003 = 'experiments/003_dac_adc/build/target/exp003_dac_adc.elf'
-   $exp005 = 'experiments/005_bit_exact_fir/build/target-216/exp005_fir.elf'
-   $out = 'experiments/005_bit_exact_fir/captures/board'
-   Get-FileHash $exp001, $exp003, $exp005 | Format-Table Hash, Path
-   ```
+```powershell
+$session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
+```
 
-3. Connect and read the CPU identification register. It writes nothing, but it resets the board. Then save the complete Flash twice, outside the repository. The hashes must be equal.
+1. Obtain approval for this session. Confirm that no Experiment 004 run is active. Record the connected modules and jumpers. Build the Experiment 005 image from a clean, pushed commit.
+2. Check tools, free space, commit, image hashes and the kernel trace of the board image. Nothing touches the board.
 
    ```powershell
-   $backup = "$env:USERPROFILE/exp005-flash-backup"
-   New-Item -ItemType Directory $backup -ErrorAction Stop
-   & $programmer -c $link -r32 0xE000ED00 4
-   & $programmer -c $link -u 0x08000000 0x200000 "$backup/backup-1.bin"
-   & $programmer -c $link -u 0x08000000 0x200000 "$backup/backup-2.bin"
-   Get-FileHash "$backup/backup-1.bin", "$backup/backup-2.bin"
+   & $session check
    ```
 
-4. Stage A. Program and verify the Experiment 001 image, then capture it with its own analyzer. Press RESET before the second capture and disconnect the supply before the third. The port number can change after a power cycle.
+3. Read the CPU identification and the complete Flash twice. This writes nothing but resets the board. The step stops unless both reads are equal and hold the Experiment 003 image. If the board holds something else, clarify that first; the two dumps remain.
 
    ```powershell
-   & $programmer -c $link -w $exp001 -v -rst
-   python experiments/001_fir/scripts/analyze.py --port COMx --elf $exp001 --output "$out/a-1"
-   python experiments/001_fir/scripts/analyze.py --port COMx --elf $exp001 --output "$out/a-2"
-   python experiments/001_fir/scripts/analyze.py --port COMx --elf $exp001 --output "$out/a-3"
+   & $session backup -Approved
    ```
 
-5. Judge the baseline. Continue only with `stage A: PASS`.
+4. Stage A. Program the Experiment 001 image. The step reads the Flash back and compares it. Capture, press RESET, capture, disconnect the supply for ten seconds, capture. Start each capture directly after the action. The port number can change after a power cycle.
 
    ```powershell
-   python experiments/005_bit_exact_fir/scripts/baseline.py "$out/a-1" "$out/a-2" "$out/a-3"
+   & $session program -Image exp001 -Approved
+   & $session capture -Image exp001 -Action program -Port COMx -Approved
+   & $session capture -Image exp001 -Action reset -Port COMx -Approved
+   & $session capture -Image exp001 -Action power-cycle -Port COMx -Approved
    ```
 
-6. Program and verify Experiment 005. Capture three runs with the same resets as in step 4. A frame takes about 50 seconds, and a capture may have to wait for the next one. The analyzer refuses to overwrite a board record.
+5. Judge the baseline. Continue only with `stage A: PASS`. The next step repeats this judgment and refuses to program Experiment 005 otherwise.
 
    ```powershell
-   & $programmer -c $link -w $exp005 -v -rst
-   python experiments/005_bit_exact_fir/scripts/analyze.py --port COMx --output "$out/q15-1"
-   python experiments/005_bit_exact_fir/scripts/analyze.py --port COMx --output "$out/q15-2"
-   python experiments/005_bit_exact_fir/scripts/analyze.py --port COMx --output "$out/q15-3"
+   & $session judge
    ```
 
-7. Accept only `TARGET checks PASS`, recheck the stored files, and look at A2 before B to E.
+6. Program Experiment 005 and capture three runs with the same actions. A frame takes about 50 seconds, and a capture may have to wait for the next one.
 
    ```powershell
-   python experiments/005_bit_exact_fir/scripts/analyze.py --verify --output "$out/q15-1"
-   python experiments/005_bit_exact_fir/scripts/baseline.py "$out/a-1" "$out/a-2" "$out/a-3" --a2 "$out/q15-1"
+   & $session program -Image exp005 -Approved
+   & $session capture -Image exp005 -Action program -Port COMx -Approved
+   & $session capture -Image exp005 -Action reset -Port COMx -Approved
+   & $session capture -Image exp005 -Action power-cycle -Port COMx -Approved
    ```
 
-8. Optional: repeat steps 6 and 7 with the cache image, in separate directories. Do not pass it to `baseline.py`.
-9. Restore Experiment 004 from the backup and read the Flash again. The three hashes must be equal. If the backup is unusable, program `$exp003`.
+7. Judge both stages. Look at A2 before B to E. `report.json` holds all comparisons.
 
    ```powershell
-   & $programmer -c $link -w "$backup/backup-1.bin" 0x08000000 -v -rst
-   & $programmer -c $link -u 0x08000000 0x200000 "$backup/after.bin"
-   Get-FileHash "$backup/*.bin"
-   & $programmer -c $link -rst
+   & $session judge
    ```
 
-10. Confirm the Experiment 003 ready record on the UART. Archive logs, hashes and raw records.
+8. Restore the Flash from the backup. The step reads it again and compares the hashes. Then start `ready` and press RESET: the restored image must send its start record.
 
-An interrupted or failed capture is stored as `INCOMPLETE` or `FAIL` with its raw data. Repeat it in a new directory and report both.
+   ```powershell
+   & $session restore -Approved
+   & $session ready -Port COMx -Approved
+   ```
+
+9. Archive the session directory. Copy raw logs, `session.json`, summaries and `report.json` into `results/` only after a separate review. Flash dumps and `session.log` contain device data and stay outside the repository.
+
+**If something fails.** `STOP`, `FAIL`, an interrupted write or a full disk end the measurements. The script names the image that the board holds. Step 8 is available at any time after the backup. An interrupted capture is stored as `INCOMPLETE`, named and left out by `judge`; repeat it. A capture with `FAIL` stays in the evaluation and blocks it. If the backup is unusable, program the Experiment 003 image from the table above by hand, after a new approval.
+
+A cache build is not part of this session. It needs its own directory and must not be passed to `baseline.py`, which refuses it.
+
+### Checklist at the board
+
+| | Before | |
+| --- | --- | --- |
+| ☐ | Experiment 004 is finished, approval is given for writing the Flash | |
+| ☐ | `check` reports `done`; note commit and image hash | |
+| ☐ | Jumpers and modules are written down | |
+
+| | At the board | Expected |
+| --- | --- | --- |
+| ☐ | `backup` | two equal dumps, Experiment 003 recognized |
+| ☐ | `program -Image exp001`, capture | `PASS, 1 frame` |
+| ☐ | RESET, capture | `PASS, 1 frame` |
+| ☐ | supply off for 10 s, capture | `PASS, 1 frame` |
+| ☐ | `judge` | `stage A: PASS`; otherwise go to `restore` |
+| ☐ | `program -Image exp005`, the same three captures | `PASS, 1 frame` each |
+| ☐ | `judge` | `A2 to E: PASS`, note `SUSPICIOUS` lines |
+| ☐ | `restore`, `ready` with RESET | equal hashes, `Experiment 003 is ready` |
 
 ## What this session cannot show
 

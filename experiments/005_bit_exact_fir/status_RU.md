@@ -12,15 +12,16 @@
 | 1. Численный контракт | PASS | [numeric_contract_RU.md](numeric_contract_RU.md) |
 | 2. Общие векторы | PASS | Проверка генератора, независимый пересчёт, две зафиксированные копии |
 | 3. Ядра C на ПК | PASS | `results/host_*.json`, `results/negative_control.json` |
-| 3. Мутационные тесты | PASS | C и инструменты 21/21, `results/mutation.json`; C++ 5/5 в cpp-dsp-showcase; RTL 10/10 в zynq-sdr-course |
-| 3. Испорченные прошивки для измерений | PASS | 16 из 18 обнаружены в эмуляторе, 1 эквивалентна, 1 ненаблюдаема: `results/firmware_mutation.json` |
+| 3. Мутационные тесты | PASS | C и инструменты 34/34, `results/mutation.json`; C++ 5/5 в cpp-dsp-showcase; RTL 10/10 в zynq-sdr-course |
+| 3. Испорченные прошивки для измерений | PASS | 32 из 33 обнаружены или отклонены в эмуляторе, 1 только случайно: `results/firmware_mutation.json` |
 | 3. Ядра C++ на ПК | PASS | CTest в cpp-dsp-showcase: по 18 тестов с MSVC, GCC, GCC с AVX2 и GCC с санитайзерами |
 | 4. RTL-симуляция | PASS | zynq-sdr-course, `reports/fpga/fir-q15-stream-simulation.json` |
 | 4. Случайный тест RTL с независимой моделью | PASS | Icarus, Verilator, XSim: `reports/fpga/fir-q15-stream-random*.json` |
 | 4. Симуляция в Questa | BLOCKED | Ошибка лицензии "Invalid host"; вместо неё использован XSim |
 | 4. Трассировка вне контекста | PASS для 15 из 18 вариантов | Параллельная схема не укладывается в 10 нс по setup при 4, 31 и 127 коэффициентах; hold не закрыт |
 | 5. Сборка прошивки | PASS | 216 МГц, 16 МГц и 216 МГц с кэшами |
-| 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json`, включая выходы всех 42 измерительных серий |
+| 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, включая выходы и трассу выполнения всех 42 измерительных серий; трассируется и неизменённый образ для платы на 216 МГц |
+| 5. Работа с платой на имитации инструментов | PASS | `scripts/test_board_session.py`; настоящие программатор, порт и плата не охвачены |
 | 5. Запуск на STM32F767ZI | NOT RUN | [План](hardware_plan_RU.md) готов; нужно разрешение на запись Flash; плата занята Experiment 004 |
 | 6. CI на GitHub, embedded-dsp | PASS | [Запуск 51061597780](https://github.com/Lay007/embedded-dsp/actions/runs/51061597780) для `e7ad855`: ПК с GCC, Clang, MSVC и санитайзерами, внесённые дефекты, сборка прошивок, эмуляция, испорченные прошивки, векторы |
 | 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) для `768905d`: направленный набор, случайный тест и внесённые дефекты в Icarus |
@@ -31,7 +32,7 @@
 
 ## Исправления после ревью
 
-Внешнее ревью версии `2cbc923` закончилось вердиктом FIX, второе, версии `ea08409`, тоже. Подробности в [отчёте](report_RU.md#независимое-ревью).
+Внешнее ревью версии `2cbc923` закончилось вердиктом FIX, второе, версии `ea08409`, и третье, версии `e2ee206`, тоже. Подробности в [отчёте](report_RU.md#независимое-ревью).
 
 | Замечание | Состояние | Регрессионный тест |
 | --- | --- | --- |
@@ -44,11 +45,15 @@
 | D7, невозможные счётчики проверок CMSIS | исправлено | `test_probe_counters_must_equal_the_values_derived_from_the_vectors` |
 | D8, форматирование скрывало ошибочный кадр | исправлено | `test_frames_of_a_board_capture`, `test_board_capture_stops_at_the_first_complete_frame` |
 | D9, невозможные сочетания программы и режима | исправлено | `test_only_existing_combinations_of_program_and_mode` |
+| D10, этап A проходил без измерений | исправлено, регистрация исходных журналов | `SessionTest`, `test_one_session_from_stage_a_to_e` |
+| D11, PASS без выполнения фильтра | исправлено в эмуляторе; на плате только границы длительности | `TraceTest`, M13–M28 в `scripts/firmware_mutation.py` |
+| D12, невозможные значения и длительности | исправлено | `test_every_field_is_checked`, `test_numbers_and_fields_that_json_would_accept`, `DurationTest` |
+| D13, «те же инструкции в измеряемом интервале» | утверждение исправлено | `results/image_comparison.json` |
 | Случайный тест RTL не заполнял длинную историю | исправлено | направленная фаза и мутант SV11 в zynq-sdr-course |
 | «Меньше 0,4 дБ начиная с 10 бит» | вывод исправлен | полная сетка в `results/rounding_study.json` |
 | Прочие пробелы анализатора, старый отчёт RTL, размещение коэффициентов | исправлено | `EvidenceTest`, `tests/test_fir_q15_report.py` в zynq-sdr-course, серии `exp001` |
 
-Каждое из замечаний D1–D9 есть и среди мутантов `scripts/mutation_test.py`. Рабочий RTL и рабочие ядра не менялись, поэтому трассировка не повторялась.
+Каждое из замечаний D1–D12 есть и среди мутантов `scripts/mutation_test.py`. Рабочий RTL и рабочие ядра не менялись, поэтому трассировка не повторялась.
 
 ## Как продолжить
 

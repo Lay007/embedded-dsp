@@ -22,8 +22,10 @@
 | RTL, Vivado XSim 2020.1: 249,408 outputs; Verilator 5.020: 86,868 | RTL simulation | PASS |
 | RTL with a randomized scoreboard: 263,688 outputs, 2,569 resets with samples in flight, 4,948 during a stall | RTL simulation | PASS |
 | Benchmark code as Cortex-M7 instructions: 42 series, hash of every timed output recomputed | HOST, emulated | PASS |
-| Injected defects: 21 of 21 in C and tooling, 5 of 5 in C++, 10 of 10 in RTL | HOST and RTL simulation | detected |
-| Broken benchmark images, GCC 13.2 and ST GCC 15.3 | HOST, emulated | 16 of 18 detected, 1 equivalent, 1 not observable |
+| Injected defects: 34 of 34 in C and tooling, 5 of 5 in C++, 10 of 10 in RTL | HOST and RTL simulation | detected |
+| Execution trace of the unmodified 216 MHz board image: 34,000 measured kernel calls in 42 series | HOST, emulated | PASS |
+| Broken benchmark images, GCC 13.2 and ST GCC 15.3 | HOST, emulated | 32 of 33 detected or refused, 1 only by chance |
+| Board procedure with simulated programmer, Flash and serial port | HOST | PASS |
 | 18 routed variants on xc7z020clg400-2 | post-route, out of context | 15 meet setup at 10 ns |
 | Firmware on STM32F767ZI | TARGET | NOT RUN |
 | RTL on an FPGA board | TARGET | NOT RUN |
@@ -81,7 +83,7 @@ All periods divide 1000. The 1000 measured calls therefore left the checksum exa
 2. After each call, FNV-1a continues over the call number and all output bytes. Each step maps different states to different states, so a single wrong byte always changes the result. Several wrong bytes can collide only by chance, at about 2^-32.
 3. The cycle array is cleared before each series, and a zero is rejected.
 
-All of this runs outside the interval between the two counter reads. The kernels and the instructions inside the interval are the same as before, compared in the disassembly for both compilers. RAM use grew by 8 bytes with ST GCC 15.3 and Flash use is practically equal.
+All of this runs outside the interval between the two counter reads. An earlier version of this report said that the instructions inside the interval did not change. That was wrong; the [third review](#third-review) has the corrected comparison. RAM use grew by 8 bytes with ST GCC 15.3 and Flash use is practically equal.
 
 **Broken images.** Each was compiled for the Cortex-M7, executed in Unicorn and judged by the unchanged analyzer ([data](results/firmware_mutation.json)). 34 of the 42 series contain a filter; the other eight time an empty call.
 
@@ -95,18 +97,82 @@ All of this runs outside the interval between the two counter reads. The kernels
 | M8 last sample of the block not stored | 34 | detected |
 | M9 state cleared between blocks | 34 | detected |
 | M10a every call returns the previous block | 42 | detected through the warm-up |
-| M10b the same only after the warm-up | 0 | equivalent: both blocks are equal |
+| M10b the same only after the warm-up | 0 | not visible in the data: both blocks are equal |
 | M10c one kernel returns its previous block | 5 | detected, also by the numeric checks with changing input |
 | M11a, M11b, M11c 999 calls, 1001 calls, wrong call number | 42 | detected |
 | M11d first time not stored | 0 | detected by the zero |
 | M12 wrong coefficients | 34 | detected |
-| M13 copy of a saved correct block instead of the filter | 0 | not observable in the emulator |
+| M13 copy of a saved correct block instead of the filter | 0 | not visible in the data |
 
 M10b and M13 leave the empty series alone. When the same defect is in the shared loop and hits those as well, their changing contents expose it.
 
-**What a PASS still does not show.** The hash proves that the right output was in memory after every call. It does not prove which instructions produced it. M13 passes because nothing in the data differs. On the board the analyzer adds one independent check: a call must last at least half a cycle per tap and sample, since at most one multiply instruction completes per cycle and `SMLALD` contains two products. Copying a block is faster than that. This check has only been tried on synthetic records.
+**What this did not show.** The hash proves that the right output was in memory after every call. It does not prove which instructions produced it. M10b and M13 passed because nothing in the data differs. The third review took up exactly this gap.
 
 **RTL.** A folded filter that ignored its oldest coefficient passed the randomized scoreboard with all three seeds at 127 taps and with two of three at 31. Random resets and the clock budget never let the long history fill. The bench now starts with 2 × TAPS + 4 samples without a reset and counts outputs that depend on the oldest coefficient. The production RTL is unchanged.
+
+### Third review
+
+The third review returned **FIX** with four findings. All were reproduced on the reviewed revision before any change.
+
+| Finding | Reproduction | Correction |
+| --- | --- | --- |
+| D10 stage A could pass without measurements | Three logs of 15 bytes beside an old summary, and one frame copied into three files, gave `stage A: PASS, 3 runs` | Raw logs are the only source. Each capture is registered; independence follows from the frame counter, reset flags and times |
+| D11 a PASS did not need the filter to run | Images M13 and M14 called no kernel in 34,000 measured intervals and passed | The emulator traces every timed interval |
+| D12 impossible values in board records | Sequence -1, a text as reset flags, `true` as block size, filters as fast as the empty call | Exact fields, types and ranges for every record; impossible and suspicious durations are separated |
+| D13 a wrong statement about the timed interval | The disassembly of the two revisions differs | Corrected comparison below |
+
+**The computation that was not there.** The unchanged firmware and two broken images, observed at the kernel entries. The counts are the same with GCC 13.2 and ST GCC 15.3:
+
+| | Good image | M13 | M14 |
+| --- | ---: | ---: | ---: |
+| Filter calls during the warm-up | 272 | 272 | 272 |
+| Filter calls in measured intervals | 34,000 | 0 | 0 |
+| Counter reads | 84,672 | 84,672 | 84,672 |
+| Correct hashes of timed outputs | 42 of 42 | 42 of 42 | 42 of 42 |
+| Output bytes in a measured call written by | the kernel | `memcpy` | nobody |
+| Verdict before the correction | PASS | PASS | PASS |
+| Verdict now | PASS | FAIL | FAIL |
+
+M13 copies a saved block. M14 skips both the inversion of the buffer and the call, so the old output stays correct. Every measure of the second review looks at data, and the data are right.
+
+**What the trace adds.** The firmware is not changed; the emulator observes it. The unmodified 216 MHz board image can be traced too. Each interval must contain one entry of the declared kernel between two counter reads, with the right buffers and length. Each reported time must belong to its interval. In four calls of each series every instruction is replayed and the products are counted: 31 per sample, and 32 for CMSIS Q15 with its padded tap. 15 further broken images ([data](results/firmware_mutation.json)) leave all outputs correct:
+
+| Defect, all timed outputs correct | Series with a wrong trace | Result |
+| --- | ---: | --- |
+| M15 other kernel with the same results; the declared one is missing in the image | | refused, `INCOMPLETE` |
+| M16 names of two kernels exchanged | 10 | detected |
+| M17 one measured call replaced by a saved block | 34 | detected |
+| M18 extra call between two intervals | 42 | detected |
+| M19, M20 call before or after its interval | 42 | detected |
+| M21, M22 additional or missing counter read | 42 | detected |
+| M23 times stored in the reverse order | 42 | detected |
+| M24 one call exchanged between two series | 10 | detected |
+| M25 taps read from RAM instead of Flash | 3 | detected |
+| M26 kernel entered, but it copies its last block | 5 | detected in the replayed calls |
+| M28 private copy of the right kernel | 5 | refused: the call cannot be identified |
+| M27 as M26, in one call of a series | 0 | found only by chance, in about 1 of 100 images |
+
+M10b, M13 and M14 are now detected, each in 34 series. No mutant of this list is equivalent to the original. M28 computes correctly and is refused on purpose.
+
+**What remains open.** Entering a kernel does not prove its whole computation. A shortcut inside a kernel in a call that is not replayed stays hidden in the emulator, as M27 shows. On a board such a call would be the minimum of its series and shorter than its multiplications allow. That check has only seen synthetic records. The trace itself describes the emulated run, not the board run; both use the same image, identified by its SHA-256.
+
+**The timed interval, corrected.** The revisions `ea08409` and `e2ee206` were rebuilt and compared ([data](results/image_comparison.json)):
+
+| Property | GCC 13.2 | ST GCC 15.3 |
+| --- | --- | --- |
+| Instructions in the interval, old and new | 9 and 9 | 9 and 9 |
+| Identical bytes | no | no |
+| Same operations in the same order | yes | yes |
+| Literal loads from Flash | 2 and 2 | 3 and 3 |
+| Stack accesses | 0 and 0 | 0 and 0 |
+| Start of the interval modulo 32 | 22, 20 | 16, 10 |
+| Address of `arm_fir_f32` modulo 32 | 24, 16 | 16, 28 |
+| Address of `arm_fir_q15` modulo 32 | 16, 8 | 24, 4 |
+| Address of `cycle_counter_read` modulo 32 | 20, 12 | 4, 16 |
+
+Only registers, literal offsets and addresses changed. All five kernels execute the same operations; the portable ones stayed at their addresses. The Flash is read in lines of 32 bytes with the accelerator off, so the new addresses can change the cycles, mainly for the CMSIS kernels. Equal speed is an assumption that a disassembly cannot support. Nothing had been measured with the old image, so no result is affected. The code was not changed to restore the old addresses, because every later edit would move them again.
+
+**Emulator.** While testing the trace under load, 7 of 14 parallel runs of a good image ended early. The built-in timer of Unicorn 2.1.4 was the trigger: without it all 14 runs finished. The records were `INCOMPLETE`, never PASS. The time limit is now enforced from outside the emulator.
 
 ## Which differences were found
 
@@ -254,8 +320,9 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 ## Limitations
 
 - Emulation covers instruction results, not timing, caches or peripherals. The cycle numbers it writes are placeholders.
-- The mutation score covers the listed defects only. It is not a measure of all possible defects. Both reviews found defects that the tests of their time had accepted.
-- The hash of the timed outputs shows correct data after each call, not which instructions ran. The duration check that covers this on a board has not seen real data.
+- The mutation score covers the listed defects only. It is not a measure of all possible defects. All three reviews found defects that the tests of their time had accepted.
+- The execution trace exists only in the emulator. It covers every kernel entry, but the arithmetic of only four calls in 1000. On the board, lower limits of the duration are the only evidence of execution, and they have not seen real data.
+- The limits of stage A at 1 and 3 % are a convention until a second session shows the real spread.
 - Routing is out of context with zero external delays. All variants show input hold violations in this model, so none has full timing closure. The parallel schedule also fails setup at all three lengths. One clock constraint was used; there is no Fmax claim.
 - Vectors are finite. Outside them, the width formula is supported by a proof and the kernels by review and sanitizers.
 - Verilator covered alternative rounding rules only at 1 and 4 taps. Questa could not run because of its license.

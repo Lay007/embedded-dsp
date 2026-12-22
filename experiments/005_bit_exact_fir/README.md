@@ -16,11 +16,15 @@ One Q1.15 FIR definition is checked in portable C, C++, CMSIS-DSP, Cortex-M7 DSP
 | `scripts/vectors.py` | Lock check and independent integer recomputation |
 | `scripts/analyze.py` | Rechecks NDJSON evidence on the PC |
 | `scripts/emulate_m7.py` | Runs the ARM image in Unicorn |
+| `scripts/trace_m7.py` | Observes which kernel each timed interval really calls |
 | `scripts/numeric_study.py` | Rounding bias, spectra and Experiment 003 replay |
 | `scripts/rounding_study.py` | Parameter sweeps and counterexamples for the tie rules |
 | `scripts/mutation_test.py` | Injects defects into temporary copies and names the tests that notice |
 | `scripts/firmware_mutation.py` | Builds broken benchmark images and runs them in the emulator |
-| `scripts/baseline.py` | Judges repeated Experiment 001 captures before any Q15 timing is used |
+| `scripts/session.py` | Records a board capture and registers its origin |
+| `scripts/baseline.py` | Judges stages A to E from the registered raw logs |
+| `scripts/board_session.ps1` | Performs the board procedure step by step and stops at the first failure |
+| `scripts/compare_images.py` | Compares the timed interval and the kernels of two images |
 | [hardware_plan.md](hardware_plan.md) | Stages, comparability with Experiment 001 and board procedure |
 | `results/` | Machine-readable summaries |
 | [fir_q15_dual.c](../../algorithms/fir/fir_q15_dual.c) | Contract-compliant kernel with two MACs per instruction |
@@ -35,14 +39,25 @@ The RTL and its testbench are in zynq-sdr-course: `blocks/block_05_fpga_hdl_flow
 4. `analyze.py` computes the expected output hash itself. A faulty comparison on the device therefore cannot report success. Float outputs are transferred in full for one block size and checked against the error bound; the other sizes must have the same hash.
 5. A negative control uses the wrong rounding rule and must fail in exactly the predicted number of outputs.
 
-The analyzer accepts a record only if the program exited with 0, every mandatory field has the right type and both CMSIS probes required for that build are present. Only combinations that a program really has are accepted:
+The analyzer accepts a record only if the program exited with 0, every record holds exactly the fields of the protocol, with their types and ranges, and both CMSIS probes required for that build are present. Only combinations that a program really has are accepted:
 
 | Program | Mode | Source | Required in addition to the numeric checks |
 | --- | --- | --- | --- |
 | host | `checks` | `--run`, `--input` | odd-tap probe; SMLALD probe unless built with sanitizers; no timing |
 | host | `negative_control`, only with `--negative-control` | `--run`, `--input` | mismatch records in the predicted number |
-| emulated Cortex-M7 | `checks` | `--input` | both probes, 42 timed series |
-| NUCLEO-F767ZI | `checks` | `--port`, `--input` | the same, plus clock registers and a minimum call duration |
+| emulated Cortex-M7 | `checks` | `--input` | both probes, 42 timed series, an execution trace of each |
+| emulated Cortex-M7 | `benchmark`, only with `--benchmark-only` | `--input` | 42 timed series and traces; **no** numeric checks |
+| NUCLEO-F767ZI | `checks` | `--port`, `--input` | both probes, 42 timed series, clock registers, [plausible durations](hardware_plan.md#plausibility-of-the-durations) |
+
+The summary states separately what the record supports, because one kind of evidence does not imply another:
+
+| `evidence` | PC | Emulator | Board |
+| --- | --- | --- | --- |
+| Numerical result | recomputed | recomputed | recomputed |
+| Right output in memory after each timed call | no timed calls | hash | hash |
+| Declared kernel executed | no timed calls | entry of every call; arithmetic of four calls in 1000 | not observed, only a lower limit of the duration |
+| Call inside the timed interval | no timed calls | every call | not observed |
+| Performance | no | no | measured |
 
 A program prints exactly one frame. A board repeats its frame, and a capture may start or stop anywhere: the first line may be damaged and the last frame unfinished. Every complete frame must pass and continue the same run. A damaged line elsewhere, a record between frames, a repeated `begin` or `end`, a repeated field, a failed verdict or a mismatch in a partial frame reject the capture. Field order, spaces and CRLF have no influence. Without a complete frame the result is `INCOMPLETE`.
 
@@ -104,15 +119,19 @@ cmake -S experiments/005_bit_exact_fir -B experiments/005_bit_exact_fir/build/em
 cmake --build experiments/005_bit_exact_fir/build/emulation
 python experiments/005_bit_exact_fir/scripts/emulate_m7.py experiments/005_bit_exact_fir/build/emulation/exp005_fir.elf raw.ndjson
 python experiments/005_bit_exact_fir/scripts/analyze.py --input raw.ndjson --output experiments/005_bit_exact_fir/build/emulation/checks
+python experiments/005_bit_exact_fir/scripts/emulate_m7.py experiments/005_bit_exact_fir/build/target-216/exp005_fir.elf trace.ndjson --benchmark-only
+python experiments/005_bit_exact_fir/scripts/analyze.py --input trace.ndjson --benchmark-only --output experiments/005_bit_exact_fir/build/target-216/trace
 python experiments/005_bit_exact_fir/scripts/firmware_mutation.py
 ```
 
-The last command builds 18 broken images in a temporary directory and takes about a minute and a half on 20 threads. Pass `--cmake-option=-DFETCHCONTENT_SOURCE_DIR_CMSIS_DSP=...` and the matching options for `CMSIS_CORE` and `STM32F7_DEVICE` to avoid downloading the dependencies for every image. `--only M1 M2` selects single mutants.
+The `--benchmark-only` commands trace the unmodified image that is programmed into the board. The last command builds 33 broken images in a temporary directory and takes about three minutes on 20 threads. Pass `--cmake-option=-DFETCHCONTENT_SOURCE_DIR_CMSIS_DSP=...` and the matching options for `CMSIS_CORE` and `STM32F7_DEVICE` to avoid downloading the dependencies for every image. `--only M1 M2` selects single mutants.
 
-Unicorn's Cortex-M7 has no double-precision FPU. The emulation image therefore uses software `double`, which only the checking code needs. The emulator also runs the benchmark code. Its cycle counter is a running number, so these records contain no timing; they show that every timed output is correct. The disassembly of all five kernel objects is identical in both images.
+Unicorn's Cortex-M7 has no double-precision FPU. The emulation image therefore uses software `double`, which only the checking code needs. The emulator also runs the benchmark code. Its cycle counter returns synthetic numbers, so these records contain no timing. The disassembly of all five kernel objects is identical in both images.
+
+**Execution trace.** `trace_m7.py` sets hooks on the six kernel entries and on reads of the cycle counter. The firmware is not changed. For each of the 42 series the trace must show 1008 intervals of the form *counter read, declared kernel, counter read*, the right buffers and length, a reported time equal to the interval it belongs to, and an output that was replaced completely. In four measured calls of each series, two of them chosen by the hash of the image, every instruction is replayed: the products are counted, and the declared kernel itself must have stored all output bytes. A missing, duplicated, cloned or shared symbol ends the run as `INCOMPLETE`. A kernel inlined into its caller is refused, because its calls can no longer be identified. The trace cannot exclude a defect inside the kernel in a call that was not replayed.
 
 ## Board run (not performed)
 
 Follow the [board plan](hardware_plan.md). It needs approval, a Flash backup and a repeated Experiment 001 measurement before any Q15 timing is used.
 
-The firmware repeats a complete frame: numeric checks, then 1000 timed calls after eight warm-up calls in each series. The `q15_taps` series run an empty call and five kernels at blocks 16, 32, 64, 128 and 256 with the Experiment 001 low-pass filter quantized to Q1.15. The `exp001` series use the original float taps and noise at 16, 64 and 128 samples. Before every call the firmware complements the output buffer, and after it hashes the call number and all output bytes with FNV-1a. Both happen outside the timed interval. The PC recomputes the hash from the reference outputs. This shows that every call left the correct output, not that the processor executed particular instructions; see the [report](report.md#second-review). Records of protocol 2, which used a weaker checksum, are refused. `-DEXP005_CACHES=ON` builds a separate variant with both caches enabled; do not compare it with Experiment 001.
+The firmware repeats a complete frame: numeric checks, then 1000 timed calls after eight warm-up calls in each series. The `q15_taps` series run an empty call and five kernels at blocks 16, 32, 64, 128 and 256 with the Experiment 001 low-pass filter quantized to Q1.15. The `exp001` series use the original float taps and noise at 16, 64 and 128 samples. Before every call the firmware complements the output buffer, and after it hashes the call number and all output bytes with FNV-1a. Both happen outside the timed interval. The PC recomputes the hash from the reference outputs. This shows that every call left the correct output, not that the processor executed particular instructions; see the [report](report.md#third-review). Records of protocol 2, which used a weaker checksum, are refused. `-DEXP005_CACHES=ON` builds a separate variant with both caches enabled; do not compare it with Experiment 001.
