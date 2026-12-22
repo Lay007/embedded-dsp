@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ from unittest import mock
 
 import analyze
 import baseline
+import session
 import vectors
 
 
@@ -263,63 +265,226 @@ class DurationTest(unittest.TestCase):
             self.assertTrue(any(text in f for f in self.findings(change)), text)
 
 
-class BaselineTest(unittest.TestCase):
-    """Stage A limits, tried on scaled copies of the recorded Experiment 001 run."""
-
-    def run_with(self, *factors, resized=None):
-        raw = (baseline.RECORDED / "uart.ndjson").read_bytes()
+class FlashTest(unittest.TestCase):
+    def test_dump_has_to_hold_every_loaded_byte(self):
+        header = b"\x7fELF\x01\x01\x01" + bytes(9) + struct.pack("<HHIIIIIHHHHHH", 2, 40, 1, 0x08000201, 52, 0, 0, 52, 32, 1, 40, 0, 0)
+        code = bytes(range(1, 65))
+        segment = struct.pack("<8I", 1, 84, 0x08000200, 0x08000200, len(code), len(code), 5, 4)
         with tempfile.TemporaryDirectory() as temporary:
-            directories = []
-            for number, factor in enumerate(factors):
-                directories.append(Path(temporary) / str(number))
-                directories[-1].mkdir()
-                summary = json.loads((baseline.RECORDED / "summary.json").read_bytes())
-                for row in summary["timings"]:
-                    if (row["implementation"], row["block"]) == ("cmsis", 64):  # one series is enough
-                        row["cycles"]["median"] *= factor
-                (directories[-1] / "summary.json").write_text(json.dumps(summary))
-                (directories[-1] / "uart.ndjson").write_bytes(raw + b"\n" * (resized or number + 1))
-            with mock.patch.object(sys, "argv", ["baseline.py", *map(str, directories)]), \
-                    contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stopped:
-                baseline.main()
-            return stopped.exception.code
+            image, flash = Path(temporary) / "image.elf", Path(temporary) / "flash.bin"
+            image.write_bytes(header + segment + code)
+            good = b"\xff" * 512 + code + b"\xff" * 100
+            for content, same in ((good, True), (good[:512 + 63], False), (good[1:], False), (b"", False),
+                                  (good.replace(b"\x40", b"\x41"), False)):
+                flash.write_bytes(content)
+                self.assertEqual(session.matches_flash(image, flash), same)
 
-    def test_limits(self):
-        for factors, status in (((1, 1, 1), "PASS"), ((1, 1.0099, 0.9901), "PASS"), ((1, 1), "INCOMPLETE"),
-                                ((1, 1, 1.011), "REPEAT"), ((1.029, 1, 1, 1), "REPEAT"), ((1, 1, 0.969), "STOP"),
-                                ((1.031,), "STOP")):
-            self.assertEqual(self.run_with(*factors), baseline.EXIT_CODE[status], factors)
-        self.assertIn("twice", self.run_with(1, 1, 1, resized=1))
 
-    def judge_directories(self, contents):
-        """Exit code of baseline.py for logs that all lie beside the recorded summary."""
-        with tempfile.TemporaryDirectory() as temporary:
-            directories = [Path(temporary) / str(n) for n in range(len(contents))]
+class SessionTest(unittest.TestCase):
+    """D10: stage A is derived from registered raw logs. The board and its clock are simulated here."""
+
+    @classmethod
+    def setUpClass(cls):
+        raw = (session.RECORDED / "uart.ndjson").read_bytes()
+        cls.recorded = raw[raw.rindex(b'{"type":"begin"'):]
+        cls.image = json.loads((session.RECORDED / "manifest.json").read_bytes())["executable_sha256"]
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root, self.now = Path(directory.name), 1_000_000.0
+
+    def frame(self, sequence=1, flags=session.PIN_RESET, factor=1, record=None):
+        """The recorded frame with another counter, reset cause and speed of one series."""
+        records = [json.loads(line) for line in (record or self.recorded).splitlines()]
+        records[0].update(sequence=sequence, reset_flags=flags)
+        for r in records:
+            if (r["type"], r.get("implementation"), r.get("block")) == ("timing", "cmsis", 64):
+                r["cycles"] = [round(c * factor) for c in r["cycles"]]
+        return dump(records)
+
+    def capture(self, name, action="reset", frames=None, lead=b"", tail=b"", gap=30.0, experiment=1, image=None, flash=True,
+                speed=1.0, problem=None):
+        """Let session.register store what a board would have sent."""
+        frames = frames or [self.frame()]
+        self.now += gap
+
+        def obtain():
+            marks = []
+            for content in frames:
+                self.now += 3
+                size = len(content) - content.index(b"\n") - 1
+                begin, self.now = self.now, self.now + size / session.UART_BYTES_PER_SECOND / speed
+                marks.append({"sequence": json.loads(content.split(b"\n")[0])["sequence"], "begin": begin, "end": self.now,
+                              "bytes": size})
+            return analyze.Attempt(lead + b"".join(frames) + tail, problem=problem, interrupted=problem is not None, frames=marks)
+
+        directory = self.root / name
+        real = vectors.digest
+        with mock.patch.object(session, "matches_flash", lambda *_: flash), \
+                mock.patch.object(session.time, "time", lambda: self.now), \
+                mock.patch.object(vectors, "digest", lambda p: real(p) if isinstance(p, Path) else image or self.image):
+            session.register(directory, experiment, action, "image", "dump", obtain)
+        return directory
+
+    def three(self, *factors, **options):
+        actions = ["program", "reset", "power-cycle"] + ["reset"] * len(factors)
+        flags = {"power-cycle": session.PIN_RESET | session.POWER_ON_RESET}
+        return [self.capture(f"run{n}", action, [self.frame(flags=flags.get(action, session.PIN_RESET), factor=factor)], **options)
+                for n, (action, factor) in enumerate(zip(actions, factors))]
+
+    def judge(self, directories, *options):
+        """Exit code and printed text of baseline.py."""
+        text = io.StringIO()
+        with mock.patch.object(sys, "argv", ["baseline.py", *map(str, directories), *map(str, options)]), \
+                contextlib.redirect_stdout(text), self.assertRaises(SystemExit) as stopped:
+            baseline.main()
+        return stopped.exception.code, text.getvalue()
+
+    def expect(self, status, directories, pattern=".", *options):
+        code, text = self.judge(directories, *options)
+        self.assertEqual(code, baseline.EXIT_CODE[status], text)
+        self.assertRegex(text, pattern)
+        return text
+
+    def change(self, directory, name, edit_json):
+        path = directory / name
+        content = json.loads(path.read_bytes())
+        edit_json(content)
+        path.write_text(json.dumps(content))
+
+    def test_recorded_run_and_limits(self):
+        self.assertEqual({k: v[0] for k, v in baseline.rows_001(session.recorded_001()[0])[0].items() if k[0] != "empty"},
+                         {("c", 16): 18205, ("c", 64): 70739, ("c", 128): 140840,
+                          ("cmsis", 16): 3559, ("cmsis", 64): 12641, ("cmsis", 128): 24745})
+        for value, runs, status in (("0", 3, "PASS"), ("0.1", 3, "PASS"), ("1", 3, "PASS"), ("1.0001", 3, "REPEAT"),
+                                    ("3", 3, "REPEAT"), ("3.0001", 3, "STOP"), ("0", 2, "INCOMPLETE"), ("4", 1, "STOP")):
+            self.assertEqual(baseline.verdict(baseline.Fraction(value), runs), status, (value, runs))
+        for number, (factors, status, pattern) in enumerate((
+                ((1, 1, 1), "PASS", "(?s)^((?!explanation).)*$|same frame"), ((1, 1.005, 0.995), "PASS", "needs an explanation.*block=64"),
+                ((1, 1, 1.02), "REPEAT", "."), ((1, 0.96, 1), "STOP", "."), ((1, 1), "INCOMPLETE", "."))):
+            with self.subTest(factors):
+                self.root = self.root.parent / f"{self.root.name}-{number}" if number else self.root
+                self.root.mkdir(exist_ok=True)
+                self.addCleanup(lambda p=self.root: __import__("shutil").rmtree(p, ignore_errors=True))
+                self.expect(status, self.three(*factors), pattern)
+
+    def test_replays_without_a_registered_session(self):
+        """Both reviewed scenarios: old summary beside damaged logs, and one frame in three files."""
+        for name, contents in (("cut", [self.recorded[:15 + n] for n in range(3)]),
+                               ("copied", [b"x" * (1 + n) + b"\n" + self.recorded for n in range(3)])):
+            directories = [self.root / f"{name}{n}" for n in range(3)]
             for directory, content in zip(directories, contents):
                 directory.mkdir()
                 (directory / "uart.ndjson").write_bytes(content)
-                (directory / "summary.json").write_bytes((baseline.RECORDED / "summary.json").read_bytes())
-            return subprocess.run([sys.executable, baseline.__file__, *directories], capture_output=True).returncode
+                (directory / "raw.ndjson").write_bytes(content)
+                (directory / "summary.json").write_bytes((session.RECORDED / "summary.json").read_bytes())
+            self.expect("INCOMPLETE", directories, "session.json is missing")
 
-    def recorded_frame(self):
-        raw = (baseline.RECORDED / "uart.ndjson").read_bytes()
-        return raw[raw.rindex(b'{"type":"begin"'):]
+    def test_equal_frames_of_registered_runs_are_accepted(self):
+        """After a reset the first frame may repeat byte for byte, so equality alone proves nothing."""
+        runs = self.three(1, 1, 1, 1)
+        text = self.expect("PASS", runs, "same frame byte for byte")
+        self.assertEqual(text.count("frame counter restarted"), 3)
 
-    @unittest.expectedFailure
-    def test_truncated_logs_beside_an_old_summary(self):
-        """D10: only the summaries were read, so 15 bytes of a log were enough."""
-        self.assertNotEqual(self.judge_directories([self.recorded_frame()[:15 + n] for n in range(3)]), 0)
+    def test_one_capture_is_not_several_runs(self):
+        first, second, third = self.three(1, 1, 1)
+        self.expect("INCOMPLETE", [first, second, second, third], "given twice")
+        # A copy under a new number keeps its times.
+        self.change(second, "session.json", lambda s: s.update(capture_id="0" * 32))
+        copy = self.root / "copy"
+        copy.mkdir()
+        for path in second.iterdir():
+            (copy / path.name).write_bytes(path.read_bytes())
+        self.change(copy, "session.json", lambda s: s.update(capture_id="1" * 32))
+        self.expect("INCOMPLETE", [first, second, copy, third], "overlap in time")
 
-    @unittest.expectedFailure
-    def test_one_frame_in_three_files_is_not_three_runs(self):
-        """D10: different fragments before the frame made the files different."""
-        self.assertNotEqual(self.judge_directories([b"x" * (1 + n) + b"\n" + self.recorded_frame() for n in range(3)]), 0)
+    def test_reset_and_power_cycle(self):
+        # The board ran on: the counter followed the clock although a reset was stated.
+        first = self.capture("a", "program", [self.frame(1)])
+        period = 3 + (len(self.frame()) - 700) / session.UART_BYTES_PER_SECOND
+        second = self.capture("b", "reset", [self.frame(3)], gap=2 * period - period)
+        third = self.capture("c", "power-cycle", [self.frame(flags=session.PIN_RESET | session.POWER_ON_RESET)])
+        self.expect("INCOMPLETE", [first, second, third], "a and b: the frame counter shows no reset")
+        # Without a power cycle, and with one that the flags do not confirm.
+        resets = [self.capture(f"r{n}") for n in range(3)]
+        self.expect("INCOMPLETE", resets, "follows a power cycle")
+        self.expect("PASS", [*resets, self.capture("p", "power-cycle")], "reset flags do not show it")
+        self.expect("PASS", [third, *resets, self.capture("q", "power-cycle", [self.frame(flags=1 << 27)])],
+                    "q: the reset flags show a power-on reset")
 
-    def test_recorded_medians(self):
-        _, recorded = baseline.medians(baseline.RECORDED)
-        self.assertEqual({k: v[0] for k, v in recorded.items()},
-                         {("c", 16): 18205, ("c", 64): 70739, ("c", 128): 140840,
-                          ("cmsis", 16): 3559, ("cmsis", 64): 12641, ("cmsis", 128): 24745})
+    def test_every_complete_frame_counts(self):
+        runs = self.three(1, 1, 1)
+        slow = self.capture("slow", frames=[self.frame(1), self.frame(2, factor=1.05)])
+        self.expect("STOP", [*runs, slow], "slow: cmsis/block=64")
+        wrong = self.frame(2).replace(b'"failures":0', b'"failures":1', 1)
+        for name, frames in (("failed", [self.frame(1), wrong]), ("gap", [self.frame(1), self.frame(3)]),
+                             ("restart", [self.frame(1), self.frame(1)])):
+            self.expect("FAIL", [*runs, self.capture(name, frames=frames)])
+
+    def test_fragments_at_the_borders_are_no_difference(self):
+        both = session.PIN_RESET | session.POWER_ON_RESET
+        self.expect("PASS", [self.capture(f"run{n}", action, [self.frame(1, flags)], b'0,17]}\n'[n:], self.frame(2, flags)[:900 + n])
+                             for n, (action, flags) in enumerate((("program", 1 << 26), ("reset", 1 << 26), ("power-cycle", both)))])
+
+    def test_damaged_or_foreign_content(self):
+        runs = self.three(1, 1, 1)
+        middle = len(self.recorded) // 2
+        for name, status, options in (
+                ("cut", "INCOMPLETE", {"frames": [self.recorded[:-200]]}),
+                ("empty", "INCOMPLETE", {"frames": [b'{"type":"begin","sequence":1}\n']}),
+                ("damaged", "FAIL", {"frames": [self.frame()[:middle] + b"\n" + self.frame()[middle:]]}),
+                ("firmware", "FAIL", {"frames": [self.frame().replace(b'"compiler":"', b'"compiler":"other ', 1)]}),
+                ("clock", "FAIL", {"frames": [self.frame().replace(b'"core_hz":216000000', b'"core_hz":200000000')]}),
+                ("caches", "FAIL", {"frames": [edit(self.frame(), {"type": "begin"}, lambda r: r.update(scb_ccr=0x30200))]}),
+                ("type", "FAIL", {"frames": [edit(self.frame(), {"type": "begin"}, lambda r: r.update(reset_flags="bad"))]}),
+                ("flash", "FAIL", {"flash": False}), ("image", "FAIL", {"image": "0" * 64}),
+                ("fast", "FAIL", {"speed": 2.0}), ("interrupted", "FAIL", {"problem": "capture interrupted"}),
+                ("experiment", "FAIL", {"experiment": 5})):
+            with self.subTest(name):
+                self.expect(status, [*runs, self.capture(name, **options)])
+
+    def test_stored_files_have_to_agree(self):
+        runs = self.three(1, 1, 1)
+        for number, (name, change) in enumerate((
+                ("summary.json", lambda s: s["timings"][0][2].update(median=3560)),
+                ("summary.json", lambda s: s.update(status="FAIL")), ("summary.json", lambda s: s.update(raw_sha256="0" * 64)),
+                ("session.json", lambda s: s.update(raw_sha256="0" * 64)), ("session.json", lambda s: s.update(experiment=5)),
+                ("session.json", lambda s: s.update(frames=[])), ("session.json", lambda s: s["frames"][0].update(sequence=2)),
+                ("session.json", lambda s: s["frames"][0].update(end=s["frames"][0]["begin"])),
+                ("session.json", lambda s: s["frames"][0].update(bytes=1)),
+                ("session.json", lambda s: s.update(started=s["finished"] + 1)), ("session.json", lambda s: s.pop("operator_action")),
+                ("session.json", lambda s: s.update(operator_action="none")), ("session.json", lambda s: s.update(capture_id="1")),
+                ("session.json", lambda s: s.update(flash_matches_image=1)), ("session.json", lambda s: s.update(started=None)),
+                ("session.json", lambda s: s.update(type="other")))):
+            with self.subTest(number):
+                stored = (runs[1] / name).read_bytes()
+                self.change(runs[1], name, change)
+                self.expect("FAIL", runs)
+                (runs[1] / name).write_bytes(stored)
+        self.expect("PASS", runs)
+        for name, content in (("session.json", b"[]"), ("session.json", b"{"), ("summary.json", b"[]"), ("raw.ndjson", b"")):
+            stored = (runs[1] / name).read_bytes()
+            (runs[1] / name).write_bytes(content)
+            self.expect("FAIL", runs)
+            (runs[1] / name).write_bytes(stored)
+
+    def test_no_old_verdict_and_no_overwriting(self):
+        runs, report = self.three(1, 1, 1), self.root / "report.json"
+        self.expect("PASS", runs, ".", "--output", report)
+        self.assertEqual(json.loads(report.read_bytes())[0]["status"], "PASS")
+        self.expect("INCOMPLETE", [self.root / "missing"], ".", "--output", report)
+        self.assertFalse(report.exists())
+        with self.assertRaisesRegex(SystemExit, "not empty"):
+            self.capture("run0")
+
+        def interrupted():
+            raise KeyboardInterrupt
+
+        with mock.patch.object(session, "matches_flash", lambda *_: True), \
+                mock.patch.object(vectors, "digest", lambda _: "0" * 64), self.assertRaises(KeyboardInterrupt):
+            session.register(self.root / "late", 1, "reset", "image", "dump", interrupted)
+        self.expect("INCOMPLETE", [*runs, self.root / "late"])
 
 
 @unittest.skipUnless(os.environ.get("EXP005_RAW"), "set EXP005_RAW to a kernel record")
@@ -469,6 +634,7 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual((result["status"], result["evidence_level"]), ("PASS", "TARGET"))
         self.assertEqual(result["caches"], {"instruction": False, "data": False})
         self.assertEqual(result["plausibility"], {"status": "ORDINARY", "findings": []})
+        self.assertEqual(baseline.rows_005(result)["exp001", "cmsis_f32", 64], {"median": 12900, "min": 12900, "first_101": 12900})
         self.assertEqual(len(result["timings"]), 42)
         self.assertAlmostEqual(result["timings"][0]["observed_deadline_margin"], 1 - 4990 / 72_000)
         cached = analyze.analyze(edit(raw, {"type": "begin"}, lambda r: r.update(scb_ccr=0x30000)))
@@ -645,6 +811,32 @@ class EvidenceTest(unittest.TestCase):
                 self.assertIn(old, raw)
                 self.refuses(raw.replace(old, new))
                 self.refuses(raw.replace(old, new, 1))
+
+    def test_one_session_from_stage_a_to_e(self):
+        """Stage A and the comparisons of the Experiment 005 image, both from registered logs."""
+        helper = SessionTest()
+        helper.setUpClass()
+        self.addCleanup(helper.doCleanups)
+        helper.setUp()
+        runs = helper.three(1, 1, 1)
+        flags = {"power-cycle": session.PIN_RESET | session.POWER_ON_RESET}
+
+        def later(name, action, **change):
+            raw = edit(self.board_record(), {"type": "begin"}, lambda r: r.update(
+                sequence=1, reset_flags=flags.get(action, session.PIN_RESET), **change))
+            return helper.capture(name, action, [raw], experiment=5, image="5" * 64)
+
+        second = [later(f"b{n}", action) for n, action in enumerate(("program", "reset", "power-cycle"))]
+        report = helper.root / "report.json"
+        text = helper.expect("PASS", runs, "A2 to E: PASS", "--exp005", *second, "--output", report)
+        self.assertRegex(text, r"q15_taps/cmsis_q15 +/ q15_taps/c_q15 +16: median +-59\.\d+ %")
+        comparisons = json.loads(report.read_bytes())[1]["comparisons"]
+        self.assertEqual({k: len(v) for k, v in comparisons.items()},
+                         {"A2 layout and measurement code": 6, "A3 tap memory": 3, "B coefficients and input": 6,
+                          "C number format": 5, "D library kernel": 10, "E two products per instruction": 5})
+        helper.expect("INCOMPLETE", runs, "A2 to E: INCOMPLETE", "--exp005", *second[:2])
+        helper.expect("INCOMPLETE", runs[:2], "not evaluated", "--exp005", *second)
+        helper.expect("FAIL", runs, "separate series", "--exp005", *second, later("cache", "program", scb_ccr=0x30000))
 
     def test_truncated_record_is_incomplete_not_failed(self):
         for size in (0, 1, len(self.raw) // 2, len(self.raw) - 1):
