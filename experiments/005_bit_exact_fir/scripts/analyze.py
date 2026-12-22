@@ -25,17 +25,55 @@ TIMED_BLOCKS = (16, 32, 64, 128, 256)
 PROFILE = {"c_q15": "half_away", "dual_q15": "half_away", "cmsis_q15": "floor"}
 FLOATS = ("c_f32", "cmsis_f32")
 CONTROL = "half_up_control"
+# Function that each timed series has to call, see trace_m7.py.
+KERNELS = {"empty": "empty_process", "c_f32": "fir_f32_process", "cmsis_f32": "arm_fir_f32",
+           "c_q15": "fir_q15_process", "dual_q15": "fir_q15_process_dual", "cmsis_q15": "arm_fir_q15"}
 PROTOCOL = 3  # 2 used a linear checksum that ignored skipped timed calls
+TRACE = 1  # version of the trace records that the emulator adds
 PASSES = 2
 WARMUP, REPETITIONS = 8, 1000
 SAMPLE_RATE = 48_000
 # What each program can really produce. A record that claims anything else is
 # refused before its contents are examined.
 HOST, EMULATOR, BOARD = "host", "unicorn-cortex-m7", "NUCLEO-F767ZI"
-MODES = {HOST: ("checks", "negative_control"), EMULATOR: ("checks",), BOARD: ("checks",)}
+MODES = {HOST: ("checks", "negative_control"), EMULATOR: ("checks", "benchmark"), BOARD: ("checks",)}
 SOURCES = {HOST: ("run", "input"), EMULATOR: ("input",), BOARD: ("port", "input")}
 HASH = re.compile(r"[0-9a-f]{8}")
 EXIT_CODE = {"PASS": 0, "FAIL": 1, "INCOMPLETE": 3}
+
+# Fields of protocol 3, exactly as main_host.c, main_target.c, suite.c and
+# emulate_m7.py print them. An int stands for an unsigned 32-bit number.
+BEGIN = {"experiment": int, "protocol": int, "platform": str, "mode": str, "compiler": str, "fixture_sha256": str}
+REGISTERS = ("core_hz", "reset_flags", "rcc_cr", "rcc_pllcfgr", "rcc_cfgr", "pwr_cr1", "pwr_csr1", "flash_acr",
+             "scb_ccr", "scb_cpacr", "systick_ctrl", "systick_load", "dwt_ctrl", "primask")
+FIELDS = {
+    HOST: {**BEGIN, "sanitizers": bool},
+    EMULATOR: {**BEGIN, "trace": int, "elf_sha256": str},
+    BOARD: {**BEGIN, "sequence": int, "clock_ok": bool, **dict.fromkeys(REGISTERS, int),
+            "context_bytes": int, "io_buffer_bytes": int},
+    "check": {"implementation": str, "case": str, "block": int, "mismatches": int, "init": bool, "guards": bool,
+              "fnv1a": list},
+    "timing": {"data": str, "implementation": str, "taps": int, "block": int, "warmup": int, "output_fnv1a": str,
+               "cycles": list},
+    "trace": {"intervals": list, "after_last_interval": list, "arguments": list, "elapsed": list,
+              "output_changes": list, "sampled_calls": list},
+    "mismatch": {"implementation": str, "case": str, "block": int, "sample": int, "acc_e9": list, "expected": int,
+                 "actual": int, "error_lsb": int, "taps": list, "window": list},
+    "cmsis_odd_taps": {"taps": int, "status": int, "samples": int, "mismatches": int, "equal_without_h0": int},
+    "cmsis_smlald": {"high": int, "low": int},
+    "end": {"pass": bool},
+}
+SIGNED = {"status", "expected", "actual"}
+RESET_FLAGS = 0xFE000000  # RCC_CSR bits that main_target.c keeps
+# Multiply instructions for each output sample, counted by trace_m7.py. SMLALD
+# holds two products. The Cortex-M7 has one integer MAC pipeline that accepts one
+# operation per cycle (Arm DDI 0489F, 1.2.1). For the FPU only the general limit
+# of two instructions per cycle is documented.
+MULTIPLIES = {"c_f32": 31, "cmsis_f32": 31, "c_q15": 31, "dual_q15": 16, "cmsis_q15": 16}
+# All instructions for each sample, lowest count of both compilers at block 256.
+# It depends on the compiler, so a faster call is suspicious, not impossible.
+INSTRUCTIONS = {"c_f32": 195, "cmsis_f32": 86, "c_q15": 180, "dual_q15": 119, "cmsis_q15": 58}
+EXCEPTION_CYCLES = 12  # lowest cost of one SysTick inside a call
 
 
 class EvidenceError(ValueError):
@@ -53,6 +91,26 @@ def typed(record, name, kind):
     return record[name]
 
 
+def strict(record, fields, optional=None):
+    """Exactly these fields, with exact types and the range of the printed type."""
+    kind, optional = record.get("type"), optional or {}
+    names = set(record) - {"type"}
+    if names - set(optional) != set(fields):
+        raise EvidenceError(f"{kind}: unexpected or missing fields {sorted(names ^ set(fields) - set(optional))}")
+    for name, wanted in {**fields, **{n: k for n, k in optional.items() if n in names}}.items():
+        value = typed(record, name, wanted)
+        low, high = (-2**31, 2**31) if name in SIGNED else (0, 2**32)
+        if wanted is int and not low <= value < high:
+            raise EvidenceError(f"{kind}: {name} {value} does not fit its type")
+    return record
+
+
+def same(actual, wanted):
+    """Equality that also tells True from 1."""
+    return json.dumps(actual, sort_keys=True) == json.dumps(wanted, sort_keys=True)
+
+
+@functools.lru_cache(maxsize=None)
 def experiment_001():
     """Reuse the frame parser and register checks validated in Experiment 001."""
     path = vectors.ROOT / "experiments/001_fir/scripts/analyze.py"
@@ -185,19 +243,96 @@ def timed_hash(data, implementation, block):
 
 def check_timing(record):
     """Validate one timed series; the PC recomputes the hash of its outputs."""
-    implementation, block, data = (typed(record, n, k) for n, k in
-                                   (("implementation", str), ("block", int), ("data", str)))
-    cycles, actual = typed(record, "cycles", list), typed(record, "output_fnv1a", str)
-    if (typed(record, "warmup", int), typed(record, "taps", int), len(cycles)) != (WARMUP, 31, REPETITIONS) or \
+    strict(record, FIELDS["timing"])
+    implementation, block, data, cycles = (record[n] for n in ("implementation", "block", "data", "cycles"))
+    if (record["warmup"], record["taps"], len(cycles)) != (WARMUP, 31, REPETITIONS) or \
             any(type(c) is not int or not 0 < c < 2**32 for c in cycles):
         raise EvidenceError("invalid timing record")
     result = {"data": data, "implementation": implementation, "block": block}
     if (data, implementation, block) not in timing_keys():
         raise EvidenceError(f"unexpected timing {data}/{implementation}/block={block}")
     wanted, result["saturated_outputs"] = timed_hash(data, implementation, block)
-    if actual != wanted:
+    if record["output_fnv1a"] != wanted:
         raise EvidenceError(f"{data}/{implementation}/block={block}: timed outputs differ from the reference")
     return result, cycles
+
+
+def check_trace(record, timing, cycles):
+    """The emulator has to have seen the declared kernel in every timed interval.
+
+    Entering a kernel does not prove its arithmetic. Only the sampled calls,
+    replayed instruction by instruction, show products and who stored the output.
+    """
+    strict(record, FIELDS["trace"])
+    implementation, block = timing["implementation"], timing["block"]
+    name, kernel, idle = f"{timing['data']}/{implementation}/block={block}", KERNELS[implementation], implementation == "empty"
+    size = 0 if idle else block * (2 if implementation in PROFILE else 4)
+    calls = WARMUP + REPETITIONS
+    for field, wanted, meaning in (
+            ("intervals", [[calls, ["read", kernel, "read"]]], f"not every interval holds exactly one call of {kernel}"),
+            ("after_last_interval", [], "activity after the last interval"),
+            ("arguments", [[calls, ["context", "input", "output", block]]], "a call got other buffers or another length"),
+            ("elapsed", cycles, "a reported time does not belong to its interval"),
+            ("output_changes", [[REPETITIONS, [0, size] if size else []]], "a call did not replace exactly its output block")):
+        if not same(record[field], wanted):
+            raise EvidenceError(f"{name}: {meaning}")
+    sampled, seen = record["sampled_calls"], []
+    for call in sampled:
+        if type(call) is not dict or set(call) != {"call", "instructions", "multiplies", "products",
+                                                   "output_bytes_written_by", "reads_of_flash_taps"}:
+            raise EvidenceError(f"{name}: malformed sampled call")
+        number, instructions, multiplies, products, flash = (
+            typed({"type": "trace", **call}, n, int)
+            for n in ("call", "instructions", "multiplies", "products", "reads_of_flash_taps"))
+        seen.append(number)
+        # The length of the filter fixes the number; the library kernel has one padded tap.
+        if products != (0 if idle else (32 if implementation == "cmsis_q15" else 31) * block):
+            raise EvidenceError(f"{name}: call {number} computed {products} products")
+        if not products <= 2 * multiplies <= 2 * products or not 0 < multiplies + 1 <= instructions:
+            raise EvidenceError(f"{name}: call {number} has contradictory instruction counts")
+        if not same(call["output_bytes_written_by"], {kernel: size} if size else {}):
+            raise EvidenceError(f"{name}: call {number}: {kernel} did not store the output")
+        if (flash > 0) != ((timing["data"], implementation) == ("exp001", "c_f32")):
+            raise EvidenceError(f"{name}: call {number} read its taps from the wrong memory")
+    if len(set(seen)) != len(seen) or not {WARMUP, calls - 1} < set(seen) or not all(WARMUP <= c < calls for c in seen):
+        raise EvidenceError(f"{name}: the replayed calls do not cover the series")
+    return {"kernel": kernel, "calls": calls,
+            "sampled_calls": [{k: c[k] for k in ("call", "instructions", "multiplies", "products")} for c in sampled]}
+
+
+def check_durations(timings, core_hz):
+    """Refuse impossible times of a board and return the suspicious ones.
+
+    An unusual but possible time stays a valid measurement; it is only listed.
+    """
+    low, findings = {key: min(cycles) for key, (_, cycles) in timings.items()}, []
+    for (data, implementation, block), (_, cycles) in timings.items():
+        key, name = (data, implementation, block), f"{data}/{implementation}/block={block}"
+        if implementation != "empty":
+            per_cycle = 2 if implementation in FLOATS else 1
+            if per_cycle * low[key] < MULTIPLIES[implementation] * block:
+                raise EvidenceError(f"{name}: a call is too short for its multiplications")
+            # Both intervals have the same frame around the call; "exp001_ram" shares the one of "exp001".
+            if low[key] <= low[data.removesuffix("_ram"), "empty", block]:
+                raise EvidenceError(f"{name}: a filter call is not longer than the empty call")
+            if 2 * low[key] < INSTRUCTIONS[implementation] * block:
+                findings.append(f"{name}: shorter than two instructions per cycle allow for the examined builds")
+        expected = sum(cycles) / (core_hz / 1000)
+        if expected >= 5 and max(cycles) < low[key] + EXCEPTION_CYCLES:
+            findings.append(f"{name}: about {expected:.0f} SysTick interrupts expected, none visible")
+    for data, implementation in sorted({k[:2] for k in low if k[1] != "empty"}):
+        blocks = sorted(k[2] for k in low if k[:2] == (data, implementation))
+        for small, large in zip(blocks, blocks[1:]):
+            if low[data, implementation, large] <= low[data, implementation, small]:
+                findings.append(f"{data}/{implementation}: block {large} is not longer than block {small}")
+    for data, block in sorted({(k[0], k[2]) for k in low}):
+        equal = {}
+        for implementation in sorted(MULTIPLIES):
+            if (data, implementation, block) in low:
+                equal.setdefault(statistics.median(timings[data, implementation, block][1]), []).append(implementation)
+        findings += [f"{data}/block={block}: {' and '.join(names)} have the same median" for names in equal.values()
+                     if len(names) > 1]
+    return findings
 
 
 def timing_statistics(cycles, block, core_hz):
@@ -232,9 +367,13 @@ def unique(pairs):
     return dict(pairs)
 
 
+def no_number(text):
+    raise ValueError(f"the protocol has no number like {text}")
+
+
 def parse(line):
-    """One NDJSON record with a type, or ValueError."""
-    record = json.loads(line, object_pairs_hook=unique)
+    """One NDJSON record with a type, or ValueError. All numbers are integers."""
+    record = json.loads(line, object_pairs_hook=unique, parse_constant=no_number, parse_float=no_number)
     if type(record) is not dict or type(record.get("type")) is not str:
         raise ValueError("not a record with a type")
     return record
@@ -275,24 +414,31 @@ def split_frames(raw):
 
 def check_begin(begin):
     """Accept only a configuration that one of the programs can report."""
-    if (begin.get("experiment"), begin.get("protocol")) != (5, PROTOCOL):
+    if (typed(begin, "experiment", int), typed(begin, "protocol", int)) != (5, PROTOCOL):
         raise EvidenceError("unsupported experiment or protocol")
     platform, mode = typed(begin, "platform", str), typed(begin, "mode", str)
     if platform not in MODES:
         raise EvidenceError("unexpected platform")
     if mode not in MODES[platform]:
         raise EvidenceError(f"{platform} has no mode {mode}")
-    if typed(begin, "fixture_sha256", str) != vectors.digest(vectors.SNAPSHOT / "manifest.json"):
+    strict(begin, FIELDS[platform])
+    if begin["fixture_sha256"] != vectors.digest(vectors.SNAPSHOT / "manifest.json"):
         raise EvidenceError("fixture checksum mismatch")
-    typed(begin, "compiler", str)
-    if platform == HOST:
-        typed(begin, "sanitizers", bool)
-    elif "sanitizers" in begin:
-        raise EvidenceError(f"{platform} has no sanitizers")
+    if platform == EMULATOR and (begin["trace"] != TRACE or not re.fullmatch("[0-9a-f]{64}", begin["elf_sha256"])):
+        raise EvidenceError("the emulator record has no supported trace or names no image")
     if platform == BOARD:
-        typed(begin, "sequence", int)
+        if begin["reset_flags"] & ~RESET_FLAGS:
+            raise EvidenceError("reset_flags holds bits that the firmware masks")
+        if (begin["context_bytes"], begin["io_buffer_bytes"]) != buffer_sizes():
+            raise EvidenceError("the buffer sizes belong to another firmware")
         # Experiment 001 requires caches off. Record them here instead.
         experiment_001().clock_check({**begin, "scb_ccr": begin["scb_ccr"] & ~0x30000})
+
+
+def buffer_sizes():
+    """sizeof(fir_context) and of both benchmark buffers on Arm, see backend.h."""
+    padded, block = max(len(c["taps"]) for c in reference()[1].values()) + 1, max(BLOCKS)
+    return 4 * (1 + padded + block + 1 + padded + 4), 2 * 4 * block
 
 
 def read_frames(raw):
@@ -313,7 +459,7 @@ def read_frames(raw):
     if any(r["type"] == "mismatch" for r in [*lead, *(tail or [])]):
         raise EvidenceError("an incomplete frame of the capture holds a mismatch")
     for number, begin in enumerate([*(f[0] for f in frames), *(tail or [])[:1]]):
-        if begin != {**first, "sequence": first["sequence"] + number}:
+        if not same(begin, {**first, "sequence": (first["sequence"] + number) % 2**32}):
             raise EvidenceError("the frames do not come from one uninterrupted run")
     return frames
 
@@ -345,34 +491,41 @@ def examine(records):
     begin = records[0]
     manifest, cases = reference()
     platform, control = begin["platform"], begin["mode"] == "negative_control"
-    target = platform == BOARD
-    implementations = (CONTROL,) if control else (*PROFILE, *FLOATS)
+    target, benchmark = platform == BOARD, begin["mode"] == "benchmark"
+    implementations = (CONTROL,) if control else () if benchmark else (*PROFILE, *FLOATS)
     expected = {(i, c, b) for i in implementations for c in cases for b in BLOCKS}
     differs = {e["name"]: e["differs_from_half_away"]["half_up"] for e in manifest["cases"]}
-    checks, words, timings, mismatches, probes = {}, {}, {}, [], {}
-    for record in records[1:-1]:
+    checks, words, timings, traces, mismatches, probes = {}, {}, {}, {}, [], {}
+    for previous, record in zip(records, records[1:-1]):
         kind = record["type"]
         if kind == "check":
+            strict(record, FIELDS["check"], {"output_hex": str})
             key = record["implementation"], record["case"], record["block"]
             if key not in expected or key in checks:
                 raise EvidenceError(f"unexpected or duplicate check {key}")
-            if typed(record, "init", bool) is False or typed(record, "guards", bool) is False:
+            if not record["init"] or not record["guards"]:
                 raise EvidenceError(f"init or guard failure {key}")
-            checks[key] = pass_hashes(record), typed(record, "mismatches", int)
+            checks[key] = pass_hashes(record), record["mismatches"]
             if ("output_hex" in record) != (key[0] in FLOATS and key[2] == 64):
                 raise EvidenceError(f"float output missing or unexpected {key}")
             if "output_hex" in record:
-                words[key[:2]] = typed(record, "output_hex", str)
+                words[key[:2]] = record["output_hex"]
         elif kind == "timing" and platform != HOST and not control:
             timing, cycles = check_timing(record)
             key = timing["data"], timing["implementation"], timing["block"]
             if key in timings:
                 raise EvidenceError(f"duplicate timing {key}")
             timings[key] = timing, cycles
+        elif kind == "trace" and platform == EMULATOR and previous["type"] == "timing":
+            traces[key] = check_trace(record, *timings[key])
+        elif kind == "mismatch" and not control:
+            raise EvidenceError("the program reported a mismatch: " +
+                                "/".join(str(record.get(n)) for n in ("implementation", "case", "block", "sample")))
         elif kind == "mismatch":
+            check_mismatch(record, cases)
             mismatches.append(record)
-        elif kind in ("cmsis_odd_taps", "cmsis_smlald") and kind not in probes and not control:
-            probes[kind] = record
+        elif kind in ("cmsis_odd_taps", "cmsis_smlald") and kind not in probes and not control and not benchmark:
+            probes[kind] = strict(record, FIELDS[kind])
         else:
             raise EvidenceError(f"unexpected record {kind}")
     if set(checks) != expected:
@@ -398,41 +551,78 @@ def examine(records):
     explained = PASSES * len(BLOCKS) * sum(d > 0 for d in differs.values()) if control else 0
     if len(mismatches) != explained:
         raise EvidenceError(f"{len(mismatches)} mismatch explanations, expected {explained}")
-    if records[-1].get("pass") is not True:
+    if not strict(records[-1], FIELDS["end"])["pass"]:
         raise EvidenceError("program reported failure")
     outputs = sum(len(c["x"]) for c in cases.values())
     result = {"status": "PASS", "mode": begin["mode"],
               "evidence_level": "TARGET" if target else "HOST", "configuration": begin,
+              "evidence": evidence(platform, begin["mode"]),
               "cases": len(cases), "outputs_per_stream": outputs, "blocks": list(BLOCKS), "passes": PASSES,
               "streams": PASSES * len(checks), "implementations": {}}
     if control:
         result["implementations"][CONTROL] = {"mismatches_per_stream": sum(differs.values()),
                                               "first_mismatch_example": mismatches[0]}
         return result
-    for name, profile in PROFILE.items():
+    for name, profile in PROFILE.items() if not benchmark else ():
         result["implementations"][name] = {"profile": profile, "mismatches": 0}
-    for name in FLOATS:
+    for name in FLOATS if not benchmark else ():
         errors = [float_errors(c, words[name, c]) for c in cases]
         result["implementations"][name] = {"profile": "float32", "max_abs_error": max(e[0] for e in errors),
                                            "max_fraction_of_bound": max(e[1] for e in errors)}
-    result.update(check_probes(probes, begin, cases["random_lowpass"]))
+    if not benchmark:
+        result.update(check_probes(probes, begin, cases["random_lowpass"]))
     if platform != HOST:
         if set(timings) != timing_keys():
             raise EvidenceError("incomplete timing set")
         # The timed outputs are checked on the emulator too; its cycles mean nothing.
         result["benchmark"] = {"series": len(timings), "calls_per_series": WARMUP + REPETITIONS,
                                "outputs_recomputed": True}
+    if platform == EMULATOR:
+        if set(traces) != set(timings):
+            raise EvidenceError("a timed series has no trace")
+        filters = sum(k[1] != "empty" for k in traces)
+        result["execution"] = {
+            "measured_kernel_calls": filters * REPETITIONS, "warm_up_kernel_calls": filters * WARMUP,
+            "empty_calls": (len(traces) - filters) * (WARMUP + REPETITIONS),
+            "counter_reads": 2 * len(traces) * (WARMUP + REPETITIONS),
+            "series": [{"data": k[0], "implementation": k[1], "block": k[2], **t} for k, t in traces.items()]}
     if target:
-        for (data, implementation, block), (_, cycles) in timings.items():
-            # At most one multiply instruction completes per cycle, and SMLALD
-            # holds two products. A call below that bound did not run the filter,
-            # even if its output is right.
-            if implementation != "empty" and 2 * min(cycles) < len(cases["random_lowpass"]["taps"]) * block:
-                raise EvidenceError(f"{data}/{implementation}/block={block}: a call is too short for the arithmetic")
+        findings = check_durations(timings, begin["core_hz"])
+        result["plausibility"] = {"status": "SUSPICIOUS" if findings else "ORDINARY", "findings": findings}
         result["caches"] = {"instruction": bool(begin["scb_ccr"] & 1 << 17),
                             "data": bool(begin["scb_ccr"] & 1 << 16)}
         result["timings"] = [{**t, **timing_statistics(c, t["block"], begin["core_hz"])} for t, c in timings.values()]
     return result
+
+
+def evidence(platform, mode):
+    """What a PASS of this record supports, and what it does not."""
+    timed = platform != HOST and mode != "negative_control"
+    return {
+        "numerical_result": "not part of this mode" if mode == "benchmark" else "all outputs recomputed on the PC",
+        "output_in_memory": "hash over the output of every timed call" if timed else "no timed calls",
+        "kernel_execution": "entry of every timed call traced; arithmetic observed in the sampled calls only"
+                            if platform == EMULATOR else "not observed; a lower limit of the duration only"
+                            if platform == BOARD else "no timed calls",
+        "timed_interval": "counter reads, call and reported time matched for every call" if platform == EMULATOR else
+                          "not observed" if timed else "no timed calls",
+        "performance": "measured on the board" if platform == BOARD else "not measured"}
+
+
+def check_mismatch(record, cases):
+    """Recompute an explained mismatch of the negative control."""
+    strict(record, FIELDS["mismatch"])
+    case, n = cases.get(record["case"]), record["sample"]
+    if case is None or record["implementation"] != CONTROL or record["block"] not in BLOCKS or n >= len(case["x"]):
+        raise EvidenceError("a mismatch explanation names an unknown output")
+    first = next(i for i, (a, b) in enumerate(zip(case["half_up"], case["half_away"])) if a != b)
+    high, low = (record["acc_e9"] + [0, 0])[:2]
+    wanted = {"type": "mismatch", "implementation": CONTROL, "case": record["case"], "block": record["block"],
+              "sample": first, "acc_e9": record["acc_e9"], "expected": case["half_away"][n], "actual": case["half_up"][n],
+              "error_lsb": abs(case["half_up"][n] - case["half_away"][n]), "taps": case["taps"],
+              "window": [case["x"][n - k] if k <= n else 0 for k in range(len(case["taps"]))]}
+    if not same(record, wanted) or len(record["acc_e9"]) != 2 or high * 10**9 + low != case["acc"][n]:
+        raise EvidenceError(f"the explanation of {record['case']} sample {n} does not follow from the vectors")
 
 
 def check_probes(probes, begin, case):
@@ -474,6 +664,7 @@ class Attempt(NamedTuple):
     exit_code: int | None = None
     problem: str | None = None
     interrupted: bool = False
+    frames: tuple | list = ()  # arrival times of the complete frames of a capture
 
 
 def run_program(command, timeout=300):
@@ -492,10 +683,10 @@ def run_program(command, timeout=300):
     return Attempt(done.stdout.replace(b"\r\n", b"\n"), done.stderr, code, problem, abnormal)
 
 
-def judge(attempt, mode="checks", source="input"):
+def judge(attempt, mode="checks", source="input", examine_raw=None):
     """Turn an attempt into a summary. Valid output never hides a failed process."""
     try:
-        result, status, reason = analyze(attempt.raw, mode, source), "PASS", None
+        result, status, reason = examine_raw(attempt.raw) if examine_raw else analyze(attempt.raw, mode, source), "PASS", None
     except IncompleteEvidence as error:
         status, reason = "INCOMPLETE", str(error)
     except EvidenceError as error:
@@ -549,23 +740,25 @@ def verify(output, mode="checks"):
 
 
 def capture(port, seconds):
-    """Read until the first complete frame or the deadline; keep partial data."""
+    """Read until the first complete frame or the deadline; keep partial data and arrival times."""
     import serial
     raw, deadline, problem = bytearray(), time.monotonic() + seconds, None
-    parsed, inside = 0, False
+    parsed, begin = 0, None
     try:
         with serial.Serial(port, 115200, timeout=0.5) as stream:
             while time.monotonic() < deadline:
                 raw += stream.read(stream.in_waiting or 1)
                 while (end := raw.find(b"\n", parsed)) >= 0:
                     try:
-                        kind = parse(bytes(raw[parsed:end]))["type"]
+                        found = parse(bytes(raw[parsed:end]))
                     except ValueError:
-                        kind = None  # judged later, together with the whole record
+                        found = {"type": None}  # judged later, together with the whole record
                     parsed = end + 1
-                    if inside and kind == "end":
-                        return Attempt(bytes(raw))
-                    inside = inside or kind == "begin"
+                    if begin and found["type"] == "end":
+                        mark = {"sequence": begin[0], "begin": begin[1], "end": time.time(), "bytes": parsed - begin[2]}
+                        return Attempt(bytes(raw), frames=[mark])
+                    if found["type"] == "begin" and not begin:
+                        begin = found.get("sequence"), time.time(), parsed
     except (serial.SerialException, KeyboardInterrupt) as error:
         problem = f"capture interrupted: {error!r}"
     return Attempt(bytes(raw), problem=problem, interrupted=problem is not None)
@@ -580,10 +773,14 @@ def main():
     source.add_argument("--verify", action="store_true", help="recheck summary.json against raw.ndjson in --output")
     parser.add_argument("--negative-control", action="store_true",
                         help="expect the record of the deliberately wrong kernel; only the host program has one")
+    parser.add_argument("--benchmark-only", action="store_true",
+                        help="expect an emulator record of the same option, without the numeric checks")
     parser.add_argument("--seconds", type=float, default=300, help="limit for --run and --port")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    mode = "negative_control" if args.negative_control else "checks"
+    if args.negative_control and args.benchmark_only:
+        parser.error("choose one mode")
+    mode = "negative_control" if args.negative_control else "benchmark" if args.benchmark_only else "checks"
     source = "run" if args.run else "input" if args.input else "port"
     if args.verify:
         try:
@@ -613,8 +810,12 @@ def main():
     if result["status"] != "PASS":
         print(f"{result['status']}: {result['reason']}")
     else:
-        print(f"{result['evidence_level']} {result['mode']} PASS: {result['streams']} streams, "
-              f"{result['outputs_per_stream']} outputs each, {result['configuration']['compiler']}")
+        done = f"{result['streams']} streams, {result['outputs_per_stream']} outputs each"
+        if "execution" in result:
+            done += f", {result['execution']['measured_kernel_calls']} measured kernel calls traced"
+        print(f"{result['evidence_level']} {result['mode']} PASS: {done}, {result['configuration']['compiler']}")
+        for finding in result.get("plausibility", {}).get("findings", ()):
+            print(f"SUSPICIOUS: {finding}")
     raise SystemExit(EXIT_CODE[result["status"]])
 
 

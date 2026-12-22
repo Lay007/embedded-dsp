@@ -37,6 +37,49 @@ def remove(raw, match):
     return b"".join(kept)
 
 
+def dump(records):
+    return b"".join(json.dumps(r, separators=(",", ":")).encode() + b"\n" for r in records)
+
+
+def board_cycles(implementation, block, call=0):
+    """Made-up but ordinary times: every 97th call contains a SysTick."""
+    per_sample = {"empty": 0, "c_f32": 300, "cmsis_f32": 200, "c_q15": 280, "dual_q15": 250, "cmsis_q15": 110}
+    return 100 + per_sample[implementation] * block + 90 * (call % 97 == 0)
+
+
+def timing_record(data, implementation, block):
+    return {"type": "timing", "data": data, "implementation": implementation, "block": block, "warmup": 8, "taps": 31,
+            "output_fnv1a": analyze.timed_hash(data, implementation, block)[0],
+            "cycles": [board_cycles(implementation, block, r) for r in range(1000)]}
+
+
+def trace_record(data, implementation, block):
+    """What trace_m7.py writes for a series in which every call did its work."""
+    idle, kernel = implementation == "empty", analyze.KERNELS[implementation]
+    size = 0 if idle else block * (2 if implementation in analyze.PROFILE else 4)
+    products = 0 if idle else (32 if implementation == "cmsis_q15" else 31) * block
+    call = {"instructions": 10 + 2 * products, "multiplies": products, "products": products,
+            "output_bytes_written_by": {kernel: size} if size else {},
+            "reads_of_flash_taps": 31 * block if (data, implementation) == ("exp001", "c_f32") else 0}
+    return {"type": "trace", "intervals": [[1008, ["read", kernel, "read"]]], "after_last_interval": [],
+            "arguments": [[1008, ["context", "input", "output", block]]],
+            "elapsed": timing_record(data, implementation, block)["cycles"],
+            "output_changes": [[1000, [0, size] if size else []]],
+            "sampled_calls": [{"call": c, **call} for c in (8, 1007, 300, 700)]}
+
+
+def benchmark_record(change=lambda key, trace: None):
+    """An emulator frame without the numeric checks."""
+    begin = {"type": "begin", "experiment": 5, "protocol": 3, "platform": "unicorn-cortex-m7", "mode": "benchmark",
+             "compiler": "none", "fixture_sha256": vectors.digest(vectors.SNAPSHOT / "manifest.json"), "trace": 1,
+             "elf_sha256": "0" * 64}
+    records = [begin]
+    for key in sorted(analyze.timing_keys()):
+        records += [timing_record(*key), trace_record(*key)]
+        change(key, records[-1])
+    return dump([*records, {"type": "end", "pass": True}])
+
+
 class VectorTest(unittest.TestCase):
     def test_lock_and_independent_recomputation(self):
         vectors.check()
@@ -59,11 +102,6 @@ class VectorTest(unittest.TestCase):
 
 class TimingTest(unittest.TestCase):
     """Benchmark records come from Arm images; these run on any host."""
-
-    def timing(self, data="q15_taps", implementation="c_q15", block=16):
-        return {"type": "timing", "data": data, "implementation": implementation, "block": block, "warmup": 8,
-                "taps": 31, "output_fnv1a": analyze.timed_hash(data, implementation, block)[0],
-                "cycles": [100 + i for i in range(1000)]}
 
     def test_hash_matches_a_plain_simulation(self):
         # Every call is filtered separately, without the settled-output shortcut.
@@ -102,12 +140,14 @@ class TimingTest(unittest.TestCase):
     def test_accepts_valid_and_rejects_altered_records(self):
         for data, implementation, block in (("q15_taps", "c_q15", 16), ("q15_taps", "cmsis_f32", 32),
                                             ("exp001", "c_f32", 64), ("exp001_ram", "c_f32", 16), ("exp001", "empty", 16)):
-            good = self.timing(data, implementation, block)
+            good = timing_record(data, implementation, block)
             analyze.check_timing(good)
             for change in ({"output_fnv1a": "00000000"}, {"output_fnv1a": int(good["output_fnv1a"], 16)},
                            {"cycles": good["cycles"][1:]}, {"warmup": 7},
                            {"cycles": [0] + good["cycles"][1:]}, {"cycles": [1.5] + good["cycles"][1:]},
-                           {"taps": 32}, {"block": 17}, {"data": "other"}):
+                           {"taps": 32}, {"block": 17}, {"data": "other"}, {"block": float(block)}, {"note": 1},
+                           {"cycles": [True] + good["cycles"][1:]}, {"cycles": [-5] + good["cycles"][1:]},
+                           {"cycles": [2**32] + good["cycles"][1:]}, {"cycles": good["cycles"] + [100]}):
                 with self.assertRaises(ValueError, msg=str(change)[:40]):
                     analyze.check_timing({**good, **change})
 
@@ -123,6 +163,104 @@ class TimingTest(unittest.TestCase):
         self.assertEqual(stats["median_of_first_101"], 950)
         self.assertEqual(stats["budget_cycles_at_48_khz"], 72_000)
         self.assertAlmostEqual(stats["observed_deadline_margin"], 1 - 1000 / 72_000)
+
+
+class TraceTest(unittest.TestCase):
+    """D11: the emulator has to have seen the right kernel inside every timed interval."""
+
+    def refuses(self, reason, change, where=("q15_taps", "c_q15", 32)):
+        raw = benchmark_record(lambda key, trace: change(trace) if key == where else None)
+        with self.assertRaisesRegex(analyze.EvidenceError, reason):
+            analyze.analyze(raw, "benchmark")
+
+    def test_accepts_a_complete_trace(self):
+        result = analyze.analyze(benchmark_record(), "benchmark")
+        self.assertEqual({k: v for k, v in result["execution"].items() if k != "series"},
+                         {"measured_kernel_calls": 34_000, "warm_up_kernel_calls": 272, "empty_calls": 8_064,
+                          "counter_reads": 84_672})
+        self.assertEqual((result["evidence_level"], result["evidence"]["performance"]), ("HOST", "not measured"))
+        with self.assertRaises(analyze.EvidenceError):
+            analyze.analyze(benchmark_record())  # never a substitute for the numeric checks
+
+    def test_refuses_other_calls(self):
+        good, other = ["read", "fir_q15_process", "read"], ["read", "fir_q15_process_dual", "read"]
+        for intervals in ([[8, good], [1000, ["read", "read"]]], [[1008, other]], [[1007, good]], [[1009, good]],
+                          [[500, good], [1, other], [507, good]], [[1007, good], [1, ["read", "read"]]], [], None,
+                          [[1008, ["read", "fir_q15_process", "fir_q15_process", "read"]]],
+                          [[1008, ["fir_q15_process", "read", "read"]]], [[1008, ["read", "fir_q15_process"]]]):
+            with self.subTest(intervals):
+                self.refuses("." if intervals is None else "exactly one call of fir_q15_process", lambda t: t.update(intervals=intervals))
+        self.refuses("after the last", lambda t: t.update(after_last_interval=["fir_q15_process"]))
+        self.refuses("exactly one call of empty_process", lambda t: t.update(intervals=[[1008, good]]), ("exp001", "empty", 16))
+
+    def test_refuses_other_arguments_times_and_outputs(self):
+        self.refuses("another length", lambda t: t.update(arguments=[[1008, ["context", "input", "output", 16]]]))
+        self.refuses("other buffers", lambda t: t.update(arguments=[[1008, ["context", "input", "0x20000100", 32]]]))
+        self.refuses("does not belong", lambda t: t["elapsed"].__setitem__(999, 1))
+        self.refuses("does not belong", lambda t: t["elapsed"].reverse())
+        for changes in ([[1000, []]], [[999, [0, 64]], [1, []]], [[1000, [0, 62]]], [[1000, [0, 128]]]):
+            self.refuses("exactly its output block", lambda t: t.update(output_changes=changes))
+        for change in ({"products": 31 * 32 - 1}, {"products": 31 * 32 + 1}, {"instructions": 0}, {"instructions": 900},
+                       {"multiplies": 0}, {"multiplies": 495}, {"multiplies": 993}, {"multiplies": "x"}, {"output_bytes_written_by": {"memcpy": 64}},
+                       {"output_bytes_written_by": {"fir_q15_process": 62, "memcpy": 2}}, {"output_bytes_written_by": {}},
+                       {"reads_of_flash_taps": 1}, {"call": 1008}, {"call": 7}, {"call": 300}, {"call": True}, {"products": 1e4},
+                       {"note": 1}):
+            with self.subTest(change):
+                self.refuses(".", lambda t: t["sampled_calls"][1].update(change))
+        self.refuses("do not cover", lambda t: t["sampled_calls"].pop(0))
+        self.refuses("wrong memory", lambda t: t["sampled_calls"][0].update(reads_of_flash_taps=0), ("exp001", "c_f32", 16))
+        self.refuses("wrong memory", lambda t: t["sampled_calls"][0].update(reads_of_flash_taps=9), ("exp001_ram", "c_f32", 16))
+
+    def test_every_series_needs_its_own_trace(self):
+        lines = benchmark_record().splitlines(keepends=True)
+        for altered in (lines[:2] + lines[3:], lines[:3] + lines[2:], lines[:1] + [lines[2], lines[1]] + lines[3:],
+                        [line for line in lines if b'"trace","intervals"' not in line],
+                        [lines[0].replace(b'"trace":1', b'"trace":2')] + lines[1:],
+                        [lines[0].replace(b'"trace":1,', b"")] + lines[1:]):
+            with self.assertRaises(analyze.EvidenceError):
+                analyze.analyze(b"".join(altered), "benchmark")
+        # Two series of the same kernel and block cannot change places.
+        with self.assertRaises(analyze.EvidenceError):
+            analyze.analyze(b"".join(lines[:1] + [lines[1], lines[4]] + [lines[3], lines[2]] + lines[5:]), "benchmark")
+
+
+class DurationTest(unittest.TestCase):
+    """D12: impossible times fail, suspicious ones are listed, unusual ones stay valid."""
+
+    def findings(self, change=lambda key, cycles: cycles):
+        timings = {}
+        for key in analyze.timing_keys():
+            record = timing_record(*key)
+            timings[key] = record, change(key, record["cycles"])
+        return analyze.check_durations(timings, 216_000_000)
+
+    def test_ordinary_and_unusual(self):
+        self.assertEqual(self.findings(), [])
+        # Ten times slower, an outlier and different SysTick costs are possible.
+        self.assertEqual(self.findings(lambda k, c: [10 * v for v in c]), [])
+        self.assertEqual(self.findings(lambda k, c: [c[0] + 100_000] + c[1:]), [])
+
+    def test_impossible(self):
+        for implementation, limit in (("c_f32", 496), ("cmsis_f32", 496), ("c_q15", 992), ("dual_q15", 512), ("cmsis_q15", 512)):
+            where = "q15_taps", implementation, 32
+            self.findings(lambda k, c: [limit] + c[1:] if k == where else c)
+            with self.assertRaisesRegex(analyze.EvidenceError, "too short"):
+                self.findings(lambda k, c: [limit - 1] + c[1:] if k == where else c)
+        # The reviewed record: every call at the lower limit, the empty one too.
+        with self.assertRaisesRegex(analyze.EvidenceError, "not longer than the empty call"):
+            self.findings(lambda k, c: [31 * k[2]] * 1000)
+        with self.assertRaisesRegex(analyze.EvidenceError, "not longer than the empty call"):
+            self.findings(lambda k, c: [31 * 64] * 1000 if k[0] == "exp001" and k[1] == "empty" else [31 * 64] * 1000
+                          if k == ("exp001_ram", "c_f32", 64) else c)
+
+    def test_suspicious(self):
+        where = "q15_taps", "cmsis_q15", 256
+        for change, text in ((lambda k, c: [4096] * 1000 if k == where else c, "two instructions per cycle"),
+                             (lambda k, c: [max(c) - 90] * 1000 if k == where else c, "none visible"),
+                             (lambda k, c: [v + 90_000 for v in c] if k == ("q15_taps", "cmsis_q15", 128) else c, "not longer than block"),
+                             (lambda k, c: [board_cycles("c_q15", 64, r) for r in range(1000)]
+                              if k == ("q15_taps", "dual_q15", 64) else c, "same median")):
+            self.assertTrue(any(text in f for f in self.findings(change)), text)
 
 
 class BaselineTest(unittest.TestCase):
@@ -290,7 +428,8 @@ class EvidenceTest(unittest.TestCase):
     def test_emulator_record_needs_probes_and_timings(self):
         # A host record relabelled as Cortex-M7 lacks both.
         self.rejects({"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
-        raw = edit(self.raw, {"type": "begin"}, lambda r: (r.update(platform="unicorn-cortex-m7"), r.pop("sanitizers")))
+        raw = edit(self.raw, {"type": "begin"}, lambda r: (r.update(platform="unicorn-cortex-m7", trace=1, elf_sha256="0" * 64),
+                                                                r.pop("sanitizers")))
         raw = edit(raw, {"type": "cmsis_odd_taps"}, lambda r: r.update(status=-1, mismatches=0, equal_without_h0=0))
         if json.loads(self.raw.splitlines()[0])["sanitizers"]:
             self.assertIn("cmsis_smlald", str(self.refuses(raw)))
@@ -307,36 +446,41 @@ class EvidenceTest(unittest.TestCase):
         begin.update(platform="NUCLEO-F767ZI", sequence=4, clock_ok=True, core_hz=216_000_000, rcc_cr=1 << 25 | 2,
                      rcc_pllcfgr=9 << 24 | 432 << 6 | 16, rcc_cfgr=4 << 13 | 5 << 10 | 2 << 2, flash_acr=7,
                      pwr_cr1=0x3C000, pwr_csr1=0x34000, scb_ccr=0, scb_cpacr=0xF00000, primask=0,
-                     systick_ctrl=7, systick_load=215_999, dwt_ctrl=1)
+                     systick_ctrl=7, systick_load=215_999, dwt_ctrl=1, reset_flags=1 << 26, context_bytes=2072,
+                     io_buffer_bytes=2048)
         probes = [{"type": "cmsis_odd_taps", "taps": 31, "status": -1, "samples": 330, "mismatches": 0,
                    "equal_without_h0": 0}, {"type": "cmsis_smlald", "high": 0, "low": 2**31}]
-        timings = [{"type": "timing", "data": d, "implementation": i, "block": b, "warmup": 8, "taps": 31,
-                    "output_fnv1a": analyze.timed_hash(d, i, b)[0], "cycles": [50 * b] * 1000}
-                   for d, i, b in sorted(analyze.timing_keys())]
-        return b"".join(json.dumps(r, separators=(",", ":")).encode() + b"\n"
-                        for r in [begin, *checks, *probes, *timings, end])
+        return dump([begin, *checks, *probes, *(timing_record(*key) for key in sorted(analyze.timing_keys())), end])
+
+    def emulator_record(self):
+        """The same numbers as an emulator reports them, with traces."""
+        records = []
+        for r in map(json.loads, self.board_record().splitlines()):
+            if r["type"] == "begin":
+                r = {**{k: r[k] for k in ("type", *analyze.BEGIN)}, "platform": analyze.EMULATOR, "trace": 1, "elf_sha256": "0" * 64}
+            records.append(r)
+            if r["type"] == "timing":
+                records.append(trace_record(r["data"], r["implementation"], r["block"]))
+        return dump(records)
 
     def test_board_record_end_to_end(self):
         raw = self.board_record()
         result = analyze.analyze(raw, source="port")
         self.assertEqual((result["status"], result["evidence_level"]), ("PASS", "TARGET"))
         self.assertEqual(result["caches"], {"instruction": False, "data": False})
-        with tempfile.TemporaryDirectory() as temporary:
-            (Path(temporary) / "summary.json").write_text(json.dumps(result))
-            experiment, medians = baseline.medians(Path(temporary))
-        self.assertEqual((experiment, medians["cmsis", 64]), (5, (3200, 3200)))
+        self.assertEqual(result["plausibility"], {"status": "ORDINARY", "findings": []})
         self.assertEqual(len(result["timings"]), 42)
-        self.assertAlmostEqual(result["timings"][0]["observed_deadline_margin"], 1 - 50 / 4500)
+        self.assertAlmostEqual(result["timings"][0]["observed_deadline_margin"], 1 - 4990 / 72_000)
         cached = analyze.analyze(edit(raw, {"type": "begin"}, lambda r: r.update(scb_ccr=0x30000)))
         self.assertEqual(cached["caches"], {"instruction": True, "data": True})
         self.refuses(remove(raw, {"type": "timing", "data": "exp001", "implementation": "c_f32", "block": 64}))
         self.refuses(edit(raw, {"type": "timing"}, lambda r: r.update(output_fnv1a="00000000")))
         self.refuses(edit(raw, {"type": "begin"}, lambda r: r.update(core_hz=200_000_000)))
         self.refuses(raw[:-30], analyze.IncompleteEvidence)
-        # One call too short for 31 * 64 products cannot have run the filter.
+        # One call too short for 31 * 64 products in pairs cannot have run the filter.
         short = {"type": "timing", "data": "q15_taps", "implementation": "dual_q15", "block": 64}
-        self.assertIn("too short", str(self.refuses(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 991)))))
-        analyze.analyze(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 992)))
+        self.assertIn("too short", str(self.refuses(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 1023)))))
+        analyze.analyze(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 1024)))
 
     def test_frames_of_a_board_capture(self):
         """D8: the capture is judged by its records, not by their formatting."""
@@ -418,7 +562,7 @@ class EvidenceTest(unittest.TestCase):
     def test_only_existing_combinations_of_program_and_mode(self):
         """D9: a board record with mode negative_control passed without any timing."""
         board = self.board_record()
-        emulator = edit(board, {"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
+        emulator = self.emulator_record()
         self.assertEqual(analyze.analyze(emulator)["evidence_level"], "HOST")
         for raw in (board, emulator):
             other = edit(raw, {"type": "begin"}, lambda r: r.update(mode="negative_control"))
@@ -445,7 +589,6 @@ class EvidenceTest(unittest.TestCase):
                     with self.assertRaisesRegex(analyze.EvidenceError, "cannot come from"):
                         analyze.analyze(raw, source=source)
 
-    @unittest.expectedFailure
     def test_values_that_the_firmware_cannot_print(self):
         """D12: a negative sequence, a text in a register and true instead of 1 were accepted."""
         raw = self.board_record()
@@ -457,12 +600,51 @@ class EvidenceTest(unittest.TestCase):
             self.refuses(b"".join(json.dumps({**r, "block": True} if r["type"] == "check" and r["block"] == 1 else r).encode()
                                   + b"\n" for r in lines))
 
-    @unittest.expectedFailure
-    def test_filters_as_fast_as_the_empty_call(self):
-        """D12: every call at the lower limit passed, although the empty call took as long."""
-        lines = [json.loads(line) for line in self.board_record().splitlines()]
-        self.refuses(b"".join(json.dumps({**r, "cycles": [31 * r["block"] // 2] * 1000} if r["type"] == "timing" else r).encode()
-                              + b"\n" for r in lines))
+    def test_every_field_is_checked(self):
+        """D12: for each record type, each field may only hold what the program can print."""
+        frames = [[json.loads(line) for line in raw.splitlines()] for raw in
+                  (self.raw, self.board_record(), benchmark_record())]
+        for frame in frames:
+            analyze.check_begin(frame[0])
+            for kind in sorted({r["type"] for r in frame}):
+                index = next(i for i, r in enumerate(frame) if r["type"] == kind)
+                good = frame[index]
+                for name, value in good.items():
+                    others = [None, [], {}, "bad", -1.5, float(value) if type(value) is int else 1]
+                    if type(value) is int:
+                        others += [str(value), 2**32, -2**31 - 1, True, False] + [-1] * (name != "status")
+                    for other in others:
+                        # split_frames() finds begin and end by their type; the compiler is free text.
+                        if type(other) is type(value) and other == value or \
+                                type(other) is str and (name == "compiler" or name == "type" and kind in ("begin", "end")):
+                            continue
+                        with self.subTest((frame[0]["platform"], kind, name, other)), self.assertRaises(analyze.EvidenceError):
+                            self.check_altered(frame, index, {**good, name: other})
+                    with self.subTest((kind, name, "missing")), self.assertRaises(analyze.EvidenceError):
+                        self.check_altered(frame, index, {k: v for k, v in good.items() if k != name})
+                with self.subTest((kind, "added")), self.assertRaises(analyze.EvidenceError):
+                    self.check_altered(frame, index, {**good, "note": 1})
+
+    def check_altered(self, frame, index, record):
+        """The path of analyze() after parsing, for one replaced record."""
+        try:
+            if type(record.get("type")) is not str:
+                raise analyze.EvidenceError("refused by parse()")
+            if index == 0:
+                return analyze.check_begin(record)
+            analyze.examine([*frame[:index], record, *frame[index + 1:]])
+        except (KeyError, TypeError, AttributeError, IndexError, ValueError) as error:
+            raise analyze.EvidenceError(str(error)) from error
+
+    def test_numbers_and_fields_that_json_would_accept(self):
+        raw = self.board_record()
+        for old, new in ((b'"block":1,', b'"block":true,'), (b'"block":1,', b'"block":1.0,'), (b'"sequence":4', b'"sequence":NaN'),
+                         (b'"sequence":4', b'"sequence":Infinity'), (b'"sequence":4', b'"sequence":4,"sequence":4'),
+                         (b'"sequence":4', b'"sequence":4e0'), (b'"cycles":[', b'"cycles":[-Infinity,')):
+            with self.subTest(new):
+                self.assertIn(old, raw)
+                self.refuses(raw.replace(old, new))
+                self.refuses(raw.replace(old, new, 1))
 
     def test_truncated_record_is_incomplete_not_failed(self):
         for size in (0, 1, len(self.raw) // 2, len(self.raw) - 1):

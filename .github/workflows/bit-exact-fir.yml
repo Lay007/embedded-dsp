@@ -79,7 +79,12 @@ jobs:
           cmake --build "$EXP/build/emulation"
           python "$EXP/scripts/emulate_m7.py" "$EXP/build/emulation/exp005_fir.elf" "$EXP/build/emulation/raw.ndjson"
           python "$EXP/scripts/analyze.py" --input "$EXP/build/emulation/raw.ndjson" --output "$EXP/build/emulation/checks"
-      - name: Check that firmware without the measured calls is rejected
+      - name: Trace the benchmark of the unmodified 216 MHz board image
+        run: |
+          out="$EXP/build/target-216"
+          python "$EXP/scripts/emulate_m7.py" "$out/exp005_fir.elf" "$out/raw.ndjson" --benchmark-only
+          python "$EXP/scripts/analyze.py" --input "$out/raw.ndjson" --benchmark-only --output "$out/trace"
+      - name: Check that firmware which does not run the declared kernels is rejected
         run: |
           deps="$PWD/$EXP/build/emulation/_deps"
           python "$EXP/scripts/firmware_mutation.py" \
