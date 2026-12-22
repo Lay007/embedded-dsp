@@ -1,6 +1,6 @@
 # Same FIR, Different Numbers: Bit-Exact DSP Across C++, STM32 and FPGA
 
-[Русский](report_RU.md) · [Guide](README.md) · [Numeric contract](numeric_contract.md) · [Status](status.md)
+[Русский](report_RU.md) · [Guide](README.md) · [Numeric contract](numeric_contract.md) · [Status](status.md) · [Board plan](hardware_plan.md)
 
 ## Summary
 
@@ -19,12 +19,33 @@
 | Five C kernels, 4,400 streams per run: GCC 13.3, Clang 22.1, MSVC, ASan/UBSan | HOST | PASS |
 | Same suite as Cortex-M7 instructions, GCC 13.2 and ST GCC 15.3 images | HOST, emulated | PASS |
 | RTL, Icarus 12.0, all rounding rules: 249,408 outputs | RTL simulation | PASS |
-| RTL, Verilator 5.020 and Vivado XSim 2020.1: 86,868 outputs each | RTL simulation | PASS |
+| RTL, Vivado XSim 2020.1: 249,408 outputs; Verilator 5.020: 86,868 | RTL simulation | PASS |
+| RTL with a randomized scoreboard: 260,025 outputs, 2,578 resets with samples in flight, 4,945 during a stall | RTL simulation | PASS |
+| Benchmark code as Cortex-M7 instructions: 42 series, checksum of every timed output recomputed | HOST, emulated | PASS |
+| Injected defects: 14 of 14 in C and tooling, 5 of 5 in C++, 9 of 9 in RTL | HOST and RTL simulation | detected |
 | 18 routed variants on xc7z020clg400-2 | post-route, out of context | 15 meet setup at 10 ns |
 | Firmware on STM32F767ZI | TARGET | NOT RUN |
 | RTL on an FPGA board | TARGET | NOT RUN |
 
 RTL counts include four handshake patterns per case. [Summaries](results/), RTL reports in zynq-sdr-course under `reports/fpga/fir-q15-stream*`.
+
+## Independent review
+
+An external review of the first published revision returned **FIX** with five findings. All five were reproduced before any change.
+
+| Finding | Reproduction | Correction |
+| --- | --- | --- |
+| The analyzer ignored the exit code | A program with valid output and exit code 7 was reported as PASS | The process result is part of the verdict |
+| Two pass hashes were not required | Records with one or three equal hashes were accepted | Exactly two equal, well-formed hashes |
+| An old PASS summary survived a later failure | A truncated second run left `summary.json` with PASS | `INCOMPLETE` first, atomic replacement, SHA-256 of the raw record |
+| The benchmark read float and int16_t outputs through `uint32_t *` | Undefined by C11 6.5p7. A small example returns stale data with GCC and Clang at `-O2`; UBSan is silent | `memcpy`, including short tails |
+| Exact 32767 was counted as saturated | Nearest rounding clips only from 32767.5 | Counts from the unclipped rounded value, per profile and side |
+
+The stale read did not happen in the reviewed 216 MHz image: its disassembly loads every word after the kernel call. The saturation error changed no saved number, because the recordings do not reach the limits.
+
+The same check found more gaps: flags given as strings were accepted, CMSIS probes could be missing, and data after the first frame was ignored. The RTL runner also kept an old PASS after a failure. The old checksum XORed equal blocks an even number of times, so most of the timed outputs cancelled. The Experiment 001 C kernel read its taps from Flash and this firmware from RAM; the [board plan](hardware_plan.md) now separates that factor.
+
+One new test was weak itself. The first version of the aliasing test passed with the defect put back, and only the [mutation run](results/mutation.json) showed it.
 
 ## Which differences were found
 
@@ -69,7 +90,35 @@ Mean error in LSB for 262,144 random samples (standard error about 0.0006):
 
 If the products have `b` significant fraction bits below the output LSB, uniformly distributed, the bias is `2^-(b+1)` LSB for half_up and `2^-(b+1) - 1/2` for floor. The rows correspond to `b` = 15, 3 and 1. The choice between nearest rules matters for coarse coefficients and hardly at all for full-precision ones.
 
-For a coherent half-scale sine through the low-pass filter, floor adds a DC line at -96.3 dBFS; the nearest rules add none. The single 0.5 tap is less favorable to the reference contract. Ties away from zero have no DC error there, but add an error at the signal frequency of -102.6 dBFS, since the rounding direction follows the sign. Ties to even showed neither effect, with its largest line at -120.2 dBFS. **The contract was chosen for compatibility with existing C and C++ code, not because it is the best rule.**
+For a coherent half-scale sine through the low-pass filter, floor adds a DC line at -96.3 dBFS; the nearest rules add none. The single 0.5 tap is less favorable to the reference contract. Ties away from zero have no DC error there, but add an error at the signal frequency of -102.6 dBFS, since the rounding direction follows the sign. With ties to even the error at the signal frequency is -139.8 dBFS, and the largest line, -120.2 dBFS, lies elsewhere in the spectrum. **The contract was chosen for compatibility with existing C and C++ code, not because it is the best rule.**
+
+**Where -102.6 dBFS comes from.** With one tap of 0.5 every odd input sample is a tie. Ties away from zero adds half an LSB with the sign of the signal, so the error is `0.5·sign(x)` on odd samples and zero elsewhere. Its component at the signal frequency has the one-sided power
+
+```text
+2 · (0.5 / 32768 · mean(odd · |sin|))^2
+```
+
+With 53.8 % odd samples this gives -102.5868 dBFS, equal to the measured value. If exactly half of the samples were odd and independent of the phase, the mean would be 1/π and the line -103.26 dBFS. Here 0 dBFS is a constant 1.0, so a full-scale sine is -3.01 dBFS.
+
+**What it depends on** ([sweeps](results/rounding_study.json)):
+
+- *Amplitude.* From 1.0 down to 0.001 of full scale the line stays between -103.5 and -102.6 dBFS. It does not follow the signal, so its relative weight grows for weak signals.
+- *Coefficient bits.* A single tap with 1, 2, 3 or 4 fraction bits gives -102.6, -109.5, -119.3 and -123.0 dBFS. For the low-pass filter with 10 or more bits the rules differ by less than 0.4 dB.
+- *Frequency and phase.* In a coherent record, any cycle count coprime with the length only reorders the same samples. The result then depends on phase alone, here by about 1 dB. Short periods are special: at Fs/10 and Fs/4 this tone has no ties, and at Fs/8 both rules give -102.4 dBFS.
+- *Input statistics.* For a positive input and the 0.5 tap, ties away from zero has a mean error of +0.25 LSB, ties to even about zero. For symmetric inputs neither has a measurable mean.
+
+**Is ties to even always better? No.** Without saturation both rules have the same RMS error, since a tie costs half an LSB either way. Over 2,000 random tones with a 0.5 tap:
+
+| Metric | even worse | away worse | equal |
+| --- | ---: | ---: | ---: |
+| Error at the signal frequency | 1 | 1,989 | 10 |
+| Largest line except DC | 113 | 1,876 | 11 |
+| Harmonics 2 to 10 | 566 | 1,424 | 10 |
+| DC | 14 | 11 | 1,975 |
+
+The alternating input +1, -3 with the same tap gives a mean of -0.5 LSB with ties to even and 0 with ties away from zero. Ties to even is the better default for tones through coarse taps, not a universal rule.
+
+For the 31-tap filter and a half-scale tone, the error parts are -107.5 dBFS RMS for input quantization, -113.4 for coefficient quantization and -101.0 for output rounding. Nothing saturates, and the implementation error is zero on the tested streams.
 
 ### 4. What does moving from float32 to Q15 cost?
 
@@ -134,10 +183,11 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 
 ## Limitations
 
-- Emulation covers instruction results, not timing, caches or peripherals.
+- Emulation covers instruction results, not timing, caches or peripherals. The cycle numbers it writes are placeholders.
+- The mutation score covers the listed defects only. It is not a measure of all possible defects.
 - Routing is out of context with zero external delays. All variants show input hold violations in this model, so none has full timing closure. The parallel schedule also fails setup at all three lengths. One clock constraint was used; there is no Fmax claim.
 - Vectors are finite. Outside them, the width formula is supported by a proof and the kernels by review and sanitizers.
-- XSim and Verilator covered alternative rounding rules only at 1 and 4 taps. Questa could not run because of its license.
+- Verilator covered alternative rounding rules only at 1 and 4 taps. Questa could not run because of its license.
 - All tests use real-valued signals and little-endian byte order.
 - CI on GitHub passed in embedded-dsp and zynq-sdr-course. The cpp-dsp-showcase workflows do not start for feature branches, so its tests ran only locally.
 
@@ -147,7 +197,7 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 | --- | --- | --- |
 | Transfer curves of four rounding rules around ±0.5 LSB | contract | data available |
 | Bias against fraction bits, measured and predicted | `numeric_study.json` | data available |
-| Error spectra for coarse and full-precision taps | `numeric_study.json` | data available |
+| Error spectra for coarse and full-precision taps | `numeric_study.json`, `rounding_study.json` | data available |
 | LUT and DSP against accumulator width | `fir-q15-stream.json` | data available |
 | Latency, interval and slack by schedule | `fir-q15-stream.json` | data available |
 | Cycles per sample against block size, five kernels | target run | missing |

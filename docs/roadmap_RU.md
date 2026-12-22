@@ -29,6 +29,6 @@
 
 В работе по DSP остаются FFT, численные форматы и аудиоинтерфейсы.
 
-[Experiment 005](../experiments/005_bit_exact_fir/README_RU.md) сравнивает контракты округления Q15 на C, C++, эмулированном коде Cortex-M7 и в симуляции RTL. Измерение тактов на плате запланировано и требует разрешения на Flash.
+[Experiment 005](../experiments/005_bit_exact_fir/README_RU.md) сравнивает контракты округления Q15 на C, C++, эмулированном коде Cortex-M7 и в симуляции RTL. Замечания внешнего ревью исправлены. [План измерений](../experiments/005_bit_exact_fir/hardware_plan_RU.md) готов и требует разрешения на Flash.
 
 Порядок работ зависит от результатов экспериментов. Открытые задачи в [GitHub Issues](https://github.com/Lay007/embedded-dsp/issues).

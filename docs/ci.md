@@ -12,7 +12,7 @@ GitHub Actions runs on pushes, pull requests and manual dispatch with read-only 
 | [Experiment 002](../.github/workflows/adc-dma.yml) | Ownership with ASan/UBSan, analyzer tests, Ruff, ARM build and DMA section listing |
 | [Experiment 003](../.github/workflows/loopback.yml) | Frozen stimuli, analyzer tests, Ruff, baseline and rejection replay, regeneration and independent NumPy verification of 20 DSO-TC3 captures, ARM build and section listing |
 | [Experiment 004](../.github/workflows/startup.yml) | Simulated power/RESET logging, original-target replay, retained pilot hashes/source archives and event-boundary regression tests |
-| [Experiment 005](../.github/workflows/bit-exact-fir.yml) | Locked FIR vectors, five kernels with GCC, Clang and MSVC, sanitizers, negative control, ARM builds, emulated Cortex-M7 checks, rounding study, comparison with a fixed cpp-dsp-showcase commit |
+| [Experiment 005](../.github/workflows/bit-exact-fir.yml) | Locked FIR vectors, five kernels with GCC, Clang and MSVC, sanitizers, negative control, ARM builds, emulated Cortex-M7 checks, rounding studies, mutation test, comparison with a fixed cpp-dsp-showcase commit |
 
 Hosted ARM builds use Ubuntu 24.04's GCC/Newlib packages. These compatibility builds are distinct from the recorded ST toolchain used for hardware measurements. CMSIS/device revisions and archive hashes are fixed. Checkout and Python setup use their Node 24-based v6 editions. Binaries are inspected in build logs, not published as release artifacts.
 

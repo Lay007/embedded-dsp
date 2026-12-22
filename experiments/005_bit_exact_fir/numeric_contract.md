@@ -64,8 +64,10 @@ These terms are evaluated separately:
 | Input quantization | `sum(h·(x_q - x))` | `2^-16 · sum\|h\|` |
 | Coefficient quantization | `sum((h_q - h)·x_q)` | `2^-16 · sum\|x_q\|` |
 | Output rounding | `round(acc/2^15) - acc/2^15` | 1/2 LSB nearest; below 1 LSB floor |
-| Saturation | `sat16(r) - r` | unbounded; reported as a count |
+| Saturation | `sat16(r) - r`, `r` is the rounded integer | unbounded; reported as counts per side |
 | Implementation | `y_actual - y_contract` | 0 LSB required |
+
+An output of 32767 or -32768 alone is not saturation. For exact values, nearest rounding clips upwards from 32767.5 LSB and floor from 32768. Downwards, half_away clips from -32768.5, half_even and half_up below it, and floor below -32768.
 
 The first two bounds assume nearest quantization without clipping, for quantities scaled to [-1, 1). A bit-exact pass concerns only the last row. It does not show that Q15 is accurate enough for an application.
 
