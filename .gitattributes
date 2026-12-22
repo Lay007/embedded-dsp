@@ -26,3 +26,6 @@
 /experiments/004_dac_adc_startup/results/**/*.csv -text whitespace=cr-at-eol
 /experiments/004_dac_adc_startup/results/**/*.bin binary
 /experiments/004_dac_adc_startup/results/**/*.zip binary
+/experiments/005_bit_exact_fir/** text eol=lf
+# The lock file stores SHA-256 of the LF bytes.
+/tests/vectors/005_bit_exact_fir/** text eol=lf
