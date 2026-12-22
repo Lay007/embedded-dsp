@@ -12,7 +12,8 @@
 | 1. Численный контракт | PASS | [numeric_contract_RU.md](numeric_contract_RU.md) |
 | 2. Общие векторы | PASS | Проверка генератора, независимый пересчёт, две зафиксированные копии |
 | 3. Ядра C на ПК | PASS | `results/host_*.json`, `results/negative_control.json` |
-| 3. Мутационные тесты | PASS | C и инструменты 14/14, `results/mutation.json`; C++ 5/5 в cpp-dsp-showcase; RTL 9/9 в zynq-sdr-course |
+| 3. Мутационные тесты | PASS | C и инструменты 21/21, `results/mutation.json`; C++ 5/5 в cpp-dsp-showcase; RTL 10/10 в zynq-sdr-course |
+| 3. Испорченные прошивки для измерений | PASS | 16 из 18 обнаружены в эмуляторе, 1 эквивалентна, 1 ненаблюдаема: `results/firmware_mutation.json` |
 | 3. Ядра C++ на ПК | PASS | CTest в cpp-dsp-showcase: по 18 тестов с MSVC, GCC, GCC с AVX2 и GCC с санитайзерами |
 | 4. RTL-симуляция | PASS | zynq-sdr-course, `reports/fpga/fir-q15-stream-simulation.json` |
 | 4. Случайный тест RTL с независимой моделью | PASS | Icarus, Verilator, XSim: `reports/fpga/fir-q15-stream-random*.json` |
@@ -21,8 +22,8 @@
 | 5. Сборка прошивки | PASS | 216 МГц, 16 МГц и 216 МГц с кэшами |
 | 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json`, включая выходы всех 42 измерительных серий |
 | 5. Запуск на STM32F767ZI | NOT RUN | [План](hardware_plan_RU.md) готов; нужно разрешение на запись Flash; плата занята Experiment 004 |
-| 6. CI на GitHub, embedded-dsp | PASS | [Запуск на 4a61ce4](https://github.com/Lay007/embedded-dsp/actions/runs/51035468546): задачи host с мутационным тестом, firmware, study и cross-repository |
-| 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск на 22e75fd](https://github.com/Lay007/zynq-sdr-course/actions/runs/51034970712): полная симуляция в Icarus, случайный тест и мутации RTL |
+| 6. CI на GitHub, embedded-dsp | PENDING | Запуски для коммитов второго ревью начнутся после push |
+| 6. CI на GitHub, zynq-sdr-course | PENDING | Результат для коммита второго ревью ещё не записан |
 | 6. CI на GitHub, cpp-dsp-showcase | NOT RUN | Workflow запускаются только для `main` и pull request; локальные результаты указаны в фазе 3 |
 | 6. Clang с санитайзерами | PASS | Задача CI `host (clang-sanitizers)` в том же запуске embedded-dsp |
 | 7. Отчёт | PASS, без времени на плате | [report_RU.md](report_RU.md) |
@@ -30,7 +31,7 @@
 
 ## Исправления после ревью
 
-Внешнее ревью версии `2cbc923` закончилось вердиктом FIX. Подробности в [отчёте](report_RU.md#независимое-ревью).
+Внешнее ревью версии `2cbc923` закончилось вердиктом FIX, второе, версии `ea08409`, тоже. Подробности в [отчёте](report_RU.md#независимое-ревью).
 
 | Замечание | Состояние | Регрессионный тест |
 | --- | --- | --- |
@@ -39,9 +40,15 @@
 | D3, оставалась старая сводка PASS | исправлено | `test_no_stale_verdict_after_any_transition`, `test_command_line_agrees_with_the_api` |
 | D4, нарушение правил совмещения типов | исправлено | `sink_default`, `sink_O3` |
 | D5, подсчёт насыщения | исправлено | `test_numeric_study.py` |
+| D6, контрольная сумма не зависела от измеряемых вызовов | исправлено, протокол 3 | `scripts/firmware_mutation.py`, `sink_default`, `test_hash_depends_on_the_timed_calls` |
+| D7, невозможные счётчики проверок CMSIS | исправлено | `test_probe_counters_must_equal_the_values_derived_from_the_vectors` |
+| D8, форматирование скрывало ошибочный кадр | исправлено | `test_frames_of_a_board_capture`, `test_board_capture_stops_at_the_first_complete_frame` |
+| D9, невозможные сочетания программы и режима | исправлено | `test_only_existing_combinations_of_program_and_mode` |
+| Случайный тест RTL не заполнял длинную историю | исправлено | направленная фаза и мутант SV11 в zynq-sdr-course |
+| «Меньше 0,4 дБ начиная с 10 бит» | вывод исправлен | полная сетка в `results/rounding_study.json` |
 | Прочие пробелы анализатора, старый отчёт RTL, размещение коэффициентов | исправлено | `EvidenceTest`, `tests/test_fir_q15_report.py` в zynq-sdr-course, серии `exp001` |
 
-Каждое из замечаний D1–D5 есть и среди мутантов `scripts/mutation_test.py`. Рабочий RTL и рабочие ядра не менялись, поэтому трассировка не повторялась.
+Каждое из замечаний D1–D9 есть и среди мутантов `scripts/mutation_test.py`. Рабочий RTL и рабочие ядра не менялись, поэтому трассировка не повторялась.
 
 ## Как продолжить
 
@@ -57,7 +64,7 @@
 | Задача | Что требуется | Критерий приёмки |
 | --- | --- | --- |
 | Численная проверка на плате | Разрешение на запись Flash, возможность вернуть прошивку Experiment 004 | Хеши как на ПК, 0 расхождений Q15 |
-| Измерение циклов | Тот же сеанс | Этапы A и A2 согласуются с Experiment 001; только потом используются данные Q15 |
+| Измерение циклов | Тот же сеанс | `baseline.py` даёт PASS для этапа A; только потом используются данные Q15 |
 | Вариант с кэшами | Отдельная сборка | Приводится отдельно |
 | Запуск на плате FPGA | Плата, обёртка, реальные задержки ввода-вывода | Закрыты setup и hold; записанные выходы равны векторам |
 | Сравнение потребления | Измерение тока на обеих платах | Один численный контракт и одна частота отсчётов |

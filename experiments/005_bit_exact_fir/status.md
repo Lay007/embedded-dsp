@@ -12,7 +12,8 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 1. Numeric contract | PASS | [numeric_contract.md](numeric_contract.md) |
 | 2. Shared vectors | PASS | Generator check, independent recomputation, two locked snapshots |
 | 3. C kernels on a PC | PASS | `results/host_*.json`, `results/negative_control.json` |
-| 3. Mutation tests | PASS | C and tooling 14/14 `results/mutation.json`; C++ 5/5 in cpp-dsp-showcase; RTL 9/9 in zynq-sdr-course |
+| 3. Mutation tests | PASS | C and tooling 21/21 `results/mutation.json`; C++ 5/5 in cpp-dsp-showcase; RTL 10/10 in zynq-sdr-course |
+| 3. Broken benchmark images | PASS | 16 of 18 detected in the emulator, 1 equivalent, 1 not observable: `results/firmware_mutation.json` |
 | 3. C++ kernels on a PC | PASS | cpp-dsp-showcase CTest: 18 tests each with MSVC, GCC, GCC with AVX2 and GCC with sanitizers |
 | 4. RTL simulation | PASS | zynq-sdr-course `reports/fpga/fir-q15-stream-simulation.json` |
 | 4. Randomized RTL scoreboard | PASS | Icarus, Verilator, XSim: `reports/fpga/fir-q15-stream-random*.json` |
@@ -21,8 +22,8 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, including the outputs of all 42 timed series |
 | 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready; needs Flash approval; the board belongs to Experiment 004 |
-| 6. CI on GitHub, embedded-dsp | PASS | [Run at 4a61ce4](https://github.com/Lay007/embedded-dsp/actions/runs/51035468546): host with mutation test, firmware, study and cross-repository jobs |
-| 6. CI on GitHub, zynq-sdr-course | PASS | [Run at 22e75fd](https://github.com/Lay007/zynq-sdr-course/actions/runs/51034970712): full Icarus simulation, randomized scoreboard and RTL mutation test |
+| 6. CI on GitHub, embedded-dsp | PENDING | Runs for the second-review commits start with the push |
+| 6. CI on GitHub, zynq-sdr-course | PENDING | Result for the second-review commit is not recorded yet |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
 | 7. Report | PASS, without target timing | [report.md](report.md) |
@@ -30,7 +31,7 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 
 ## Review corrections
 
-The external review of `2cbc923` returned FIX. Details are in the [report](report.md#independent-review).
+The external review of `2cbc923` returned FIX, and so did the second one, of `ea08409`. Details are in the [report](report.md#independent-review).
 
 | Finding | State | Regression test |
 | --- | --- | --- |
@@ -39,9 +40,15 @@ The external review of `2cbc923` returned FIX. Details are in the [report](repor
 | D3 old PASS summary | fixed | `test_no_stale_verdict_after_any_transition`, `test_command_line_agrees_with_the_api` |
 | D4 aliasing violation in the benchmark | fixed | `sink_default`, `sink_O3` |
 | D5 saturation count | fixed | `test_numeric_study.py` |
+| D6 benchmark checksum blind to the measured calls | fixed, protocol 3 | `scripts/firmware_mutation.py`, `sink_default`, `test_hash_depends_on_the_timed_calls` |
+| D7 impossible CMSIS probe counters | fixed | `test_probe_counters_must_equal_the_values_derived_from_the_vectors` |
+| D8 failed frame hidden by formatting | fixed | `test_frames_of_a_board_capture`, `test_board_capture_stops_at_the_first_complete_frame` |
+| D9 impossible program and mode | fixed | `test_only_existing_combinations_of_program_and_mode` |
+| Random RTL test never filled a long history | fixed | directed phase and mutant SV11 in zynq-sdr-course |
+| "Less than 0.4 dB from 10 bits" | corrected | full grid in `results/rounding_study.json` |
 | Other analyzer gaps, stale RTL report, tap placement | fixed | `EvidenceTest`, `tests/test_fir_q15_report.py` in zynq-sdr-course, `exp001` series |
 
-Each of D1 to D5 is also a mutant in `scripts/mutation_test.py`. The production RTL and all production kernels are unchanged, so routing was not repeated.
+Each of D1 to D9 is also a mutant in `scripts/mutation_test.py`. The production RTL and all production kernels are unchanged, so routing was not repeated.
 
 ## Resume
 
@@ -57,7 +64,7 @@ On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a V
 | Task | Requirement | Acceptance |
 | --- | --- | --- |
 | Numeric checks on the board | Approval to change Flash, restorable Experiment 004 image | Same hashes as on the PC, 0 Q15 mismatches |
-| Cycle benchmark | Same session | Stages A and A2 agree with Experiment 001 before Q15 results are used |
+| Cycle benchmark | Same session | `baseline.py` returns PASS for stage A before Q15 results are used |
 | Cache variant | Separate build | Reported separately |
 | FPGA board run | Board, wrapper, constraints with real I/O delays | Closed setup and hold; captured outputs equal the vectors |
 | Power comparison | Current measurement on both boards | Same numeric contract and sample rate |

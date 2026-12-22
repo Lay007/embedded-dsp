@@ -19,6 +19,8 @@ One Q1.15 FIR definition is checked in portable C, C++, CMSIS-DSP, Cortex-M7 DSP
 | `scripts/numeric_study.py` | Rounding bias, spectra and Experiment 003 replay |
 | `scripts/rounding_study.py` | Parameter sweeps and counterexamples for the tie rules |
 | `scripts/mutation_test.py` | Injects defects into temporary copies and names the tests that notice |
+| `scripts/firmware_mutation.py` | Builds broken benchmark images and runs them in the emulator |
+| `scripts/baseline.py` | Judges repeated Experiment 001 captures before any Q15 timing is used |
 | [hardware_plan.md](hardware_plan.md) | Stages, comparability with Experiment 001 and board procedure |
 | `results/` | Machine-readable summaries |
 | [fir_q15_dual.c](../../algorithms/fir/fir_q15_dual.c) | Contract-compliant kernel with two MACs per instruction |
@@ -33,7 +35,18 @@ The RTL and its testbench are in zynq-sdr-course: `blocks/block_05_fpga_hdl_flow
 4. `analyze.py` computes the expected output hash itself. A faulty comparison on the device therefore cannot report success. Float outputs are transferred in full for one block size and checked against the error bound; the other sizes must have the same hash.
 5. A negative control uses the wrong rounding rule and must fail in exactly the predicted number of outputs.
 
-The analyzer accepts a record only if the program exited with 0, every mandatory field has the right type and both CMSIS probes required for that build are present. The output directory always describes the latest attempt: `raw.ndjson`, `stderr.txt` and `summary.json` with `PASS`, `FAIL` or `INCOMPLETE`, a reason and the SHA-256 of the raw record. Exit codes are 0, 1 and 3. `analyze.py --verify --output DIR` recomputes a stored PASS from its raw record.
+The analyzer accepts a record only if the program exited with 0, every mandatory field has the right type and both CMSIS probes required for that build are present. Only combinations that a program really has are accepted:
+
+| Program | Mode | Source | Required in addition to the numeric checks |
+| --- | --- | --- | --- |
+| host | `checks` | `--run`, `--input` | odd-tap probe; SMLALD probe unless built with sanitizers; no timing |
+| host | `negative_control`, only with `--negative-control` | `--run`, `--input` | mismatch records in the predicted number |
+| emulated Cortex-M7 | `checks` | `--input` | both probes, 42 timed series |
+| NUCLEO-F767ZI | `checks` | `--port`, `--input` | the same, plus clock registers and a minimum call duration |
+
+A program prints exactly one frame. A board repeats its frame, and a capture may start or stop anywhere: the first line may be damaged and the last frame unfinished. Every complete frame must pass and continue the same run. A damaged line elsewhere, a record between frames, a repeated `begin` or `end`, a repeated field, a failed verdict or a mismatch in a partial frame reject the capture. Field order, spaces and CRLF have no influence. Without a complete frame the result is `INCOMPLETE`.
+
+The output directory always describes the latest attempt: `raw.ndjson`, `stderr.txt` and `summary.json` with `PASS`, `FAIL` or `INCOMPLETE`, a reason and the SHA-256 of the raw record. Exit codes are 0, 1 and 3. `analyze.py --verify --output DIR` recomputes a stored PASS from its raw record.
 
 The first mismatch of a run is printed with sample index, input window, taps, accumulator, expected and actual values and the error in LSB.
 
@@ -91,7 +104,10 @@ cmake -S experiments/005_bit_exact_fir -B experiments/005_bit_exact_fir/build/em
 cmake --build experiments/005_bit_exact_fir/build/emulation
 python experiments/005_bit_exact_fir/scripts/emulate_m7.py experiments/005_bit_exact_fir/build/emulation/exp005_fir.elf raw.ndjson
 python experiments/005_bit_exact_fir/scripts/analyze.py --input raw.ndjson --output experiments/005_bit_exact_fir/build/emulation/checks
+python experiments/005_bit_exact_fir/scripts/firmware_mutation.py
 ```
+
+The last command builds 18 broken images in a temporary directory and takes about a minute and a half on 20 threads. Pass `--cmake-option=-DFETCHCONTENT_SOURCE_DIR_CMSIS_DSP=...` and the matching options for `CMSIS_CORE` and `STM32F7_DEVICE` to avoid downloading the dependencies for every image. `--only M1 M2` selects single mutants.
 
 Unicorn's Cortex-M7 has no double-precision FPU. The emulation image therefore uses software `double`, which only the checking code needs. The emulator also runs the benchmark code. Its cycle counter is a running number, so these records contain no timing; they show that every timed output is correct. The disassembly of all five kernel objects is identical in both images.
 
@@ -99,4 +115,4 @@ Unicorn's Cortex-M7 has no double-precision FPU. The emulation image therefore u
 
 Follow the [board plan](hardware_plan.md). It needs approval, a Flash backup and a repeated Experiment 001 measurement before any Q15 timing is used.
 
-The firmware repeats a complete frame: numeric checks, then 1000 timed calls after eight warm-up calls in each series. The `q15_taps` series run an empty call and five kernels at blocks 16, 32, 64, 128 and 256 with the Experiment 001 low-pass filter quantized to Q1.15. The `exp001` series use the original float taps and noise at 16, 64 and 128 samples. The PC recomputes the checksum of all timed outputs. `-DEXP005_CACHES=ON` builds a separate variant with both caches enabled; do not compare it with Experiment 001.
+The firmware repeats a complete frame: numeric checks, then 1000 timed calls after eight warm-up calls in each series. The `q15_taps` series run an empty call and five kernels at blocks 16, 32, 64, 128 and 256 with the Experiment 001 low-pass filter quantized to Q1.15. The `exp001` series use the original float taps and noise at 16, 64 and 128 samples. Before every call the firmware complements the output buffer, and after it hashes the call number and all output bytes with FNV-1a. Both happen outside the timed interval. The PC recomputes the hash from the reference outputs. This shows that every call left the correct output, not that the processor executed particular instructions; see the [report](report.md#second-review). Records of protocol 2, which used a weaker checksum, are refused. `-DEXP005_CACHES=ON` builds a separate variant with both caches enabled; do not compare it with Experiment 001.

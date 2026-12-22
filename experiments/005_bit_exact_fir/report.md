@@ -20,9 +20,10 @@
 | Same suite as Cortex-M7 instructions, GCC 13.2 and ST GCC 15.3 images | HOST, emulated | PASS |
 | RTL, Icarus 12.0, all rounding rules: 249,408 outputs | RTL simulation | PASS |
 | RTL, Vivado XSim 2020.1: 249,408 outputs; Verilator 5.020: 86,868 | RTL simulation | PASS |
-| RTL with a randomized scoreboard: 260,025 outputs, 2,578 resets with samples in flight, 4,945 during a stall | RTL simulation | PASS |
-| Benchmark code as Cortex-M7 instructions: 42 series, checksum of every timed output recomputed | HOST, emulated | PASS |
-| Injected defects: 14 of 14 in C and tooling, 5 of 5 in C++, 9 of 9 in RTL | HOST and RTL simulation | detected |
+| RTL with a randomized scoreboard: 263,688 outputs, 2,569 resets with samples in flight, 4,948 during a stall | RTL simulation | PASS |
+| Benchmark code as Cortex-M7 instructions: 42 series, hash of every timed output recomputed | HOST, emulated | PASS |
+| Injected defects: 21 of 21 in C and tooling, 5 of 5 in C++, 10 of 10 in RTL | HOST and RTL simulation | detected |
+| Broken benchmark images, GCC 13.2 and ST GCC 15.3 | HOST, emulated | 16 of 18 detected, 1 equivalent, 1 not observable |
 | 18 routed variants on xc7z020clg400-2 | post-route, out of context | 15 meet setup at 10 ns |
 | Firmware on STM32F767ZI | TARGET | NOT RUN |
 | RTL on an FPGA board | TARGET | NOT RUN |
@@ -43,9 +44,69 @@ An external review of the first published revision returned **FIX** with five fi
 
 The stale read did not happen in the reviewed 216 MHz image: its disassembly loads every word after the kernel call. The saturation error changed no saved number, because the recordings do not reach the limits.
 
-The same check found more gaps: flags given as strings were accepted, CMSIS probes could be missing, and data after the first frame was ignored. The RTL runner also kept an old PASS after a failure. The old checksum XORed equal blocks an even number of times, so most of the timed outputs cancelled. The Experiment 001 C kernel read its taps from Flash and this firmware from RAM; the [board plan](hardware_plan.md) now separates that factor.
+The same check found more gaps: flags given as strings were accepted, CMSIS probes could be missing, and data after the first frame was ignored. The RTL runner also kept an old PASS after a failure. The old checksum XORed equal blocks an even number of times, so most of the timed outputs cancelled. Its replacement was still not sufficient, as the second review showed. The Experiment 001 C kernel read its taps from Flash and this firmware from RAM; the [board plan](hardware_plan.md) now separates that factor.
 
 One new test was weak itself. The first version of the aliasing test passed with the defect put back, and only the [mutation run](results/mutation.json) showed it.
+
+### Second review
+
+The corrected revision was reviewed again. The first five corrections held. The verdict was **FIX** once more, with four findings, a gap in the RTL scoreboard and a counterexample to one conclusion of the rounding study. All were reproduced.
+
+| Finding | Reproduction | Correction |
+| --- | --- | --- |
+| The benchmark checksum ignored all measured calls | Arm images that filter only during the warm-up passed with all 42 checksums unchanged | Nonlinear hash with call numbers, inverted output buffer, 18 broken images as a permanent test |
+| Impossible CMSIS probe counters were accepted | 331 or 999 mismatches out of 330 samples | Every counter is compared with the value derived from the vectors |
+| A failed frame could hide behind a good one | `{ "type":"end","pass":false}` with one extra space, or another field order | Records are judged after parsing; every complete frame is examined |
+| Modes that a program does not have were accepted | A board record with `negative_control` passed without timing | Table of programs, modes and sources |
+
+**Why the checksum failed.** The benchmark repeats one input block, so after at most two calls the output block repeats too. The checksum rotated by one bit per 32-bit word and XORed the word in. For a block of `W` words this is
+
+```text
+S[k+1] = ROL(S[k], W) xor C
+```
+
+with a constant `C`. The step is linear. After `2p` calls, where `p = 32 / gcd(W, 32)`, every contribution of `C` has entered twice and the state returns to its start:
+
+| Block | float32: W, period | Q15: W, period |
+| ---: | --- | --- |
+| 16 | 16, 4 | 8, 8 |
+| 32 | 32, 2 | 16, 4 |
+| 64, 128, 256 | 64 to 256, 2 | 32 to 128, 2 |
+
+All periods divide 1000. The 1000 measured calls therefore left the checksum exactly where the eight warm-up calls had put it. With zeros instead of outputs the state only rotates by `1000·W` bits, a multiple of 32, and is again unchanged. The first version of the checksum was plain XOR; adding the rotation shortened the list of cancelling lengths but not enough. The unit test compared the firmware formula with a second implementation of the same formula. It could show that both agree, not that the formula notices anything.
+
+**What replaced it.** Hashing alone is not enough. The input repeats, so a skipped call leaves the correct output of the previous call in memory, and a perfect hash would accept it. Three measures work together:
+
+1. Before each call, every byte of the output buffer is complemented. A sample that is not stored differs from the expected one, whatever its value.
+2. After each call, FNV-1a continues over the call number and all output bytes. Each step maps different states to different states, so a single wrong byte always changes the result. Several wrong bytes can collide only by chance, at about 2^-32.
+3. The cycle array is cleared before each series, and a zero is rejected.
+
+All of this runs outside the interval between the two counter reads. The kernels and the instructions inside the interval are the same as before, compared in the disassembly for both compilers. RAM use grew by 8 bytes with ST GCC 15.3 and Flash use is practically equal.
+
+**Broken images.** Each was compiled for the Cortex-M7, executed in Unicorn and judged by the unchanged analyzer ([data](results/firmware_mutation.json)). 34 of the 42 series contain a filter; the other eight time an empty call.
+
+| Defect in the measured calls | Series with a wrong hash | Result |
+| --- | ---: | --- |
+| M1 zeros instead of the filter after the warm-up | 42 | detected |
+| M2 no call after the warm-up, output untouched | 34 | detected |
+| M3, M4, M5 first, last or one middle call missing | 34 | detected |
+| M6 every second call replaced by zeros | 42 | detected |
+| M7 lowest bit of one sample in one call | 42 | detected |
+| M8 last sample of the block not stored | 34 | detected |
+| M9 state cleared between blocks | 34 | detected |
+| M10a every call returns the previous block | 42 | detected through the warm-up |
+| M10b the same only after the warm-up | 0 | equivalent: both blocks are equal |
+| M10c one kernel returns its previous block | 5 | detected, also by the numeric checks with changing input |
+| M11a, M11b, M11c 999 calls, 1001 calls, wrong call number | 42 | detected |
+| M11d first time not stored | 0 | detected by the zero |
+| M12 wrong coefficients | 34 | detected |
+| M13 copy of a saved correct block instead of the filter | 0 | not observable in the emulator |
+
+M10b and M13 leave the empty series alone. When the same defect is in the shared loop and hits those as well, their changing contents expose it.
+
+**What a PASS still does not show.** The hash proves that the right output was in memory after every call. It does not prove which instructions produced it. M13 passes because nothing in the data differs. On the board the analyzer adds one independent check: a call must last at least half a cycle per tap and sample, since at most one multiply instruction completes per cycle and `SMLALD` contains two products. Copying a block is faster than that. This check has only been tried on synthetic records.
+
+**RTL.** A folded filter that ignored its oldest coefficient passed the randomized scoreboard with all three seeds at 127 taps and with two of three at 31. Random resets and the clock budget never let the long history fill. The bench now starts with 2 × TAPS + 4 samples without a reset and counts outputs that depend on the oldest coefficient. The production RTL is unchanged.
 
 ## Which differences were found
 
@@ -103,7 +164,16 @@ With 53.8 % odd samples this gives -102.5868 dBFS, equal to the measured value. 
 **What it depends on** ([sweeps](results/rounding_study.json)):
 
 - *Amplitude.* From 1.0 down to 0.001 of full scale the line stays between -103.5 and -102.6 dBFS. It does not follow the signal, so its relative weight grows for weak signals.
-- *Coefficient bits.* A single tap with 1, 2, 3 or 4 fraction bits gives -102.6, -109.5, -119.3 and -123.0 dBFS. For the low-pass filter with 10 or more bits the rules differ by less than 0.4 dB.
+- *Coefficient bits.* A single tap with 1, 2, 3 or 4 fraction bits gives -102.6, -109.5, -119.3 and -123.0 dBFS. The low-pass filter is treated below.
+- *Low-pass coefficients with 6 to 15 bits at eight frequencies.* Largest difference between the two rules, in dB, with the error level in dBFS:
+
+  | Bits | Fundamental | Largest line except DC | Harmonics 2 to 10 |
+  | --- | --- | --- | --- |
+  | 6 to 15 | 18.73 near -140 | 1.35 near -120 | 1.71 near -122 |
+  | 10 to 15 | 4.33 near -137 (11 bits, 101 cycles) | 0.50 near -120 (10 bits, 1 cycle) | 0.44 near -121 |
+  | 12 to 15 | 0 | 0 | 0 |
+
+  An earlier version of this report claimed less than 0.4 dB from 10 bits on. It had tested 10, 12 and 15 bits at one frequency. At 11 bits the fundamental is -135.35 dBFS with ties away from zero and -139.67 with ties to even. Such a difference hardly matters in practice, because the total error is near -101 dBFS, but it refutes the claim. RMS error is equal for both rules in every cell and the mean error is zero. The zeros from 12 bits on hold for this grid and are not a bound.
 - *Frequency and phase.* In a coherent record, any cycle count coprime with the length only reorders the same samples. The result then depends on phase alone, here by about 1 dB. Short periods are special: at Fs/10 and Fs/4 this tone has no ties, and at Fs/8 both rules give -102.4 dBFS.
 - *Input statistics.* For a positive input and the 0.5 tap, ties away from zero has a mean error of +0.25 LSB, ties to even about zero. For symmetric inputs neither has a measurable mean.
 
@@ -184,7 +254,8 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 ## Limitations
 
 - Emulation covers instruction results, not timing, caches or peripherals. The cycle numbers it writes are placeholders.
-- The mutation score covers the listed defects only. It is not a measure of all possible defects.
+- The mutation score covers the listed defects only. It is not a measure of all possible defects. Both reviews found defects that the tests of their time had accepted.
+- The hash of the timed outputs shows correct data after each call, not which instructions ran. The duration check that covers this on a board has not seen real data.
 - Routing is out of context with zero external delays. All variants show input hold violations in this model, so none has full timing closure. The parallel schedule also fails setup at all three lengths. One clock constraint was used; there is no Fmax claim.
 - Vectors are finite. Outside them, the width formula is supported by a proof and the kernels by review and sanitizers.
 - Verilator covered alternative rounding rules only at 1 and 4 taps. Questa could not run because of its license.
