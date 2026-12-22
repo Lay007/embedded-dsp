@@ -75,7 +75,11 @@ function Invoke-Checked([string]$File, [string[]]$Arguments) {
 
 function Get-Sha([string]$Path) {
     Assert (Test-Path $Path -PathType Leaf) "missing file: $Path"
-    return (Get-FileHash $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    # Get-FileHash lives in a script module that a mixed installation may not find.
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead((Resolve-Path $Path).ProviderPath)
+    try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+    finally { $stream.Dispose(); $sha.Dispose() }
 }
 
 function Get-State {

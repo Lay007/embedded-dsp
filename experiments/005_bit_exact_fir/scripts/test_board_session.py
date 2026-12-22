@@ -159,6 +159,14 @@ class BoardSessionTest(unittest.TestCase):
         flash[5000:5010] = b"other data"
         self.initial = bytes(flash)
         (self.tools / "flash.bin").write_bytes(flash)
+        # With two PowerShell versions installed, 5.1 can find the module of 7 first. It
+        # lists Get-FileHash as a cmdlet, but the library of 5.1 holds no such cmdlet.
+        foreign = self.tools / "modules/Microsoft.PowerShell.Utility"
+        foreign.mkdir(parents=True)
+        (foreign / "Microsoft.PowerShell.Utility.psd1").write_text(
+            "@{ModuleVersion='7.0.0.0'; PowerShellVersion='3.0'; NestedModules='Microsoft.PowerShell.Commands.Utility.dll'\n"
+            "FunctionsToExport=@(); CmdletsToExport='Add-Member','ConvertFrom-Json','ConvertTo-Json','Get-Date','Get-FileHash',"
+            "'New-Object','Select-Object','Sort-Object','Write-Host'}")
         self.programmer, self.cmake = self.command("programmer"), self.command("cmake")
 
     def command(self, name):
@@ -176,7 +184,8 @@ class BoardSessionTest(unittest.TestCase):
         environment = {**os.environ, "PYTHONPATH": str(self.tools), "PYTHONDONTWRITEBYTECODE": "1",
                        "USERPROFILE": str(self.work.parent), "LOCALAPPDATA": str(self.work.parent),
                        "PSModuleAnalysisCachePath": str(self.tools / "ModuleAnalysisCache")}
-        environment.pop("PSModulePath", None)  # one version must not load the modules of the other
+        if Path(SHELL).stem.lower() == "powershell":
+            environment["PSModulePath"] = os.pathsep.join([str(self.tools / "modules"), os.environ.get("PSModulePath", "")])
         done = subprocess.run([SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                                str(self.root / EXPERIMENT / "scripts/board_session.ps1"), "-Step", name, "-Work", str(self.work),
                                "-Programmer", str(self.programmer), "-Python", sys.executable, "-CMake", str(self.cmake), *options,
