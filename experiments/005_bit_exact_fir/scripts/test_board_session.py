@@ -20,7 +20,8 @@ import session
 import test_analyze
 import vectors
 
-SHELL = shutil.which("pwsh") or shutil.which("powershell")
+# Windows PowerShell 5.1 and PowerShell 7 differ, so the test can select one of them.
+SHELL = shutil.which(os.environ.get("EXP005_SHELL", "")) or shutil.which("powershell") or shutil.which("pwsh")
 EXPERIMENT = "experiments/005_bit_exact_fir"
 
 # Acts like STM32_Programmer_CLI as far as board_session.ps1 uses it. The file
@@ -175,6 +176,7 @@ class BoardSessionTest(unittest.TestCase):
         environment = {**os.environ, "PYTHONPATH": str(self.tools), "PYTHONDONTWRITEBYTECODE": "1",
                        "USERPROFILE": str(self.work.parent), "LOCALAPPDATA": str(self.work.parent),
                        "PSModuleAnalysisCachePath": str(self.tools / "ModuleAnalysisCache")}
+        environment.pop("PSModulePath", None)  # one version must not load the modules of the other
         done = subprocess.run([SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                                str(self.root / EXPERIMENT / "scripts/board_session.ps1"), "-Step", name, "-Work", str(self.work),
                                "-Programmer", str(self.programmer), "-Python", sys.executable, "-CMake", str(self.cmake), *options,

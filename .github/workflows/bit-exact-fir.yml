@@ -43,7 +43,15 @@ jobs:
         working-directory: ${{ env.EXP }}/scripts
         run: |
           python -m pip install -r ../requirements.txt
-          python -m unittest -v test_board_session
+          foreach ($shell in 'powershell', 'pwsh') {
+            $env:EXP005_SHELL = $shell
+            python -m unittest -v test_board_session 2>&1 | Tee-Object "$env:RUNNER_TEMP/board.log"
+            if ($LASTEXITCODE) {
+              $lines = Get-Content "$env:RUNNER_TEMP/board.log" | Where-Object { $_ -notmatch '^\s*(File |[~^]+\s*$)|^Traceback' }
+              Write-Output "::error title=board procedure in ${shell}::$(($lines | Select-Object -Last 80) -replace '%', '%25' -join '%0A')"
+              exit 1
+            }
+          }
 
   study:
     runs-on: ubuntu-24.04
