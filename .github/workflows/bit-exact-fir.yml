@@ -79,9 +79,13 @@ jobs:
       - name: Install ARM compiler and Ninja
         timeout-minutes: 10
         run: |
+          # A mirror that stops answering must not block the job.
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99-timeout
           sudo apt-get update
-          sudo apt-get install --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
-          python -m pip install -r "$EXP/requirements.txt"
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi ninja-build
+      - name: Install Python packages
+        timeout-minutes: 5
+        run: python -m pip install -r "$EXP/requirements.txt"
       - name: Build target images
         run: |
           for clock in 16 216; do
