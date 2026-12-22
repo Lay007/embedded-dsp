@@ -70,7 +70,7 @@ def main():
         return uc.reg_read(UC_ARM_REG_R0) & 0xFF == 1
 
     compiler = "gcc (ELF " + vectors.digest(args.elf)[:12] + ")"
-    begin = {"type": "begin", "experiment": 5, "protocol": 2, "platform": "unicorn-cortex-m7",
+    begin = {"type": "begin", "experiment": 5, "protocol": analyze.PROTOCOL, "platform": "unicorn-cortex-m7",
              "mode": "checks", "compiler": compiler,
              "fixture_sha256": vectors.digest(vectors.SNAPSHOT / "manifest.json")}
     end, code = b"", 3

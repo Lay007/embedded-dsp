@@ -22,7 +22,7 @@
 int main(int argc, char **argv)
 {
     const bool control = argc > 1 && !strcmp(argv[1], "--negative-control");
-    printf("{\"type\":\"begin\",\"experiment\":5,\"protocol\":2,\"platform\":\"host\","
+    printf("{\"type\":\"begin\",\"experiment\":5,\"protocol\":3,\"platform\":\"host\","
            "\"mode\":\"%s\",\"compiler\":\"%s\",\"sanitizers\":%s,\"fixture_sha256\":\"%s\"}\n",
            control ? "negative_control" : "checks", COMPILER, SANITIZERS, fixture_sha256);
     const bool ok = control ? run_negative_control() : run_checks();

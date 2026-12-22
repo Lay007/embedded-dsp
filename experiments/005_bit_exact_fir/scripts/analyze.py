@@ -5,6 +5,7 @@ and summary.json with status PASS, FAIL or INCOMPLETE. Exit codes: 0, 1 and 3.
 """
 
 import argparse
+import functools
 import hashlib
 import importlib.util
 import json
@@ -24,6 +25,7 @@ TIMED_BLOCKS = (16, 32, 64, 128, 256)
 PROFILE = {"c_q15": "half_away", "dual_q15": "half_away", "cmsis_q15": "floor"}
 FLOATS = ("c_f32", "cmsis_f32")
 CONTROL = "half_up_control"
+PROTOCOL = 3  # 2 used a linear checksum that ignored skipped timed calls
 PASSES = 2
 WARMUP, REPETITIONS = 8, 1000
 SAMPLE_RATE = 48_000
@@ -55,11 +57,14 @@ def experiment_001():
     return module
 
 
-def fnv1a(data):
-    value = 2166136261
+def fnv1a_update(value, data):
     for byte in data:
         value = (value ^ byte) * 16777619 & 0xFFFFFFFF
-    return f"{value:08x}"
+    return value
+
+
+def fnv1a(data):
+    return f"{fnv1a_update(2166136261, data):08x}"
 
 
 def q15_hash(values):
@@ -110,14 +115,14 @@ def convolve_f32(taps, x, oldest_first):
     return result
 
 
-def timed_sink(data, implementation, block, case):
-    """Checksum of a timed series and the number of saturated outputs in it.
+@functools.lru_cache(maxsize=None)
+def timed_blocks(data, implementation, block):
+    """Distinct output blocks of a timed series as bytes, and saturated outputs in each.
 
-    The firmware repeats one input block without resetting the state, so the
-    output is periodic once the history holds only that block.
+    The firmware repeats one input block without resetting the state. The last
+    entry is the settled output, which every later call repeats.
     """
-    if implementation == "empty":
-        return 0, 0
+    case = vectors.load()[1]["random_lowpass"]
     taps, x = case["taps"], case["x"][:block]
     blocks = (len(taps) - 1 + block - 1) // block + 1
     clipped = [False] * block * blocks
@@ -136,30 +141,44 @@ def timed_sink(data, implementation, block, case):
         outputs = convolve_f32(taps, x * blocks, implementation == "cmsis_f32")
         packed = struct.pack(f"<{len(outputs)}f", *outputs)
     size = len(packed) // blocks
-    words = [struct.unpack(f"<{size // 4}I", packed[i:i + size]) for i in range(0, len(packed), size)]
-    counts = [sum(clipped[i:i + block]) for i in range(0, len(outputs), block)]
-    sink = saturated = 0
+    return ([packed[i:i + size] for i in range(0, len(packed), size)],
+            [sum(clipped[i:i + block]) for i in range(0, len(outputs), block)])
+
+
+@functools.lru_cache(maxsize=None)
+def timed_hash(data, implementation, block):
+    """Hash of a correct timed series and the number of saturated outputs in it.
+
+    It covers the call number and all output bytes of every call. The firmware
+    complements the output buffer before each call, so a call that stores
+    nothing leaves a value that differs from the expected one in every sample.
+    """
+    if implementation == "empty":
+        # Only the complement acts on a zeroed buffer.
+        outputs, counts = [b"\xff" * 4 * block, bytes(4 * block)], [0, 0]
+    else:
+        outputs, counts = timed_blocks(data, implementation, block)
+    value, saturated = 2166136261, 0
     for r in range(WARMUP + REPETITIONS):
-        i = min(r, blocks - 1)
+        i = r % 2 if implementation == "empty" else min(r, len(outputs) - 1)
+        value = fnv1a_update(fnv1a_update(value, r.to_bytes(4, "little")), outputs[i])
         saturated += counts[i] if r >= WARMUP else 0
-        for word in words[i]:
-            sink = (sink << 1 & 0xFFFFFFFF | sink >> 31) ^ word
-    return sink, saturated
+    return f"{value:08x}", saturated
 
 
-def check_timing(record, case):
-    """Validate one timed series; the PC recomputes the checksum of its outputs."""
+def check_timing(record):
+    """Validate one timed series; the PC recomputes the hash of its outputs."""
     implementation, block, data = (typed(record, n, k) for n, k in
                                    (("implementation", str), ("block", int), ("data", str)))
-    cycles, sink = typed(record, "cycles", list), typed(record, "sink", int)
+    cycles, actual = typed(record, "cycles", list), typed(record, "output_fnv1a", str)
     if (typed(record, "warmup", int), typed(record, "taps", int), len(cycles)) != (WARMUP, 31, REPETITIONS) or \
             any(type(c) is not int or not 0 < c < 2**32 for c in cycles):
         raise EvidenceError("invalid timing record")
     result = {"data": data, "implementation": implementation, "block": block}
     if (data, implementation, block) not in timing_keys():
         raise EvidenceError(f"unexpected timing {data}/{implementation}/block={block}")
-    wanted, result["saturated_outputs"] = timed_sink(data, implementation, block, case)
-    if sink != wanted:
+    wanted, result["saturated_outputs"] = timed_hash(data, implementation, block)
+    if actual != wanted:
         raise EvidenceError(f"{data}/{implementation}/block={block}: timed outputs differ from the reference")
     return result, cycles
 
@@ -200,7 +219,7 @@ def read_frame(raw):
     if any(type(r.get("type")) is not str for r in records):
         raise EvidenceError("record without a type")
     begin = records[0]
-    if (begin.get("experiment"), begin.get("protocol")) != (5, 2):
+    if (begin.get("experiment"), begin.get("protocol")) != (5, PROTOCOL):
         raise EvidenceError("unsupported experiment or protocol")
     if typed(begin, "fixture_sha256", str) != vectors.digest(vectors.SNAPSHOT / "manifest.json"):
         raise EvidenceError("fixture checksum mismatch")
@@ -259,7 +278,7 @@ def examine(raw, mode):
             if "output_hex" in record:
                 words[key[:2]] = typed(record, "output_hex", str)
         elif kind == "timing" and platform != "host" and not control:
-            timing, cycles = check_timing(record, cases["random_lowpass"])
+            timing, cycles = check_timing(record)
             key = timing["data"], timing["implementation"], timing["block"]
             if key in timings:
                 raise EvidenceError(f"duplicate timing {key}")
@@ -319,6 +338,12 @@ def examine(raw, mode):
         result["benchmark"] = {"series": len(timings), "calls_per_series": WARMUP + REPETITIONS,
                                "outputs_recomputed": True}
     if target:
+        for (data, implementation, block), (_, cycles) in timings.items():
+            # At most one multiply instruction completes per cycle, and SMLALD
+            # holds two products. A call below that bound did not run the filter,
+            # even if its output is right.
+            if implementation != "empty" and 2 * min(cycles) < len(cases["random_lowpass"]["taps"]) * block:
+                raise EvidenceError(f"{data}/{implementation}/block={block}: a call is too short for the arithmetic")
         result["caches"] = {"instruction": bool(begin["scb_ccr"] & 1 << 17),
                             "data": bool(begin["scb_ccr"] & 1 << 16)}
         result["timings"] = [{**t, **timing_statistics(c, t["block"], begin["core_hz"])} for t, c in timings.values()]

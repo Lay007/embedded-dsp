@@ -53,14 +53,17 @@ MUTANTS = (
                       '    result = judge(attempt, mode)\n    if result["status"] == "PASS":\n'
                       "        save_summary(output, result)\n")],
      "an old PASS survives a later failure", "analyzer"),
-    ("D4a", SINK, [("        memcpy(&word, from, count);\n",
-                    "        if (count == 4) word = *(const uint32_t *)(const void *)from;\n"
-                    "        else memcpy(&word, from, count);\n")],
+    ("D4a", SINK, [("sink_byte(hash, from[i])",
+                    "sink_byte(hash, (unsigned char)(((const uint32_t *)data)[i / 4] >> 8 * (i % 4)))")],
      "optimized code may miss typed stores", "sink_default"),
-    ("D4b", SINK, [("        memcpy(&word, from, count);\n", "        if (count == 4) memcpy(&word, from, count);\n")],
-     "the last sample of an odd Q15 block is ignored", "sink_default"),
+    ("D4b", SINK, [("    for (size_t i = 0; i < bytes; ++i) hash", "    for (size_t i = 0; i + 1 < bytes; ++i) hash")],
+     "the last byte of a block is ignored", "sink_default"),
     ("D5", STUDY, [('"positive": int(np.sum(rounded > 32767))', '"positive": int(np.sum(rounded >= 32767))')],
      "an exact 32767 counts as saturated", "numeric_study"),
+    ("D6a", SINK, [("(hash ^ byte) * 16777619u", "(hash << 1 | hash >> 31) ^ byte")],
+     "a linear checksum cancels repeated blocks", "sink_default"),
+    ("D6b", ANALYZE, [("if implementation != \"empty\" and 2 * min(cycles)", "if False and 2 * min(cycles)")],
+     "a call shorter than its arithmetic is accepted", "analyzer"),
 )
 
 

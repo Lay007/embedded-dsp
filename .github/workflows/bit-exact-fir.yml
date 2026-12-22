@@ -79,6 +79,13 @@ jobs:
           cmake --build "$EXP/build/emulation"
           python "$EXP/scripts/emulate_m7.py" "$EXP/build/emulation/exp005_fir.elf" "$EXP/build/emulation/raw.ndjson"
           python "$EXP/scripts/analyze.py" --input "$EXP/build/emulation/raw.ndjson" --output "$EXP/build/emulation/checks"
+      - name: Check that firmware without the measured calls is rejected
+        run: |
+          deps="$PWD/$EXP/build/emulation/_deps"
+          python "$EXP/scripts/firmware_mutation.py" \
+            --cmake-option="-DFETCHCONTENT_SOURCE_DIR_CMSIS_DSP=$deps/cmsis_dsp-src" \
+            --cmake-option="-DFETCHCONTENT_SOURCE_DIR_CMSIS_CORE=$deps/cmsis_core-src" \
+            --cmake-option="-DFETCHCONTENT_SOURCE_DIR_STM32F7_DEVICE=$deps/stm32f7_device-src"
 
   cross-repository:
     runs-on: ubuntu-24.04

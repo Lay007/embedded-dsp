@@ -22,16 +22,24 @@ static void empty_process(fir_context *c, const void *in, void *out, size_t coun
 
 /* Separate calls leave few live variables in the loop. The compiler then holds
  * them in registers, so the timed interval has no stack access of its own. */
-static __attribute__((noinline)) uint32_t consume_output(uint32_t sink, size_t bytes)
+static __attribute__((noinline)) void prepare_output(size_t bytes)
 {
-    return sink_fold(sink, &output, bytes);
+    sink_invert(&output, bytes);
+}
+
+static __attribute__((noinline)) uint32_t consume_output(uint32_t sink, size_t call, size_t bytes)
+{
+    return sink_fold(sink, (uint32_t)call, &output, bytes);
 }
 
 static __attribute__((noinline)) uint32_t measure(
     void (*process)(fir_context *, const void *, void *, size_t), size_t block, size_t bytes)
 {
-    uint32_t sink = 0;
+    uint32_t sink = SINK_START;
     for (size_t r = 0; r < WARMUP + REPETITIONS; ++r) {
+        /* The input repeats, so a stale output would equal the correct one.
+         * Outside the timed interval, like the hash below. */
+        prepare_output(bytes);
         __DSB();
         __ISB();
         const uint32_t start = cycle_counter_read();
@@ -40,8 +48,8 @@ static __attribute__((noinline)) uint32_t measure(
         __ISB();
         const uint32_t end = cycle_counter_read();
         if (r >= WARMUP) cycles[r - WARMUP] = cycle_counter_elapsed(start, end);
-        /* Outside the timed interval. The PC recomputes the reported value. */
-        sink = consume_output(sink, bytes);
+        /* The PC recomputes the reported value from the reference outputs. */
+        sink = consume_output(sink, r, bytes);
     }
     return sink;
 }
@@ -50,9 +58,10 @@ static void time_series(const char *data, const char *name, size_t taps, size_t 
                         void (*process)(fir_context *, const void *, void *, size_t))
 {
     memset(&output, 0, sizeof(output));
+    memset(cycles, 0, sizeof(cycles)); /* the analyzer rejects a zero left by a missing call */
     const uint32_t sink = measure(process, block, block * (is_float ? sizeof(float) : sizeof(int16_t)));
     printf("{\"type\":\"timing\",\"data\":\"%s\",\"implementation\":\"%s\",\"taps\":%u,\"block\":%u,"
-           "\"warmup\":%u,\"sink\":%" PRIu32 ",\"cycles\":[",
+           "\"warmup\":%u,\"output_fnv1a\":\"%08" PRIx32 "\",\"cycles\":[",
            data, name, (unsigned)taps, (unsigned)block, WARMUP, sink);
     for (size_t r = 0; r < REPETITIONS; ++r) printf("%s%" PRIu32, r ? "," : "", cycles[r]);
     puts("]}");
@@ -112,7 +121,7 @@ bool run_benchmarks(void)
 
 static void report_begin(uint32_t sequence, uint32_t reset_flags, bool ok)
 {
-    printf("{\"type\":\"begin\",\"experiment\":5,\"protocol\":2,"
+    printf("{\"type\":\"begin\",\"experiment\":5,\"protocol\":3,"
            "\"platform\":\"NUCLEO-F767ZI\",\"mode\":\"checks\",\"sequence\":%" PRIu32 ",\"clock_ok\":%s,"
            "\"compiler\":\"%s\",\"fixture_sha256\":\"%s\",\"core_hz\":%" PRIu32 ","
            "\"reset_flags\":%" PRIu32 ",\"rcc_cr\":%" PRIu32 ",\"rcc_pllcfgr\":%" PRIu32 ","

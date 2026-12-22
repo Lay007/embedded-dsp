@@ -59,35 +59,62 @@ class VectorTest(unittest.TestCase):
 class TimingTest(unittest.TestCase):
     """Benchmark records come from Arm images; these run on any host."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.case = vectors.load()[1]["random_lowpass"]
-
     def timing(self, data="q15_taps", implementation="c_q15", block=16):
-        sink, _ = analyze.timed_sink(data, implementation, block, self.case)
-        return {"type": "timing", "data": data, "implementation": implementation, "block": block,
-                "warmup": 8, "taps": 31, "sink": sink, "cycles": [100 + i for i in range(1000)]}
+        return {"type": "timing", "data": data, "implementation": implementation, "block": block, "warmup": 8,
+                "taps": 31, "output_fnv1a": analyze.timed_hash(data, implementation, block)[0],
+                "cycles": [100 + i for i in range(1000)]}
 
-    def test_checksum_matches_a_plain_simulation(self):
-        # Every call is filtered and folded separately, without the periodicity shortcut.
-        x = self.case["x"][:32]
-        acc = vectors.convolve(self.case["taps"], x * 1008)
-        sink = 0
-        for i in range(0, len(acc), 2):
-            low, high = (vectors.ROUND["floor"](a) & 0xFFFF for a in acc[i:i + 2])
-            sink = (sink * 2 % 2**32 + (sink >> 31)) ^ (high << 16 | low)
-        self.assertEqual(analyze.timed_sink("q15_taps", "cmsis_q15", 32, self.case)[0], sink)
+    def test_hash_matches_a_plain_simulation(self):
+        # Every call is filtered separately, without the settled-output shortcut.
+        # Agreement does not show sensitivity; the next test and firmware_mutation.py do.
+        case = vectors.load()[1]["random_lowpass"]
+        acc = vectors.convolve(case["taps"], case["x"][:32] * 1008)
+        value = 0x811C9DC5
+        for r in range(1008):
+            outputs = [vectors.ROUND["floor"](a) & 0xFFFF for a in acc[32 * r:32 * r + 32]]
+            for word in (r & 0xFFFF, r >> 16, *outputs):
+                for byte in (word & 0xFF, word >> 8):
+                    value = (value ^ byte) * 0x01000193 % 2**32
+        self.assertEqual(analyze.timed_hash("q15_taps", "cmsis_q15", 32)[0], f"{value:08x}")
+
+    def test_hash_depends_on_the_timed_calls(self):
+        """D6: the old checksum ignored them. firmware_mutation.py repeats this on real images."""
+        def extend(value, first, calls):
+            for r, block in enumerate(calls, first):
+                value = analyze.fnv1a_update(analyze.fnv1a_update(value, r.to_bytes(4, "little")), block)
+            return value
+
+        for implementation in ("c_q15", "c_f32"):
+            for block in analyze.TIMED_BLOCKS:
+                key = "q15_taps", implementation, block
+                blocks, _ = analyze.timed_blocks(*key)
+                good, wanted = blocks[-1], int(analyze.timed_hash(*key)[0], 16)
+                warm = extend(2166136261, 0, [blocks[min(r, len(blocks) - 1)] for r in range(8)])
+                almost = extend(warm, 8, [good] * 999)
+                self.assertEqual(extend(almost, 1007, [good]), wanted, key)
+                self.assertNotEqual(extend(warm, 8, [bytes(len(good))] * 1000), wanted, key)
+                self.assertNotEqual(almost, wanted, key)
+                self.assertNotEqual(extend(almost, 1008, [good]), wanted, key)
+                for bad in (bytes([good[0] ^ 1]) + good[1:], bytes(b ^ 0xFF for b in good), blocks[0]):
+                    self.assertNotEqual(extend(almost, 1007, [bad]), wanted, key)
 
     def test_accepts_valid_and_rejects_altered_records(self):
         for data, implementation, block in (("q15_taps", "c_q15", 16), ("q15_taps", "cmsis_f32", 32),
                                             ("exp001", "c_f32", 64), ("exp001_ram", "c_f32", 16), ("exp001", "empty", 16)):
             good = self.timing(data, implementation, block)
-            analyze.check_timing(good, self.case)
-            for change in ({"sink": good["sink"] ^ 1}, {"cycles": good["cycles"][1:]}, {"warmup": 7},
+            analyze.check_timing(good)
+            for change in ({"output_fnv1a": "00000000"}, {"output_fnv1a": int(good["output_fnv1a"], 16)},
+                           {"cycles": good["cycles"][1:]}, {"warmup": 7},
                            {"cycles": [0] + good["cycles"][1:]}, {"cycles": [1.5] + good["cycles"][1:]},
                            {"taps": 32}, {"block": 17}, {"data": "other"}):
                 with self.assertRaises(ValueError, msg=str(change)[:40]):
-                    analyze.check_timing({**good, **change}, self.case)
+                    analyze.check_timing({**good, **change})
+
+    def test_records_of_the_linear_checksum_are_refused(self):
+        begin = {"type": "begin", "experiment": 5, "protocol": 2, "platform": "host"}
+        raw = b"".join(json.dumps(r).encode() + b"\n" for r in (begin, {"type": "end", "pass": True}))
+        with self.assertRaisesRegex(analyze.EvidenceError, "protocol"):
+            analyze.analyze(raw)
 
     def test_statistics_and_deadline_budget(self):
         stats = analyze.timing_statistics(list(range(1000, 0, -1)), 16, 216_000_000)
@@ -200,9 +227,8 @@ class EvidenceTest(unittest.TestCase):
                      systick_ctrl=7, systick_load=215_999, dwt_ctrl=1)
         probes = [{"type": "cmsis_odd_taps", "taps": 31, "status": -1, "samples": 330, "mismatches": 0,
                    "equal_without_h0": 0}, {"type": "cmsis_smlald", "high": 0, "low": 2**31}]
-        case = vectors.load()[1]["random_lowpass"]
         timings = [{"type": "timing", "data": d, "implementation": i, "block": b, "warmup": 8, "taps": 31,
-                    "sink": analyze.timed_sink(d, i, b, case)[0], "cycles": [50 * b] * 1000}
+                    "output_fnv1a": analyze.timed_hash(d, i, b)[0], "cycles": [50 * b] * 1000}
                    for d, i, b in sorted(analyze.timing_keys())]
         return b"".join(json.dumps(r, separators=(",", ":")).encode() + b"\n"
                         for r in [begin, *checks, *probes, *timings, end])
@@ -219,9 +245,13 @@ class EvidenceTest(unittest.TestCase):
         self.refuses(b'{"type":"end","pass":false}\n' + raw)
         self.refuses(raw + raw.replace(b'"pass":true', b'"pass":false'))
         self.refuses(remove(raw, {"type": "timing", "data": "exp001", "implementation": "c_f32", "block": 64}))
-        self.refuses(edit(raw, {"type": "timing"}, lambda r: r.update(sink=r["sink"] ^ 1)))
+        self.refuses(edit(raw, {"type": "timing"}, lambda r: r.update(output_fnv1a="00000000")))
         self.refuses(edit(raw, {"type": "begin"}, lambda r: r.update(core_hz=200_000_000)))
         self.refuses(raw[:-30], analyze.IncompleteEvidence)
+        # One call too short for 31 * 64 products cannot have run the filter.
+        short = {"type": "timing", "data": "q15_taps", "implementation": "dual_q15", "block": 64}
+        self.assertIn("too short", str(self.refuses(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 991)))))
+        analyze.analyze(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 992)))
 
     def test_mode_must_match_the_request(self):
         with self.assertRaises(analyze.EvidenceError):
