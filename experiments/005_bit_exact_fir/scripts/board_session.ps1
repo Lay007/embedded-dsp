@@ -191,7 +191,7 @@ try {
             if ($Image -eq 'exp005') { Test-StageA }
             Set-State $state 'board' 'unknown'
             $null = Invoke-Checked $Programmer ($link + @('-w', $file, '-v'))
-            $dump = Join-Path $Work ('flash-{0}-{1:yyyyMMdd-HHmmss}.bin' -f $Image, (Get-Date))
+            $dump = Join-Path $Work ('flash-{0}-{1:yyyyMMdd-HHmmss-fff}.bin' -f $Image, (Get-Date))
             $null = Read-Flash $dump
             $null = Invoke-Checked $Python @("$scripts/session.py", 'compare', $file, $dump)
             $null = Invoke-Checked $Programmer ($link + @('-rst'))
@@ -220,7 +220,7 @@ try {
             Assert-Backup $state
             Set-State $state 'board' 'unknown'
             $null = Invoke-Checked $Programmer ($link + @('-w', "$Work/backup-1.bin", '0x08000000', '-v'))
-            $after = Read-Flash (Join-Path $Work ('after-{0:yyyyMMdd-HHmmss}.bin' -f (Get-Date)))
+            $after = Read-Flash (Join-Path $Work ('after-{0:yyyyMMdd-HHmmss-fff}.bin' -f (Get-Date)))
             Assert ($after -eq $state.backup) 'the restored Flash differs from the backup'
             $null = Invoke-Checked $Programmer ($link + @('-rst'))
             Set-State $state 'board' 'exp003'
