@@ -41,6 +41,7 @@ jobs:
       - name: Try the board procedure with simulated tools
         if: matrix.name == 'msvc'
         working-directory: ${{ env.EXP }}/scripts
+        shell: pwsh
         run: |
           python -m pip install -r ../requirements.txt
           foreach ($shell in 'powershell', 'pwsh') {
