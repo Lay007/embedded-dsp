@@ -153,6 +153,30 @@ def replay(taps_real, taps_q15):
     return result
 
 
+def compare(new, old, path=""):
+    if isinstance(new, dict):
+        if not isinstance(old, dict) or new.keys() != old.keys():
+            raise SystemExit(f"{path}: different fields")
+        for key in new:
+            compare(new[key], old[key], f"{path}/{key}")
+    elif isinstance(new, float) and isinstance(old, float):
+        # FFT and libm results may differ in the last digits.
+        if not abs(new - old) <= 1e-9 + 1e-6 * abs(old):
+            raise SystemExit(f"{path}: {new} differs from saved {old}")
+    elif new != old:
+        raise SystemExit(f"{path}: {new} differs from saved {old}")
+
+
+def save_or_check(result, path, check, title):
+    if check:
+        compare(json.loads(json.dumps(result)), json.loads(path.read_text()))
+        print(f"{title} PASS: saved results reproduced")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"saved {path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -168,25 +192,7 @@ def main():
     if [int(np.floor(v * 32768 + 0.5)) for v in taps_real] != taps_q15:
         raise SystemExit("Q15 low-pass taps are not the quantized Experiment 001 taps")
     result = {"evidence_level": "HOST", **study(taps_real, taps_q15), "experiment_003_replay": replay(taps_real, taps_q15)}
-    if args.check:
-        def compare(new, old, path=""):
-            if isinstance(new, dict):
-                if new.keys() != old.keys():
-                    raise SystemExit(f"{path}: different fields")
-                for key in new:
-                    compare(new[key], old[key], f"{path}/{key}")
-            elif isinstance(new, float):
-                # FFT and libm results may differ in the last digits.
-                if abs(new - old) > 1e-9 + 1e-6 * abs(old):
-                    raise SystemExit(f"{path}: {new} differs from saved {old}")
-            elif new != old:
-                raise SystemExit(f"{path}: {new} differs from saved {old}")
-        compare(json.loads(json.dumps(result)), json.loads(args.output.read_text()))
-        print("Numeric study PASS: saved results reproduced")
-        return
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(json.dumps(result, indent=1))
+    save_or_check(result, args.output, args.check, "Numeric study")
 
 
 if __name__ == "__main__":
