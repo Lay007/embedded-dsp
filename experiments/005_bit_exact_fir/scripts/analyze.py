@@ -29,6 +29,7 @@ PROTOCOL = 3  # 2 used a linear checksum that ignored skipped timed calls
 PASSES = 2
 WARMUP, REPETITIONS = 8, 1000
 SAMPLE_RATE = 48_000
+HOST, EMULATOR, BOARD = "host", "unicorn-cortex-m7", "NUCLEO-F767ZI"
 HASH = re.compile(r"[0-9a-f]{8}")
 EXIT_CODE = {"PASS": 0, "FAIL": 1, "INCOMPLETE": 3}
 
@@ -71,18 +72,30 @@ def q15_hash(values):
     return fnv1a(struct.pack(f"<{len(values)}h", *values))
 
 
-def float_errors(case, words):
+@functools.lru_cache(maxsize=None)
+def reference():
+    """The manifest and cases; one process judges several frames against them."""
+    return vectors.load()
+
+
+@functools.lru_cache(maxsize=None)
+def float_bounds(name):
+    """Forward error bound of every output, see numeric_contract.md."""
+    case = reference()[1][name]
+    taps, x, mu = case["taps"], case["x"], len(case["taps"]) * 2.0**-24
+    return [mu / (1 - mu) * sum(abs(h * x[n - k]) for k, h in enumerate(taps) if k <= n) / 2**30
+            for n in range(len(case["acc"]))]
+
+
+def float_errors(name, words):
     """Return the largest error and the largest fraction of the forward bound."""
-    taps, x, acc = case["taps"], case["x"], case["acc"]
+    acc = reference()[1][name]["acc"]
     if len(words) != 8 * len(acc):
         raise EvidenceError("incomplete float output")
-    mu = len(taps) * 2.0**-24
     peak = used = 0.0
-    for n, reference in enumerate(acc):
+    for n, (exact, bound) in enumerate(zip(acc, float_bounds(name))):
         value = struct.unpack(">f", bytes.fromhex(words[8 * n:8 * n + 8]))[0]
-        magnitude = sum(abs(h * x[n - k]) for k, h in enumerate(taps) if k <= n)
-        bound = mu / (1 - mu) * magnitude / 2**30
-        error = abs(value - reference / 2**30)
+        error = abs(value - exact / 2**30)
         if not error <= bound:
             raise EvidenceError(f"sample {n}: float error {error:.3g} exceeds bound {bound:.3g}")
         peak, used = max(peak, error), max(used, error / bound if bound else 0.0)
@@ -122,7 +135,7 @@ def timed_blocks(data, implementation, block):
     The firmware repeats one input block without resetting the state. The last
     entry is the settled output, which every later call repeats.
     """
-    case = vectors.load()[1]["random_lowpass"]
+    case = reference()[1]["random_lowpass"]
     taps, x = case["taps"], case["x"][:block]
     blocks = (len(taps) - 1 + block - 1) // block + 1
     clipped = [False] * block * blocks
@@ -208,42 +221,108 @@ def timing_keys():
            {("exp001_ram", "c_f32", b) for b in (16, 64, 128)}
 
 
-def read_frame(raw):
-    exp001 = experiment_001()
-    try:
-        records = exp001.frames(raw)
-    except ValueError as error:
-        begin = re.search(rb'^\{"type": ?"begin"', raw, re.M)
-        ended = begin and re.search(rb'^\{"type": ?"end".*\n', raw[begin.start():], re.M)
-        raise (EvidenceError if ended else IncompleteEvidence)(str(error)) from None
-    if any(type(r.get("type")) is not str for r in records):
-        raise EvidenceError("record without a type")
-    begin = records[0]
+def unique(pairs):
+    """Refuse {"pass": false, "pass": true}; json.loads would keep the last value."""
+    if len({name for name, _ in pairs}) != len(pairs):
+        raise ValueError("repeated field")
+    return dict(pairs)
+
+
+def parse(line):
+    """One NDJSON record with a type, or ValueError."""
+    record = json.loads(line, object_pairs_hook=unique)
+    if type(record) is not dict or type(record.get("type")) is not str:
+        raise ValueError("not a record with a type")
+    return record
+
+
+def split_frames(raw):
+    """Return (records before the first begin, complete frames, unfinished frame).
+
+    Only the first line may be damaged, because a capture can start inside it.
+    A last line without a line feed is an unfinished transfer and is dropped.
+    """
+    lead, frames, active = [], [], None
+    lines = raw.split(b"\n")[:-1]
+    for number, line in enumerate(lines):
+        try:
+            record = parse(line)
+        except (ValueError, RecursionError) as error:
+            if number == 0:
+                continue
+            ends = any(b'"end"' in later for later in lines[number + 1:])
+            raise (EvidenceError if frames or ends else IncompleteEvidence)(
+                f"line {number + 1} is damaged: {error}") from None
+        if record["type"] == "begin":
+            if active is not None:
+                raise EvidenceError("restart inside a frame")
+            active = [record]
+        elif active is not None:
+            active.append(record)
+            if record["type"] == "end":
+                frames.append(active)
+                active = None
+        elif frames or any(r["type"] == "end" for r in lead):
+            raise EvidenceError(f"{record['type']} record outside a frame")
+        else:
+            lead.append(record)
+    return lead, frames, active
+
+
+def check_begin(begin):
+    """Accept only the known protocol, programs and vectors."""
     if (begin.get("experiment"), begin.get("protocol")) != (5, PROTOCOL):
         raise EvidenceError("unsupported experiment or protocol")
+    platform, mode = typed(begin, "platform", str), typed(begin, "mode", str)
+    if platform not in (HOST, EMULATOR, BOARD):
+        raise EvidenceError("unexpected platform")
+    if mode not in ("checks", "negative_control"):
+        raise EvidenceError("unexpected mode")
     if typed(begin, "fixture_sha256", str) != vectors.digest(vectors.SNAPSHOT / "manifest.json"):
         raise EvidenceError("fixture checksum mismatch")
-    if begin.get("platform") not in ("host", "unicorn-cortex-m7", "NUCLEO-F767ZI"):
-        raise EvidenceError("unexpected platform")
-    if begin.get("mode") not in ("checks", "negative_control"):
-        raise EvidenceError("unexpected mode")
     typed(begin, "compiler", str)
-    if begin["platform"] == "NUCLEO-F767ZI":
+    if platform == BOARD:
+        typed(begin, "sequence", int)
         # Experiment 001 requires caches off. Record them here instead.
-        exp001.clock_check({**begin, "scb_ccr": begin["scb_ccr"] & ~0x30000})
-        # The capture may begin inside an earlier frame. Its verdict still counts.
-        if any(b'"pass":true' not in line for line in raw.splitlines() if line.startswith(b'{"type":"end"')):
-            raise EvidenceError("another frame of the capture reported failure")
-    elif len(raw.splitlines()) != len(records):
-        # A board repeats its frame; a program prints exactly one.
-        raise EvidenceError("data outside the frame")
-    return records
+        experiment_001().clock_check({**begin, "scb_ccr": begin["scb_ccr"] & ~0x30000})
+
+
+def read_frames(raw):
+    """Return all complete frames of one uninterrupted run."""
+    lead, frames, tail = split_frames(raw)
+    if any(r["type"] == "end" and r.get("pass") is not True for r in lead):
+        raise EvidenceError("the capture starts inside a frame that reported failure")
+    if not frames:
+        raise IncompleteEvidence("no complete frame")
+    for frame in frames:
+        check_begin(frame[0])
+    first = frames[0][0]
+    if first["platform"] != BOARD:
+        # A board repeats its frame; a program prints exactly one and nothing else.
+        if len(raw.split(b"\n")) != len(frames[0]) + 1 or not raw.endswith(b"\n"):
+            raise EvidenceError("data outside the frame")
+        return frames
+    if any(r["type"] == "mismatch" for r in [*lead, *(tail or [])]):
+        raise EvidenceError("an incomplete frame of the capture holds a mismatch")
+    for number, begin in enumerate([*(f[0] for f in frames), *(tail or [])[:1]]):
+        if begin != {**first, "sequence": first["sequence"] + number}:
+            raise EvidenceError("the frames do not come from one uninterrupted run")
+    return frames
 
 
 def analyze(raw, mode=None):
-    """Return the PASS summary or raise EvidenceError."""
+    """Return the PASS summary or raise EvidenceError.
+
+    Every complete frame has to pass. The summary describes the first one.
+    """
     try:
-        return examine(raw, mode)
+        frames = read_frames(raw)
+        begin = frames[0][0]
+        if mode and begin["mode"] != mode:
+            raise EvidenceError(f"mode is {begin['mode']}, expected {mode}")
+        results = [examine(records) for records in frames]
+        return {**results[0], "raw_sha256": hashlib.sha256(raw).hexdigest(),
+                "complete_frames": len(frames)}
     except (KeyError, TypeError, AttributeError, IndexError, struct.error) as error:
         raise EvidenceError(f"malformed record: {error!r}") from error
     except EvidenceError:
@@ -252,14 +331,11 @@ def analyze(raw, mode=None):
         raise EvidenceError(str(error)) from error
 
 
-def examine(raw, mode):
-    records = read_frame(raw)
+def examine(records):
     begin = records[0]
-    manifest, cases = vectors.load()
+    manifest, cases = reference()
     platform, control = begin["platform"], begin["mode"] == "negative_control"
-    if mode and begin["mode"] != mode:
-        raise EvidenceError(f"mode is {begin['mode']}, expected {mode}")
-    target = platform == "NUCLEO-F767ZI"
+    target = platform == BOARD
     implementations = (CONTROL,) if control else (*PROFILE, *FLOATS)
     expected = {(i, c, b) for i in implementations for c in cases for b in BLOCKS}
     differs = {e["name"]: e["differs_from_half_away"]["half_up"] for e in manifest["cases"]}
@@ -277,7 +353,7 @@ def examine(raw, mode):
                 raise EvidenceError(f"float output missing or unexpected {key}")
             if "output_hex" in record:
                 words[key[:2]] = typed(record, "output_hex", str)
-        elif kind == "timing" and platform != "host" and not control:
+        elif kind == "timing" and platform != HOST and not control:
             timing, cycles = check_timing(record)
             key = timing["data"], timing["implementation"], timing["block"]
             if key in timings:
@@ -317,7 +393,6 @@ def examine(raw, mode):
     outputs = sum(len(c["x"]) for c in cases.values())
     result = {"status": "PASS", "mode": begin["mode"],
               "evidence_level": "TARGET" if target else "HOST", "configuration": begin,
-              "raw_sha256": hashlib.sha256(raw).hexdigest(),
               "cases": len(cases), "outputs_per_stream": outputs, "blocks": list(BLOCKS), "passes": PASSES,
               "streams": PASSES * len(checks), "implementations": {}}
     if control:
@@ -327,11 +402,11 @@ def examine(raw, mode):
     for name, profile in PROFILE.items():
         result["implementations"][name] = {"profile": profile, "mismatches": 0}
     for name in FLOATS:
-        errors = [float_errors(cases[c], words[name, c]) for c in cases]
+        errors = [float_errors(c, words[name, c]) for c in cases]
         result["implementations"][name] = {"profile": "float32", "max_abs_error": max(e[0] for e in errors),
                                            "max_fraction_of_bound": max(e[1] for e in errors)}
     result.update(check_probes(probes, begin, cases["random_lowpass"]))
-    if platform != "host":
+    if platform != HOST:
         if set(timings) != timing_keys():
             raise EvidenceError("incomplete timing set")
         # The timed outputs are checked on the emulator too; its cycles mean nothing.
@@ -354,12 +429,12 @@ def check_probes(probes, begin, case):
     """Both CMSIS probes are mandatory, except SMLALD in a sanitizer build."""
     platform = begin["platform"]
     # The C fallback has undefined behavior for this input, so UBSan would stop it.
-    sanitized = platform == "host" and typed(begin, "sanitizers", bool)
+    sanitized = platform == HOST and typed(begin, "sanitizers", bool)
     wanted = {"cmsis_odd_taps"} | (set() if sanitized else {"cmsis_smlald"})
     if set(probes) != wanted:
         raise EvidenceError(f"CMSIS probes {sorted(probes)}, expected {sorted(wanted)}")
     odd, taps, samples = probes["cmsis_odd_taps"], case["taps"], len(case["x"])
-    if platform == "host":
+    if platform == HOST:
         # The generic build accepts the odd length and must lose exactly h[0].
         # The number of outputs this changes follows from the vectors.
         changed = sum((a - taps[0] * x) >> 15 != a >> 15 for a, x in zip(case["acc"], case["x"]))
@@ -375,7 +450,7 @@ def check_probes(probes, begin, case):
     if not sanitized:
         high, low = (typed(probes["cmsis_smlald"], n, int) for n in ("high", "low"))
         # The fallback may only show its known wrap; the instruction must be exact.
-        if (high, low) != (0, 2**31) and (platform != "host" or (high, low) != (2**32 - 1, 2**31)):
+        if (high, low) != (0, 2**31) and (platform != HOST or (high, low) != (2**32 - 1, 2**31)):
             raise EvidenceError(f"SMLALD result {high:#x}, {low:#x} is wrong")
         value = high << 32 | low
         result["cmsis_smlald_of_two_max_products"] = {"value": value, "exact": value == 2**31}
@@ -457,7 +532,8 @@ def verify(output):
     if summary.get("raw_sha256") != hashlib.sha256(raw).hexdigest():
         raise EvidenceError("summary.json belongs to a different raw.ndjson")
     code = summary.pop("exit_code", 0)
-    if summary["status"] != "PASS" or code != 0 or summary != json.loads(json.dumps(analyze(raw))):
+    if summary["status"] != "PASS" or code != 0 or \
+            summary != json.loads(json.dumps(analyze(raw))):
         raise EvidenceError(f"stored status {summary['status']} is not a reproducible PASS")
     return summary
 
@@ -466,14 +542,20 @@ def capture(port, seconds):
     """Read until the first complete frame or the deadline; keep partial data."""
     import serial
     raw, deadline, problem = bytearray(), time.monotonic() + seconds, None
+    parsed, inside = 0, False
     try:
         with serial.Serial(port, 115200, timeout=0.5) as stream:
             while time.monotonic() < deadline:
                 raw += stream.read(stream.in_waiting or 1)
-                begin = raw.find(b'{"type":"begin"')
-                end = raw.find(b'{"type":"end"', begin) if begin >= 0 else -1
-                if end >= 0 and raw.find(b"\n", end) >= 0:
-                    break
+                while (end := raw.find(b"\n", parsed)) >= 0:
+                    try:
+                        kind = parse(bytes(raw[parsed:end]))["type"]
+                    except ValueError:
+                        kind = None  # judged later, together with the whole record
+                    parsed = end + 1
+                    if inside and kind == "end":
+                        return Attempt(bytes(raw))
+                    inside = inside or kind == "begin"
     except (serial.SerialException, KeyboardInterrupt) as error:
         problem = f"capture interrupted: {error!r}"
     return Attempt(bytes(raw), problem=problem, interrupted=problem is not None)
@@ -490,16 +572,15 @@ def main():
     parser.add_argument("--seconds", type=float, default=300, help="limit for --run and --port")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    mode = "negative_control" if args.negative_control else "checks" if args.run else None
     if args.verify:
         try:
             print(f"stored {verify(args.output)['status']} verified")
         except (EvidenceError, OSError) as error:
             raise SystemExit(f"FAIL: {error}") from None
         return
-    mode = "negative_control" if args.negative_control else None
     if args.run:
         command = [str(args.run)] + ["--negative-control"] * args.negative_control
-        mode = mode or "checks"
 
         def obtain():
             return run_program(command, args.seconds)

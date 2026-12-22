@@ -230,7 +230,7 @@ class EvidenceTest(unittest.TestCase):
     def test_emulator_record_needs_probes_and_timings(self):
         # A host record relabelled as Cortex-M7 lacks both.
         self.rejects({"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
-        raw = edit(self.raw, {"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
+        raw = edit(self.raw, {"type": "begin"}, lambda r: (r.update(platform="unicorn-cortex-m7"), r.pop("sanitizers")))
         raw = edit(raw, {"type": "cmsis_odd_taps"}, lambda r: r.update(status=-1, mismatches=0, equal_without_h0=0))
         if json.loads(self.raw.splitlines()[0])["sanitizers"]:
             self.assertIn("cmsis_smlald", str(self.refuses(raw)))
@@ -243,7 +243,8 @@ class EvidenceTest(unittest.TestCase):
         """A synthetic board frame: this run's numbers with 216 MHz registers and made-up cycles."""
         lines = [json.loads(line) for line in self.raw.splitlines()]
         begin, checks, end = lines[0], [r for r in lines if r["type"] == "check"], lines[-1]
-        begin.update(platform="NUCLEO-F767ZI", clock_ok=True, core_hz=216_000_000, rcc_cr=1 << 25 | 2,
+        begin.pop("sanitizers")
+        begin.update(platform="NUCLEO-F767ZI", sequence=4, clock_ok=True, core_hz=216_000_000, rcc_cr=1 << 25 | 2,
                      rcc_pllcfgr=9 << 24 | 432 << 6 | 16, rcc_cfgr=4 << 13 | 5 << 10 | 2 << 2, flash_acr=7,
                      pwr_cr1=0x3C000, pwr_csr1=0x34000, scb_ccr=0, scb_cpacr=0xF00000, primask=0,
                      systick_ctrl=7, systick_load=215_999, dwt_ctrl=1)
@@ -257,15 +258,13 @@ class EvidenceTest(unittest.TestCase):
 
     def test_board_record_end_to_end(self):
         raw = self.board_record()
-        result = analyze.analyze(b'0,17]}\n{"type":"end","pass":true}\n' + raw)
+        result = analyze.analyze(raw)
         self.assertEqual((result["status"], result["evidence_level"]), ("PASS", "TARGET"))
         self.assertEqual(result["caches"], {"instruction": False, "data": False})
         self.assertEqual(len(result["timings"]), 42)
         self.assertAlmostEqual(result["timings"][0]["observed_deadline_margin"], 1 - 50 / 4500)
         cached = analyze.analyze(edit(raw, {"type": "begin"}, lambda r: r.update(scb_ccr=0x30000)))
         self.assertEqual(cached["caches"], {"instruction": True, "data": True})
-        self.refuses(b'{"type":"end","pass":false}\n' + raw)
-        self.refuses(raw + raw.replace(b'"pass":true', b'"pass":false'))
         self.refuses(remove(raw, {"type": "timing", "data": "exp001", "implementation": "c_f32", "block": 64}))
         self.refuses(edit(raw, {"type": "timing"}, lambda r: r.update(output_fnv1a="00000000")))
         self.refuses(edit(raw, {"type": "begin"}, lambda r: r.update(core_hz=200_000_000)))
@@ -274,6 +273,83 @@ class EvidenceTest(unittest.TestCase):
         short = {"type": "timing", "data": "q15_taps", "implementation": "dual_q15", "block": 64}
         self.assertIn("too short", str(self.refuses(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 991)))))
         analyze.analyze(edit(raw, short, lambda r: r["cycles"].__setitem__(500, 992)))
+
+    def test_frames_of_a_board_capture(self):
+        """D8: the capture is judged by its records, not by their formatting."""
+        raw = self.board_record()
+
+        def frame(number, **change):
+            return edit(edit(raw, {"type": "begin"}, lambda r: r.update(sequence=number)),
+                        {"type": "end"}, lambda r: r.update(change))
+
+        def ending(text):
+            return raw[:raw.rindex(b"\n", 0, -1) + 1] + text
+
+        partial = b"".join(raw.splitlines(keepends=True)[:50])
+        good_end, bad_end = b'{"type":"end","pass":true}\n', b'{"type":"end","pass":false}\n'
+        accepted = {
+            "one frame": (raw, 1),
+            "connected inside a line": (b'0,17]}\n' + raw, 1),
+            "connected inside a frame": (b'0,17]}\n' + partial.split(b"\n", 1)[1] + good_end + raw, 1),
+            "board reset during the leading fragment": (b'0,17]}\n' + partial.split(b"\n", 1)[1] + raw, 1),
+            "three frames": (raw + frame(5) + frame(6), 3),
+            "unfinished frame at the end": (raw + edit(partial, {"type": "begin"}, lambda r: r.update(sequence=5)), 1),
+            "unfinished line at the end": (raw + b'{"type":"beg', 1),
+            "CRLF": (raw.replace(b"\n", b"\r\n"), 1),
+            "spaces": (raw.replace(b'":', b'" : ').replace(b'{"', b'{ "'), 1),
+            "other field order": (ending(b'{"pass":true,"type":"end"}\n'), 1)}
+        for name, (record, frames) in accepted.items():
+            with self.subTest(name):
+                self.assertEqual(analyze.analyze(record)["complete_frames"], frames)
+        second = raw.replace(b'"sequence":4', b'"sequence":5')
+        refused = {
+            "second frame failed": second.replace(good_end, bad_end),
+            "same with a space": second.replace(good_end, b'{ "type":"end","pass":false}\n'),
+            "same with another order": second.replace(good_end, b'{"pass":false,"type":"end"}\n'),
+            "same with an escaped name": second.replace(good_end, b'{"\\u0074ype":"end","pass":false}\n'),
+            "verdict missing": second.replace(good_end, b'{"type":"end"}\n'),
+            "verdict given twice": second.replace(good_end, b'{"type":"end","pass":false,"pass":true}\n'),
+            "second frame claims success with a wrong hash":
+                edit(second, {"type": "check"}, lambda r: r.update(fnv1a=["00000000"] * 2)),
+            "second frame has a wrong timed hash": edit(second, {"type": "timing"}, lambda r: r.update(output_fnv1a="00000000")),
+            "sequence repeated": raw,
+            "sequence skipped": frame(6),
+            "reset between the frames": edit(second, {"type": "begin"}, lambda r: r.update(reset_flags=1)),
+            "end repeated": good_end,
+            "record between frames": b'{"type":"note"}\n' + second,
+            "text between frames": b"HardFault\n" + second,
+            "blank line between frames": b"\n" + second,
+            "not an object": b"17\n" + second,
+            "damaged unfinished frame": second[:2000] + b"\n" + second[2000:4000],
+            "unfinished frame with a mismatch": second.splitlines(keepends=True)[0] + b'{"type":"mismatch"}\n'}
+        for name, rest in refused.items():
+            with self.subTest(name):
+                self.refuses(raw + rest)
+        for name, start in {"failed frame before the capture": bad_end, "same with a space": b'{ "type": "end","pass": false}\n',
+                            "mismatch before the capture": b'x\n{"type":"mismatch"}\n' + good_end,
+                            "damaged line inside": b'x\ny\n', "two ends": b'x\n' + good_end * 2}.items():
+            with self.subTest(name):
+                self.refuses(start + raw)
+        with self.subTest("restart inside a frame"):
+            self.refuses(partial + raw)
+        with self.subTest("damaged line inside the only frame"):
+            self.refuses(partial + b"\xff\n" + raw[len(partial):])
+
+    def test_board_capture_stops_at_the_first_complete_frame(self):
+        raw = self.board_record()
+        spaced = raw.replace(b'"type":', b'"type" : ')
+        for stream, status in ((b'7]}\n' + raw + raw.replace(b'"sequence":4', b'"sequence":5'), "PASS"), (spaced + b"later", "PASS"),
+                               (raw.replace(b'"pass":true', b'"pass": false'), "FAIL"), (raw[:-9], "INCOMPLETE")):
+            port = mock.MagicMock()
+            port.__enter__.return_value = port
+            port.in_waiting = 4096
+            source = io.BytesIO(stream)
+            port.read.side_effect = source.read
+            serial = mock.MagicMock(Serial=mock.Mock(return_value=port), SerialException=OSError)
+            with mock.patch.dict(sys.modules, serial=serial):
+                attempt = analyze.capture("COM0", 0.5 if status == "INCOMPLETE" else 30)
+            self.assertLess(len(attempt.raw), len(raw) + 8192)
+            self.assertEqual(analyze.judge(attempt)["status"], status)
 
     def test_mode_must_match_the_request(self):
         with self.assertRaises(analyze.EvidenceError):

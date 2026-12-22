@@ -66,6 +66,10 @@ MUTANTS = (
      "a call shorter than its arithmetic is accepted", "analyzer"),
     ("D7", ANALYZE, [("if typed(odd, name, int) != value:", "if typed(odd, name, int) != value and name != \"mismatches\":")],
      "impossible CMSIS probe counters are accepted", "analyzer"),
+    ("D8a", ANALYZE, [("[examine(records) for records in frames]", "[examine(records) for records in frames[:1]]")],
+     "a failed later frame of a capture stays hidden", "analyzer"),
+    ("D8b", ANALYZE, [("json.loads(line, object_pairs_hook=unique)", "json.loads(line)")],
+     "a repeated field overrides the verdict", "analyzer"),
 )
 
 
