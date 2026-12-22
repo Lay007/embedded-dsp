@@ -49,6 +49,8 @@
 | D11, PASS без выполнения фильтра | исправлено в эмуляторе; на плате только границы длительности | `TraceTest`, M13–M28 в `scripts/firmware_mutation.py` |
 | D12, невозможные значения и длительности | исправлено | `test_every_field_is_checked`, `test_numbers_and_fields_that_json_would_accept`, `DurationTest` |
 | D13, «те же инструкции в измеряемом интервале» | утверждение исправлено | `results/image_comparison.json` |
+| Собственная находка: шаг `check` принимал образ от прежнего коммита | исправлено, сначала идёт сборка | `test_the_image_is_built_from_the_checked_commit` |
+| Собственные находки на раннере CI: хеш не считался при двух установленных версиях PowerShell; два чтения Flash за одну секунду получали одно имя | исправлено | `scripts/test_board_session.py`, запускается в PowerShell 5.1 и 7 |
 | Случайный тест RTL не заполнял длинную историю | исправлено | направленная фаза и мутант SV11 в zynq-sdr-course |
 | «Меньше 0,4 дБ начиная с 10 бит» | вывод исправлен | полная сетка в `results/rounding_study.json` |
 | Прочие пробелы анализатора, старый отчёт RTL, размещение коэффициентов | исправлено | `EvidenceTest`, `tests/test_fir_q15_report.py` в zynq-sdr-course, серии `exp001` |

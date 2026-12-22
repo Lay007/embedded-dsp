@@ -49,6 +49,8 @@ The external review of `2cbc923` returned FIX, and so did the second one, of `ea
 | D11 PASS without running the filter | fixed in the emulator; on a board only duration limits | `TraceTest`, M13 to M28 in `scripts/firmware_mutation.py` |
 | D12 impossible values and durations | fixed | `test_every_field_is_checked`, `test_numbers_and_fields_that_json_would_accept`, `DurationTest` |
 | D13 "same instructions in the timed interval" | statement corrected | `results/image_comparison.json` |
+| Own finding: the `check` step accepted an image of an earlier commit | fixed, it builds first | `test_the_image_is_built_from_the_checked_commit` |
+| Own findings on the CI runner: hashing failed with two PowerShell versions installed; two Flash dumps in one second had one name | fixed | `scripts/test_board_session.py`, run in PowerShell 5.1 and 7 |
 | Random RTL test never filled a long history | fixed | directed phase and mutant SV11 in zynq-sdr-course |
 | "Less than 0.4 dB from 10 bits" | corrected | full grid in `results/rounding_study.json` |
 | Other analyzer gaps, stale RTL report, tap placement | fixed | `EvidenceTest`, `tests/test_fir_q15_report.py` in zynq-sdr-course, `exp001` series |
