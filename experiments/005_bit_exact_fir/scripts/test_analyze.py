@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 import analyze
+import baseline
 import vectors
 
 
@@ -122,6 +123,41 @@ class TimingTest(unittest.TestCase):
         self.assertEqual(stats["median_of_first_101"], 950)
         self.assertEqual(stats["budget_cycles_at_48_khz"], 72_000)
         self.assertAlmostEqual(stats["observed_deadline_margin"], 1 - 1000 / 72_000)
+
+
+class BaselineTest(unittest.TestCase):
+    """Stage A limits, tried on scaled copies of the recorded Experiment 001 run."""
+
+    def run_with(self, *factors, resized=None):
+        raw = (baseline.RECORDED / "uart.ndjson").read_bytes()
+        with tempfile.TemporaryDirectory() as temporary:
+            directories = []
+            for number, factor in enumerate(factors):
+                directories.append(Path(temporary) / str(number))
+                directories[-1].mkdir()
+                summary = json.loads((baseline.RECORDED / "summary.json").read_bytes())
+                for row in summary["timings"]:
+                    if (row["implementation"], row["block"]) == ("cmsis", 64):  # one series is enough
+                        row["cycles"]["median"] *= factor
+                (directories[-1] / "summary.json").write_text(json.dumps(summary))
+                (directories[-1] / "uart.ndjson").write_bytes(raw + b"\n" * (resized or number + 1))
+            with mock.patch.object(sys, "argv", ["baseline.py", *map(str, directories)]), \
+                    contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+                baseline.main()
+            return stopped.exception.code
+
+    def test_limits(self):
+        for factors, status in (((1, 1, 1), "PASS"), ((1, 1.0099, 0.9901), "PASS"), ((1, 1), "INCOMPLETE"),
+                                ((1, 1, 1.011), "REPEAT"), ((1.029, 1, 1, 1), "REPEAT"), ((1, 1, 0.969), "STOP"),
+                                ((1.031,), "STOP")):
+            self.assertEqual(self.run_with(*factors), baseline.EXIT_CODE[status], factors)
+        self.assertIn("twice", self.run_with(1, 1, 1, resized=1))
+
+    def test_recorded_medians(self):
+        _, recorded = baseline.medians(baseline.RECORDED)
+        self.assertEqual({k: v[0] for k, v in recorded.items()},
+                         {("c", 16): 18205, ("c", 64): 70739, ("c", 128): 140840,
+                          ("cmsis", 16): 3559, ("cmsis", 64): 12641, ("cmsis", 128): 24745})
 
 
 @unittest.skipUnless(os.environ.get("EXP005_RAW"), "set EXP005_RAW to a kernel record")
@@ -261,6 +297,10 @@ class EvidenceTest(unittest.TestCase):
         result = analyze.analyze(raw, source="port")
         self.assertEqual((result["status"], result["evidence_level"]), ("PASS", "TARGET"))
         self.assertEqual(result["caches"], {"instruction": False, "data": False})
+        with tempfile.TemporaryDirectory() as temporary:
+            (Path(temporary) / "summary.json").write_text(json.dumps(result))
+            experiment, medians = baseline.medians(Path(temporary))
+        self.assertEqual((experiment, medians["cmsis", 64]), (5, (3200, 3200)))
         self.assertEqual(len(result["timings"]), 42)
         self.assertAlmostEqual(result["timings"][0]["observed_deadline_margin"], 1 - 50 / 4500)
         cached = analyze.analyze(edit(raw, {"type": "begin"}, lambda r: r.update(scb_ccr=0x30000)))

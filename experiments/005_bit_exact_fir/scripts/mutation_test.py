@@ -18,7 +18,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 EXPERIMENT = "experiments/005_bit_exact_fir"
 NEEDED = (f"{EXPERIMENT}/CMakeLists.txt", f"{EXPERIMENT}/src", f"{EXPERIMENT}/scripts",
-          "experiments/001_fir/scripts", "algorithms/fir", "tests/vectors/001_fir",
+          "experiments/001_fir/scripts", "experiments/001_fir/results/target-216", "algorithms/fir", "tests/vectors/001_fir",
           "tests/vectors/005_bit_exact_fir")
 FIR, DUAL = "algorithms/fir/fir_q15.c", "algorithms/fir/fir_q15_dual.c"
 BACKEND, SINK = f"{EXPERIMENT}/src/backend.c", f"{EXPERIMENT}/src/sink.h"
@@ -49,8 +49,8 @@ MUTANTS = (
      "one or three stream hashes are accepted", "analyzer"),
     ("D3", ANALYZE, [('    save_summary(output, {"status": "INCOMPLETE", "reason": "attempt started, no verdict recorded",\n'
                       '                          "raw_sha256": None})\n', ""),
-                     ("    result = judge(attempt, mode)\n    save_summary(output, result)\n",
-                      '    result = judge(attempt, mode)\n    if result["status"] == "PASS":\n'
+                     ("    result = judge(attempt, mode, source)\n    save_summary(output, result)\n",
+                      '    result = judge(attempt, mode, source)\n    if result["status"] == "PASS":\n'
                       "        save_summary(output, result)\n")],
      "an old PASS survives a later failure", "analyzer"),
     ("D4a", SINK, [("sink_byte(hash, from[i])",
