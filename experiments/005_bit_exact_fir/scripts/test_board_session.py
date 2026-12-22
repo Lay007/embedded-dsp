@@ -159,11 +159,12 @@ class BoardSessionTest(unittest.TestCase):
     def step(self, name, *options, stops=None, approved=True, fault=None):
         (self.tools / "fault").write_text(fault or "")
         environment = {**os.environ, "PYTHONPATH": str(self.tools), "PYTHONDONTWRITEBYTECODE": "1",
-                       "USERPROFILE": str(self.work.parent), "LOCALAPPDATA": str(self.work.parent)}
+                       "USERPROFILE": str(self.work.parent), "LOCALAPPDATA": str(self.work.parent),
+                       "PSModuleAnalysisCachePath": str(self.tools / "ModuleAnalysisCache")}
         done = subprocess.run([SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                                str(self.root / EXPERIMENT / "scripts/board_session.ps1"), "-Step", name, "-Work", str(self.work),
                                "-Programmer", str(self.programmer), "-Python", sys.executable, *options,
-                               *["-Approved"] * approved], capture_output=True, text=True, env=environment, timeout=120)
+                               *["-Approved"] * approved], capture_output=True, text=True, env=environment, timeout=120, cwd=self.tools)
         text = done.stdout + done.stderr
         self.assertEqual(done.returncode, 0 if stops is None else 1, text)
         self.assertIn(f"step {name}: done" if stops is None else f"STOPPED: {stops}", text)

@@ -810,10 +810,10 @@ def main():
     if result["status"] != "PASS":
         print(f"{result['status']}: {result['reason']}")
     else:
-        done = f"{result['streams']} streams, {result['outputs_per_stream']} outputs each"
+        done = [f"{result['streams']} streams, {result['outputs_per_stream']} outputs each"] if result["streams"] else []
         if "execution" in result:
-            done += f", {result['execution']['measured_kernel_calls']} measured kernel calls traced"
-        print(f"{result['evidence_level']} {result['mode']} PASS: {done}, {result['configuration']['compiler']}")
+            done.append(f"{result['execution']['measured_kernel_calls']} measured kernel calls traced")
+        print(f"{result['evidence_level']} {result['mode']} PASS: {', '.join(done)}, {result['configuration']['compiler']}")
         for finding in result.get("plausibility", {}).get("findings", ()):
             print(f"SUSPICIOUS: {finding}")
     raise SystemExit(EXIT_CODE[result["status"]])
