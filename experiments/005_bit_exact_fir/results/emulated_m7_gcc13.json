@@ -5,13 +5,12 @@
  "configuration": {
   "type": "begin",
   "experiment": 5,
-  "protocol": 2,
+  "protocol": 3,
   "platform": "unicorn-cortex-m7",
   "mode": "checks",
-  "compiler": "gcc (ELF 75c1bed688ec)",
+  "compiler": "gcc (ELF 409fa755761b)",
   "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
  },
- "raw_sha256": "824c204c043b018d54ce56a3afcd2e2da1e8a3e9e9f6dc6607b3f45494616035",
  "cases": 40,
  "outputs_per_stream": 5196,
  "blocks": [
@@ -69,5 +68,8 @@
   "series": 42,
   "calls_per_series": 1008,
   "outputs_recomputed": true
- }
+ },
+ "source": "input",
+ "raw_sha256": "d424371a008bf0164ea21f1f290cdb0f9d11c61b0bf6c38159a2b31724f3a980",
+ "complete_frames": 1
 }

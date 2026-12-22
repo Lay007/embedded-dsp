@@ -5,14 +5,13 @@
  "configuration": {
   "type": "begin",
   "experiment": 5,
-  "protocol": 2,
+  "protocol": 3,
   "platform": "host",
   "mode": "checks",
   "compiler": "clang 22.1.8 ",
   "sanitizers": false,
   "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
  },
- "raw_sha256": "dbf3819e414dcb2b6a2d26cbe477caa86e2e3da094ab6b50d9046cdb7ab976c6",
  "cases": 40,
  "outputs_per_stream": 5196,
  "blocks": [
@@ -66,5 +65,8 @@
   "value": 18446744071562067968,
   "exact": false
  },
+ "source": "run",
+ "raw_sha256": "3d543dbcdae2442d8eba2cad5d162a1a037af11f821991c66207ab318901f5bf",
+ "complete_frames": 1,
  "exit_code": 0
 }

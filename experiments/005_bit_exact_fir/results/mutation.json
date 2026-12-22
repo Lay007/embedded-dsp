@@ -1,7 +1,7 @@
 {
  "control_tests": 8,
- "executed": 14,
- "killed": 14,
+ "executed": 21,
+ "killed": 21,
  "mutants": [
   {
    "id": "C1",
@@ -169,11 +169,11 @@
    "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
    "original": [
     "    save_summary(output, {\"status\": \"INCOMPLETE\", \"reason\": \"attempt started, no verdict recorded\",\n                          \"raw_sha256\": None})\n",
-    "    result = judge(attempt, mode)\n    save_summary(output, result)\n"
+    "    result = judge(attempt, mode, source)\n    save_summary(output, result)\n"
    ],
    "mutated": [
     "",
-    "    result = judge(attempt, mode)\n    if result[\"status\"] == \"PASS\":\n        save_summary(output, result)\n"
+    "    result = judge(attempt, mode, source)\n    if result[\"status\"] == \"PASS\":\n        save_summary(output, result)\n"
    ],
    "expected_effect": "an old PASS survives a later failure",
    "expected_test": "analyzer",
@@ -186,10 +186,10 @@
    "id": "D4a",
    "file": "experiments/005_bit_exact_fir/src/sink.h",
    "original": [
-    "        memcpy(&word, from, count);\n"
+    "sink_byte(hash, from[i])"
    ],
    "mutated": [
-    "        if (count == 4) word = *(const uint32_t *)(const void *)from;\n        else memcpy(&word, from, count);\n"
+    "sink_byte(hash, (unsigned char)(((const uint32_t *)data)[i / 4] >> 8 * (i % 4)))"
    ],
    "expected_effect": "optimized code may miss typed stores",
    "expected_test": "sink_default",
@@ -203,12 +203,12 @@
    "id": "D4b",
    "file": "experiments/005_bit_exact_fir/src/sink.h",
    "original": [
-    "        memcpy(&word, from, count);\n"
+    "    for (size_t i = 0; i < bytes; ++i) hash"
    ],
    "mutated": [
-    "        if (count == 4) memcpy(&word, from, count);\n"
+    "    for (size_t i = 0; i + 1 < bytes; ++i) hash"
    ],
-   "expected_effect": "the last sample of an odd Q15 block is ignored",
+   "expected_effect": "the last byte of a block is ignored",
    "expected_test": "sink_default",
    "status": "KILLED",
    "failed_tests": [
@@ -230,6 +230,119 @@
    "status": "KILLED",
    "failed_tests": [
     "numeric_study"
+   ]
+  },
+  {
+   "id": "D6a",
+   "file": "experiments/005_bit_exact_fir/src/sink.h",
+   "original": [
+    "(hash ^ byte) * 16777619u"
+   ],
+   "mutated": [
+    "(hash << 1 | hash >> 31) ^ byte"
+   ],
+   "expected_effect": "a linear checksum cancels repeated blocks",
+   "expected_test": "sink_default",
+   "status": "KILLED",
+   "failed_tests": [
+    "sink_O3",
+    "sink_default"
+   ]
+  },
+  {
+   "id": "D6b",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if implementation != \"empty\" and 2 * min(cycles)"
+   ],
+   "mutated": [
+    "if False and 2 * min(cycles)"
+   ],
+   "expected_effect": "a call shorter than its arithmetic is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D7",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if typed(odd, name, int) != value:"
+   ],
+   "mutated": [
+    "if typed(odd, name, int) != value and name != \"mismatches\":"
+   ],
+   "expected_effect": "impossible CMSIS probe counters are accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D8a",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "[examine(records) for records in frames]"
+   ],
+   "mutated": [
+    "[examine(records) for records in frames[:1]]"
+   ],
+   "expected_effect": "a failed later frame of a capture stays hidden",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D8b",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "json.loads(line, object_pairs_hook=unique)"
+   ],
+   "mutated": [
+    "json.loads(line)"
+   ],
+   "expected_effect": "a repeated field overrides the verdict",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D9a",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if mode not in MODES[platform]:"
+   ],
+   "mutated": [
+    "if mode not in MODES[HOST]:"
+   ],
+   "expected_effect": "a mode that the firmware does not have is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D9b",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if source not in SOURCES[begin[\"platform\"]]:"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "a host record passes as a board capture",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
    ]
   }
  ]

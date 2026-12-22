@@ -1,0 +1,301 @@
+{
+ "timed_series": 42,
+ "with_a_filter": 34,
+ "detected": 16,
+ "mutants": [
+  {
+   "id": "M1",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r < WARMUP) process(&context, &input, &output, block);\n        else memset(&output, 0, sizeof(output));\n"
+    ]
+   ],
+   "defect": "zeros instead of a filter after the warm-up",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M2",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r < WARMUP) process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "no call after the warm-up, output left as it is",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M3",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r != WARMUP) process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "first measured call missing",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M4",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r != WARMUP + REPETITIONS - 1) process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "last measured call missing",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M5",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r != WARMUP + REPETITIONS / 2) process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "one call in the middle missing",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M6",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r < WARMUP || r % 2) process(&context, &input, &output, block);\n        else memset(&output, 0, sizeof(output));\n"
+    ]
+   ],
+   "defect": "every second call replaced by zeros",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M7",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        process(&context, &input, &output, block);\n        if (r == WARMUP + REPETITIONS / 2) *(unsigned char *)&output ^= 1u;\n"
+    ]
+   ],
+   "defect": "lowest bit of one sample in one call",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M8",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        unsigned char last[4], *const end_of_output = (unsigned char *)&output + bytes;\n        memcpy(last, end_of_output - bytes / block, bytes / block);\n        process(&context, &input, &output, block);\n        if (r >= WARMUP) memcpy(end_of_output - bytes / block, last, bytes / block);\n"
+    ]
+   ],
+   "defect": "last sample of the block not stored",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M9",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r >= WARMUP) memset(&context.state, 0, sizeof(context.state));\n        process(&context, &input, &output, block);\n"
+    ]
+   ],
+   "defect": "filter state cleared between blocks",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M10a",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "static uint32_t cycles[REPETITIONS];\n",
+     "static uint32_t cycles[REPETITIONS];\nstatic uint32_t previous[MAX_BLOCK], current[MAX_BLOCK];\n"
+    ],
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        process(&context, &input, &output, block);\n        {\n            memcpy(current, &output, bytes);\n            memcpy(&output, previous, bytes);\n            memcpy(previous, current, bytes);\n        }\n"
+    ]
+   ],
+   "defect": "every call returns the previous block",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M10b",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "static uint32_t cycles[REPETITIONS];\n",
+     "static uint32_t cycles[REPETITIONS];\nstatic uint32_t previous[MAX_BLOCK], current[MAX_BLOCK];\n"
+    ],
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        process(&context, &input, &output, block);\n        if (r < WARMUP) {\n            memcpy(previous, &output, bytes);\n        } else if (process != empty_process) {\n            memcpy(current, &output, bytes);\n            memcpy(&output, previous, bytes);\n            memcpy(previous, current, bytes);\n        }\n"
+    ]
+   ],
+   "defect": "measured filter calls return the previous block, which equals the current one",
+   "verdict": "EQUIVALENT",
+   "analyzer_status": "PASS",
+   "reason": null,
+   "timed_series_with_wrong_hash": 0
+  },
+  {
+   "id": "M10c",
+   "file": "experiments/005_bit_exact_fir/src/backend.c",
+   "changes": [
+    [
+     "    (void)fir_q15_process(&c->filter.q15, in, out, count);\n",
+     "    static int16_t previous[MAX_BLOCK], current[MAX_BLOCK];\n    (void)fir_q15_process(&c->filter.q15, in, current, count);\n    memcpy(out, previous, count * sizeof(int16_t));\n    memcpy(previous, current, count * sizeof(int16_t));\n"
+    ]
+   ],
+   "defect": "a kernel returns its previous block; streams with changing input notice",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "passes differ: init did not clear the previous stream",
+   "timed_series_with_wrong_hash": 5
+  },
+  {
+   "id": "M11a",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "r < WARMUP + REPETITIONS; ++r) {\n        /* The input repeats",
+     "r < WARMUP + REPETITIONS - 1; ++r) {\n        /* The input repeats"
+    ]
+   ],
+   "defect": "999 measured calls",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "invalid timing record",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M11b",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "r < WARMUP + REPETITIONS; ++r) {\n        /* The input repeats",
+     "r < WARMUP + REPETITIONS + 1; ++r) {\n        /* The input repeats"
+    ],
+    [
+     "if (r >= WARMUP) cycles",
+     "if (r >= WARMUP && r < WARMUP + REPETITIONS) cycles"
+    ]
+   ],
+   "defect": "one extra call",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M11c",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "consume_output(sink, r, bytes)",
+     "consume_output(sink, r + 1, bytes)"
+    ]
+   ],
+   "defect": "wrong call number",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 42
+  },
+  {
+   "id": "M11d",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "if (r >= WARMUP) cycles",
+     "if (r > WARMUP) cycles"
+    ]
+   ],
+   "defect": "first measured time not stored",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "invalid timing record",
+   "timed_series_with_wrong_hash": 0
+  },
+  {
+   "id": "M12",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "(void)context_init(&context, b, f->h, f->taps);",
+     "(void)context_init(&context, b, f->x, f->taps);"
+    ],
+    [
+     "memcpy(context.taps.f32, exp001_taps, sizeof(exp001_taps));",
+     "memcpy(context.taps.f32, exp001_noise, sizeof(exp001_taps));"
+    ],
+    [
+     "context.filter.f32.coefficients = exp001_taps;",
+     "context.filter.f32.coefficients = exp001_noise;"
+    ]
+   ],
+   "defect": "correct kernels with wrong coefficients",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_f32/block=16: timed outputs differ from the reference",
+   "timed_series_with_wrong_hash": 34
+  },
+  {
+   "id": "M13",
+   "file": "experiments/005_bit_exact_fir/src/main_target.c",
+   "changes": [
+    [
+     "static uint32_t cycles[REPETITIONS];\n",
+     "static uint32_t cycles[REPETITIONS];\nstatic uint32_t previous[MAX_BLOCK], current[MAX_BLOCK];\n"
+    ],
+    [
+     "        process(&context, &input, &output, block);\n",
+     "        if (r < WARMUP || process == empty_process) {\n            process(&context, &input, &output, block);\n            memcpy(previous, &output, bytes);\n        } else {\n            memcpy(&output, previous, bytes);\n        }\n"
+    ]
+   ],
+   "defect": "saved correct block copied instead of a call; only cycle counts of a board can show it",
+   "verdict": "NOT OBSERVABLE",
+   "analyzer_status": "PASS",
+   "reason": null,
+   "timed_series_with_wrong_hash": 0
+  }
+ ]
+}
