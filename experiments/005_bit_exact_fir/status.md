@@ -23,7 +23,7 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, including the outputs and an execution trace of all 42 timed series; the unmodified 216 MHz board image is traced as well |
 | 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`; the real programmer, port and board are not covered |
 | 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready; needs Flash approval; the board belongs to Experiment 004 |
-| 6. CI on GitHub, embedded-dsp | PASS | [Run 51061597780](https://github.com/Lay007/embedded-dsp/actions/runs/51061597780) on `e7ad855`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, broken benchmark images, vectors |
+| 6. CI on GitHub, embedded-dsp | PASS | [Run 51110211694](https://github.com/Lay007/embedded-dsp/actions/runs/51110211694) on `2417b2d`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors |
 | 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
