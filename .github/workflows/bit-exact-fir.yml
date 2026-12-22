@@ -38,6 +38,12 @@ jobs:
         run: |
           python -m pip install -r "$EXP/requirements.txt"
           python "$EXP/scripts/mutation_test.py" --cmake-option="-DFETCHCONTENT_SOURCE_DIR_CMSIS_DSP=$PWD/$EXP/build/host/_deps/cmsis_dsp-src"
+      - name: Try the board procedure with simulated tools
+        if: matrix.name == 'msvc'
+        working-directory: ${{ env.EXP }}/scripts
+        run: |
+          python -m pip install -r ../requirements.txt
+          python -m unittest -v test_board_session
 
   study:
     runs-on: ubuntu-24.04
