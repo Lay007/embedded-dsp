@@ -1,0 +1,4 @@
+numpy==2.5.3
+pyelftools==0.33
+pyserial==3.5
+unicorn==2.1.4

@@ -1,0 +1,57 @@
+{
+ "status": "PASS",
+ "mode": "negative_control",
+ "evidence_level": "HOST",
+ "configuration": {
+  "type": "begin",
+  "experiment": 5,
+  "protocol": 1,
+  "platform": "host",
+  "mode": "negative_control",
+  "compiler": "gcc 13.3.0",
+  "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
+ },
+ "raw_sha256": "6f949729c4bb92764d285d2dbef60c6f3ba93b42e219b3b5f1b3490cfbaf6058",
+ "cases": 40,
+ "outputs_per_stream": 5196,
+ "blocks": [
+  1,
+  2,
+  3,
+  5,
+  7,
+  16,
+  31,
+  32,
+  64,
+  128,
+  256
+ ],
+ "passes": 2,
+ "streams": 880,
+ "implementations": {
+  "half_up_control": {
+   "mismatches_per_stream": 63,
+   "first_mismatch_example": {
+    "type": "mismatch",
+    "implementation": "half_up_control",
+    "case": "legacy_ties",
+    "block": 1,
+    "sample": 1,
+    "acc_e9": [
+     0,
+     -16384
+    ],
+    "expected": -1,
+    "actual": 0,
+    "error_lsb": 1,
+    "taps": [
+     16384
+    ],
+    "window": [
+     -1
+    ]
+   }
+  }
+ }
+}
