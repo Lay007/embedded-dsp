@@ -1,0 +1,313 @@
+{
+ "old": "ea08409",
+ "new": "e2ee206",
+ "image": "exp005_fir.elf, 216 MHz, caches off",
+ "comparisons": [
+  {
+   "compiler": "GCC: (15:13.2.rel1-2) 13.2.1 20231009",
+   "timed_interval": {
+    "instructions": [
+     9,
+     9
+    ],
+    "identical_bytes": false,
+    "same_operations_in_the_same_order": true,
+    "literal_loads_from_flash": [
+     2,
+     2
+    ],
+    "stack_accesses": [
+     0,
+     0
+    ],
+    "start_modulo_32": [
+     22,
+     20
+    ],
+    "code": [
+     [
+      "mov r3, r7",
+      "mov r2, sl",
+      "mov r6, r0",
+      "ldr r1, [pc, #0x44]",
+      "ldr r0, [pc, #0x48]",
+      "blx r8",
+      "dsb sy",
+      "isb sy",
+      "bl #0x8007dd4"
+     ],
+     [
+      "mov r3, r8",
+      "mov r2, sl",
+      "mov r6, r0",
+      "ldr r1, [pc, #0x50]",
+      "ldr r0, [pc, #0x50]",
+      "blx sb",
+      "dsb sy",
+      "isb sy",
+      "bl #0x8007e0c"
+     ]
+    ]
+   },
+   "functions": {
+    "empty_process": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      16,
+      16
+     ]
+    },
+    "fir_f32_process": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      4,
+      4
+     ]
+    },
+    "arm_fir_f32": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      24,
+      16
+     ]
+    },
+    "fir_q15_process": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      0,
+      0
+     ]
+    },
+    "fir_q15_process_dual": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      28,
+      28
+     ]
+    },
+    "arm_fir_q15": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      16,
+      8
+     ]
+    },
+    "cycle_counter_read": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      20,
+      12
+     ]
+    },
+    "cycle_counter_elapsed": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      0,
+      24
+     ]
+    },
+    "c_f32": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      28,
+      28
+     ]
+    },
+    "cmsis_f32": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      0,
+      0
+     ]
+    },
+    "c_q15": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      12,
+      12
+     ]
+    },
+    "dual_q15": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      4,
+      4
+     ]
+    },
+    "cmsis_q15": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "compiler": "GCC: (GNU Tools for STM32 15.3.rel2.20261015-0600) 15.3.1 20260627",
+   "timed_interval": {
+    "instructions": [
+     9,
+     9
+    ],
+    "identical_bytes": false,
+    "same_operations_in_the_same_order": true,
+    "literal_loads_from_flash": [
+     3,
+     3
+    ],
+    "stack_accesses": [
+     0,
+     0
+    ],
+    "start_modulo_32": [
+     16,
+     10
+    ],
+    "code": [
+     [
+      "mov r3, r8",
+      "mov r7, r0",
+      "ldr r2, [pc, #0x4c]",
+      "ldr r1, [pc, #0x50]",
+      "ldr r0, [pc, #0x50]",
+      "blx sb",
+      "dsb sy",
+      "isb sy",
+      "bl #0x8002124"
+     ],
+     [
+      "mov r3, sb",
+      "mov r8, r0",
+      "ldr r2, [pc, #0x54]",
+      "ldr r1, [pc, #0x54]",
+      "ldr r0, [pc, #0x58]",
+      "blx sl",
+      "dsb sy",
+      "isb sy",
+      "bl #0x8002190"
+     ]
+    ]
+   },
+   "functions": {
+    "empty_process": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      16,
+      16
+     ]
+    },
+    "fir_f32_process": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      8,
+      8
+     ]
+    },
+    "arm_fir_f32": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      16,
+      28
+     ]
+    },
+    "fir_q15_process": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      24,
+      24
+     ]
+    },
+    "fir_q15_process_dual": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      24,
+      24
+     ]
+    },
+    "arm_fir_q15": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      24,
+      4
+     ]
+    },
+    "cycle_counter_read": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      4,
+      16
+     ]
+    },
+    "cycle_counter_elapsed": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      16,
+      28
+     ]
+    },
+    "c_f32": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      20,
+      20
+     ]
+    },
+    "cmsis_f32": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      24,
+      24
+     ]
+    },
+    "c_q15": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      0,
+      0
+     ]
+    },
+    "dual_q15": {
+     "identical_bytes": true,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      24,
+      24
+     ]
+    },
+    "cmsis_q15": {
+     "identical_bytes": false,
+     "same_operations_in_the_same_order": true,
+     "start_modulo_32": [
+      12,
+      12
+     ]
+    }
+   }
+  }
+ ]
+}

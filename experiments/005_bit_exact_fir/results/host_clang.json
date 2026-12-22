@@ -12,6 +12,13 @@
   "sanitizers": false,
   "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
  },
+ "evidence": {
+  "numerical_result": "all outputs recomputed on the PC",
+  "output_in_memory": "no timed calls",
+  "kernel_execution": "no timed calls",
+  "timed_interval": "no timed calls",
+  "performance": "not measured"
+ },
  "cases": 40,
  "outputs_per_stream": 5196,
  "blocks": [
