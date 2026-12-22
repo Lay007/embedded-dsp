@@ -22,8 +22,8 @@
 | 5. Сборка прошивки | PASS | 216 МГц, 16 МГц и 216 МГц с кэшами |
 | 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json`, включая выходы всех 42 измерительных серий |
 | 5. Запуск на STM32F767ZI | NOT RUN | [План](hardware_plan_RU.md) готов; нужно разрешение на запись Flash; плата занята Experiment 004 |
-| 6. CI на GitHub, embedded-dsp | PENDING | Запуски для коммитов второго ревью начнутся после push |
-| 6. CI на GitHub, zynq-sdr-course | PENDING | Результат для коммита второго ревью ещё не записан |
+| 6. CI на GitHub, embedded-dsp | PASS | [Запуск 51061597780](https://github.com/Lay007/embedded-dsp/actions/runs/51061597780) для `e7ad855`: ПК с GCC, Clang, MSVC и санитайзерами, внесённые дефекты, сборка прошивок, эмуляция, испорченные прошивки, векторы |
+| 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) для `768905d`: направленный набор, случайный тест и внесённые дефекты в Icarus |
 | 6. CI на GitHub, cpp-dsp-showcase | NOT RUN | Workflow запускаются только для `main` и pull request; локальные результаты указаны в фазе 3 |
 | 6. Clang с санитайзерами | PASS | Задача CI `host (clang-sanitizers)` в том же запуске embedded-dsp |
 | 7. Отчёт | PASS, без времени на плате | [report_RU.md](report_RU.md) |
@@ -40,7 +40,7 @@
 | D3, оставалась старая сводка PASS | исправлено | `test_no_stale_verdict_after_any_transition`, `test_command_line_agrees_with_the_api` |
 | D4, нарушение правил совмещения типов | исправлено | `sink_default`, `sink_O3` |
 | D5, подсчёт насыщения | исправлено | `test_numeric_study.py` |
-| D6, контрольная сумма не зависела от измеряемых вызовов | исправлено, протокол 3 | `scripts/firmware_mutation.py`, `sink_default`, `test_hash_depends_on_the_timed_calls` |
+| D6, контрольная сумма одинакова с измеряемыми вызовами и без них | исправлено, протокол 3 | `scripts/firmware_mutation.py`, `sink_default`, `test_hash_depends_on_the_timed_calls` |
 | D7, невозможные счётчики проверок CMSIS | исправлено | `test_probe_counters_must_equal_the_values_derived_from_the_vectors` |
 | D8, форматирование скрывало ошибочный кадр | исправлено | `test_frames_of_a_board_capture`, `test_board_capture_stops_at_the_first_complete_frame` |
 | D9, невозможные сочетания программы и режима | исправлено | `test_only_existing_combinations_of_program_and_mode` |

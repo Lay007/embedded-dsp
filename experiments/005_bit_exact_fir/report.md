@@ -54,7 +54,7 @@ The corrected revision was reviewed again. The first five corrections held. The 
 
 | Finding | Reproduction | Correction |
 | --- | --- | --- |
-| The benchmark checksum ignored all measured calls | Arm images that filter only during the warm-up passed with all 42 checksums unchanged | Nonlinear hash with call numbers, inverted output buffer, 18 broken images as a permanent test |
+| The benchmark checksum was the same with and without the measured calls | Arm images that filter only during the warm-up passed with all 42 checksums unchanged | Nonlinear hash with call numbers, inverted output buffer, 18 broken images as a permanent test |
 | Impossible CMSIS probe counters were accepted | 331 or 999 mismatches out of 330 samples | Every counter is compared with the value derived from the vectors |
 | A failed frame could hide behind a good one | `{ "type":"end","pass":false}` with one extra space, or another field order | Records are judged after parsing; every complete frame is examined |
 | Modes that a program does not have were accepted | A board record with `negative_control` passed without timing | Table of programs, modes and sources |

@@ -22,8 +22,8 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, including the outputs of all 42 timed series |
 | 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready; needs Flash approval; the board belongs to Experiment 004 |
-| 6. CI on GitHub, embedded-dsp | PENDING | Runs for the second-review commits start with the push |
-| 6. CI on GitHub, zynq-sdr-course | PENDING | Result for the second-review commit is not recorded yet |
+| 6. CI on GitHub, embedded-dsp | PASS | [Run 51061597780](https://github.com/Lay007/embedded-dsp/actions/runs/51061597780) on `e7ad855`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, broken benchmark images, vectors |
+| 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
 | 7. Report | PASS, without target timing | [report.md](report.md) |
@@ -40,7 +40,7 @@ The external review of `2cbc923` returned FIX, and so did the second one, of `ea
 | D3 old PASS summary | fixed | `test_no_stale_verdict_after_any_transition`, `test_command_line_agrees_with_the_api` |
 | D4 aliasing violation in the benchmark | fixed | `sink_default`, `sink_O3` |
 | D5 saturation count | fixed | `test_numeric_study.py` |
-| D6 benchmark checksum blind to the measured calls | fixed, protocol 3 | `scripts/firmware_mutation.py`, `sink_default`, `test_hash_depends_on_the_timed_calls` |
+| D6 benchmark checksum the same with and without the measured calls | fixed, protocol 3 | `scripts/firmware_mutation.py`, `sink_default`, `test_hash_depends_on_the_timed_calls` |
 | D7 impossible CMSIS probe counters | fixed | `test_probe_counters_must_equal_the_values_derived_from_the_vectors` |
 | D8 failed frame hidden by formatting | fixed | `test_frames_of_a_board_capture`, `test_board_capture_stops_at_the_first_complete_frame` |
 | D9 impossible program and mode | fixed | `test_only_existing_combinations_of_program_and_mode` |
