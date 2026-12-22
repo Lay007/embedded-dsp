@@ -1,0 +1,68 @@
+{
+ "status": "PASS",
+ "mode": "checks",
+ "evidence_level": "HOST",
+ "configuration": {
+  "type": "begin",
+  "experiment": 5,
+  "protocol": 1,
+  "platform": "unicorn-cortex-m7",
+  "mode": "checks",
+  "compiler": "gcc (ELF 6831f1454b06)",
+  "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
+ },
+ "raw_sha256": "23e4e105deda2cdcaa7a4049ecd4b0fd63e8abfc79a1c5a3c4ccd325f37aa731",
+ "cases": 40,
+ "outputs_per_stream": 5196,
+ "blocks": [
+  1,
+  2,
+  3,
+  5,
+  7,
+  16,
+  31,
+  32,
+  64,
+  128,
+  256
+ ],
+ "passes": 2,
+ "streams": 4400,
+ "implementations": {
+  "c_q15": {
+   "profile": "half_away",
+   "mismatches": 0
+  },
+  "dual_q15": {
+   "profile": "half_away",
+   "mismatches": 0
+  },
+  "cmsis_q15": {
+   "profile": "floor",
+   "mismatches": 0
+  },
+  "c_f32": {
+   "profile": "float32",
+   "max_abs_error": 2.6635825634002686e-07,
+   "max_fraction_of_bound": 0.9739514714013907
+  },
+  "cmsis_f32": {
+   "profile": "float32",
+   "max_abs_error": 2.3748725652694702e-07,
+   "max_fraction_of_bound": 0.9739514714013907
+  }
+ },
+ "cmsis_odd_taps": {
+  "type": "cmsis_odd_taps",
+  "taps": 31,
+  "status": -1,
+  "samples": 330,
+  "mismatches": 0,
+  "equal_without_h0": 0
+ },
+ "cmsis_smlald_of_two_max_products": {
+  "value": 2147483648,
+  "exact": true
+ }
+}
