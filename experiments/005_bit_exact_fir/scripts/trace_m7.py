@@ -1,9 +1,12 @@
 """Observe which kernels an emulated benchmark really calls between its counter reads.
 
-The firmware is not changed. Every call is observed at the kernel entry. A few
-calls of each series are replayed instruction by instruction from a snapshot,
-which shows the arithmetic and who stored the output. A call that is not in the
-sample is only known to have entered the kernel and to have produced its output.
+The firmware is not changed. Every call is observed at the kernel entry. Four calls
+of each series are also observed instruction by instruction, which shows the
+arithmetic and who stored the output. This happens in the one and only execution: it
+is paused before such a call, observed, and paused again after it. An earlier version
+repeated the call on a second machine and missed firmware that behaved differently
+there. A call that is not in the sample is only known to have entered the kernel and
+to have produced its output.
 """
 
 import functools
@@ -13,19 +16,13 @@ import json
 import numpy as np
 from capstone import CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, Cs
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
-from unicorn.arm_const import (UC_ARM_REG_CPSR, UC_ARM_REG_FPSCR, UC_ARM_REG_LR, UC_ARM_REG_R0,
-                               UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R5,
-                               UC_ARM_REG_R6, UC_ARM_REG_R7, UC_ARM_REG_R8, UC_ARM_REG_R9, UC_ARM_REG_R10,
-                               UC_ARM_REG_R11, UC_ARM_REG_R12, UC_ARM_REG_S0, UC_ARM_REG_SP)
+from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3
 
 import analyze
 
-RAM, RAM_SIZE, CYCCNT = 0x20000000, 0x80000, 0xE0001004
+PPB, PPB_SIZE, CYCCNT = 0xE0000000, 0x100000, 0xE0001004
 READ = "cycle_counter_read"
 ARGUMENTS = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)
-REGISTERS = (*ARGUMENTS, UC_ARM_REG_R4, UC_ARM_REG_R5, UC_ARM_REG_R6, UC_ARM_REG_R7, UC_ARM_REG_R8, UC_ARM_REG_R9,
-             UC_ARM_REG_R10, UC_ARM_REG_R11, UC_ARM_REG_R12, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_CPSR,
-             UC_ARM_REG_FPSCR, *range(UC_ARM_REG_S0, UC_ARM_REG_S0 + 32))
 TWO_PRODUCTS = ("smlald", "smlsld", "smlad", "smlsd", "smuad", "smusd")
 ONE_PRODUCT = ("mul", "mla", "mls", "smul", "smla", "smmul", "smmla", "smmls", "umul", "umla", "umaal",
                "vmul", "vmla", "vmls", "vnmul", "vnmla", "vnmls", "vfma", "vfms", "vfnma", "vfnms")
@@ -108,11 +105,67 @@ class Symbols:
         return f"{address:#x}"
 
 
+def choose(digest, series):
+    """Four different measured calls: the first, the last and two between them.
+
+    The hash of the image and the number of the series select the two, so the source
+    of the image cannot know them. analyze.py derives the same calls in another way.
+    """
+    seed = hashlib.sha256(f"{digest}/{series}".encode()).digest()
+    first, last = analyze.WARMUP, analyze.WARMUP + analyze.REPETITIONS - 1
+    between = last - first - 1
+    one = int.from_bytes(seed[:4], "big") % between
+    two = int.from_bytes(seed[4:8], "big") % (between - 1)  # a place among the remaining calls
+    return {first, last, first + 1 + one, first + 1 + two + (two >= one)}
+
+
+class Observation:
+    """What the instructions of one timed interval do."""
+
+    def __init__(self, tracer, call):
+        self.tracer, self.call, self.counts, self.writers, self.taps, self.last = tracer, call, {}, {}, 0, 0
+        machine, output, taps = tracer.uc, (tracer.output, tracer.output_size), tracer.flash_taps
+        self.hooks = [
+            machine.hook_add(UC_HOOK_CODE, self.on_code),
+            machine.hook_add(UC_HOOK_MEM_WRITE, self.on_write, begin=output[0], end=sum(output) - 1),
+            machine.hook_add(UC_HOOK_MEM_READ, self.on_taps, begin=taps[0], end=sum(taps) - 1)]
+        machine.ctl_flush_tb()  # code translated earlier would not call a new hook
+
+    def on_code(self, machine, address, size, user):
+        self.last = address
+        self.counts[address, size] = self.counts.get((address, size), 0) + 1
+
+    def on_write(self, machine, access, address, size, value, user):
+        for byte in range(address, address + size):
+            self.writers[byte] = self.last
+
+    def on_taps(self, machine, access, address, size, value, user):
+        self.taps += 1
+
+    def finish(self):
+        machine, symbols = self.tracer.uc, self.tracer.symbols
+        for hook in self.hooks:
+            machine.hook_del(hook)
+        machine.ctl_flush_tb()
+        decoder, multiplies, total = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS), 0, 0
+        for (address, size), count in self.counts.items():
+            code = next(decoder.disasm(bytes(machine.mem_read(address, size)), address), None)
+            if code is None:
+                raise CannotTrace(f"cannot decode the instruction at {address:#x}")
+            multiplies += count * (products(code.mnemonic) > 0)
+            total += count * products(code.mnemonic)
+        written = {}
+        for address in self.writers.values():
+            written[symbols.owner(address)] = written.get(symbols.owner(address), 0) + 1
+        return {"call": self.call, "instructions": sum(self.counts.values()), "multiplies": multiplies,
+                "products": total, "output_bytes_written_by": written, "reads_of_flash_taps": self.taps}
+
+
 class Tracer:
     """Hooks for one emulated run_benchmarks() call."""
 
-    def __init__(self, machine, make_machine, elf, digest):
-        self.uc, self.make_machine, self.digest = machine, make_machine, digest
+    def __init__(self, machine, elf, digest):
+        self.uc, self.digest = machine, digest
         self.symbols = Symbols(elf)
         self.kernels = {name: self.symbols.function(name) for name in analyze.KERNELS.values()}
         self.read_entry, _ = self.symbols.function(READ)
@@ -122,21 +175,20 @@ class Tracer:
             self.symbols.object(name)
         # Close to the wrap, so the firmware subtracts across it at least once.
         self.counter, self.reads, self.series, self.active = 2**32 - 5000, 0, 0, False
-        self.snapshots = []
+        self.observation = self.switch = self.problem = None
         self.reset()
         machine.hook_add(UC_HOOK_MEM_READ, self.on_read, begin=CYCCNT, end=CYCCNT + 3)
         machine.hook_add(UC_HOOK_CODE, self.on_read_entry, begin=self.read_entry, end=self.read_entry)
         for name, (address, _) in self.kernels.items():
             machine.hook_add(UC_HOOK_CODE, self.on_kernel, name, begin=address, end=address)
+        for begin, end in ((PPB, CYCCNT - 1), (CYCCNT + 4, PPB + PPB_SIZE - 1)):
+            machine.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, self.on_peripheral, begin=begin, end=end)
+        machine.hook_add(UC_HOOK_MEM_WRITE, self.on_peripheral, begin=CYCCNT, end=CYCCNT + 3)
 
     def reset(self):
-        self.tokens, self.elapsed, self.changes, self.arguments, self.pending = [], [], [], [], []
+        self.tokens, self.elapsed, self.changes, self.arguments, self.sampled = [], [], [], [], []
         self.open = False  # between an odd and the following even counter read
-        # The image chooses the calls to replay, so its source cannot know them.
-        seed = hashlib.sha256(f"{self.digest}/{self.series}".encode()).digest()
-        first, last = analyze.WARMUP, analyze.WARMUP + analyze.REPETITIONS - 1
-        inner = {first + 1 + int.from_bytes(seed[i:i + 4], "big") % (last - first - 1) for i in (0, 4)}
-        self.chosen = {first, last} | inner
+        self.chosen = choose(self.digest, self.series)
 
     def on_read(self, machine, access, address, size, value, user):
         # Steps of different length show which interval each reported time belongs to.
@@ -152,19 +204,40 @@ class Tracer:
             solid = len(different) and different[-1] - different[0] + 1 == len(different)
             self.changes.append([int(different[0]), int(different[-1]) + 1] if solid else
                                 [] if not len(different) else ["scattered", len(different)])
-            for snapshot in self.pending:
-                if snapshot["result"] is None:
-                    snapshot["result"] = content.tobytes()
         else:
             self.start = self.counter, content
         self.open = not self.open
         self.tokens.append("read")
 
     def on_read_entry(self, machine, address, size, user):
-        if self.active and not self.open and len(self.elapsed) in self.chosen:
-            self.pending.append({"call": len(self.elapsed), "result": None,
-                                 "registers": [machine.reg_read(r) for r in REGISTERS],
-                                 "ram": bytes(machine.mem_read(RAM, RAM_SIZE))})
+        # This runs once more at the same address when the execution goes on.
+        if not self.active or self.switch:
+            return
+        if self.observation and self.open or \
+                not self.observation and not self.open and len(self.elapsed) in self.chosen - {s["call"] for s in self.sampled}:
+            self.switch = True
+            machine.emu_stop()
+
+    def on_peripheral(self, machine, access, address, size, value, user):
+        # Only the cycle counter is modelled. Anything else would steer the firmware
+        # here by a value that the board does not have.
+        if self.active and not self.problem:
+            self.problem = f"the benchmark uses the register {address:#x}, which is not emulated"
+            machine.emu_stop()
+
+    def paused(self):
+        """Called after each stop. True if the execution has to go on where it stopped."""
+        if self.problem:
+            raise CannotTrace(self.problem)
+        if not self.switch:
+            return False
+        if self.observation:
+            self.sampled.append(self.observation.finish())
+            self.observation = None
+        else:
+            self.observation = Observation(self, len(self.elapsed))
+        self.switch = None
+        return True
 
     def on_kernel(self, machine, address, size, name):
         if self.active:
@@ -182,57 +255,13 @@ class Tracer:
             if reads == 2:
                 intervals.append(part)
                 part, reads = [], 0
-        record = {"type": "trace", "intervals": run_length(intervals), "after_last_interval": part,
+        record = {"type": "trace", "series": self.series, "intervals": run_length(intervals), "after_last_interval": part,
                   "arguments": run_length(self.arguments), "elapsed": self.elapsed[analyze.WARMUP:],
                   "output_changes": run_length(self.changes[analyze.WARMUP:]),
-                  "sampled_calls": [self.replay(s) for s in self.pending]}
+                  "sampled_calls": self.sampled}
         self.series += 1
         self.reset()
         return record
-
-    def replay(self, snapshot):
-        """Repeat one interval with every instruction observed."""
-        machine, counts, writers, taps = self.make_machine(), {}, {}, [0]
-        machine.mem_write(RAM, snapshot["ram"])
-        for register, value in zip(REGISTERS, snapshot["registers"]):
-            machine.reg_write(register, value)
-        entries, last = [0], [0]
-
-        def on_code(uc, address, size, user):
-            if address == self.read_entry:
-                entries[0] += 1
-                if entries[0] == 2:
-                    uc.emu_stop()
-                    return
-            last[0] = address
-            counts[address, size] = counts.get((address, size), 0) + 1
-
-        def on_write(uc, access, address, size, value, user):
-            for byte in range(address, address + size):
-                writers[byte] = last[0]
-
-        def on_taps(uc, access, address, size, value, user):
-            taps[0] += 1
-
-        machine.hook_add(UC_HOOK_CODE, on_code)
-        machine.hook_add(UC_HOOK_MEM_WRITE, on_write, begin=self.output, end=self.output + self.output_size - 1)
-        machine.hook_add(UC_HOOK_MEM_READ, on_taps, begin=self.flash_taps[0], end=sum(self.flash_taps) - 1)
-        machine.emu_start(self.read_entry | 1, 0xFFFFFFFE)
-        content = bytes(machine.mem_read(self.output, self.output_size))
-        if entries[0] != 2 or content != snapshot["result"]:
-            raise CannotTrace(f"the replay of call {snapshot['call']} does not repeat the original")
-        decoder, multiplies, total = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS), 0, 0
-        for (address, size), count in counts.items():
-            code = next(decoder.disasm(bytes(machine.mem_read(address, size)), address), None)
-            if code is None:
-                raise CannotTrace(f"cannot decode the instruction at {address:#x}")
-            multiplies += count * (products(code.mnemonic) > 0)
-            total += count * products(code.mnemonic)
-        written = {}
-        for address in writers.values():
-            written[self.symbols.owner(address)] = written.get(self.symbols.owner(address), 0) + 1
-        return {"call": snapshot["call"], "instructions": sum(counts.values()), "multiplies": multiplies,
-                "products": total, "output_bytes_written_by": written, "reads_of_flash_taps": taps[0]}
 
     def line(self, text):
         """Return the text to add to the record after this line of the firmware."""

@@ -2,7 +2,9 @@
 
 import contextlib
 import hashlib
+import importlib.util
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -55,7 +57,10 @@ def timing_record(data, implementation, block):
             "cycles": [board_cycles(implementation, block, r) for r in range(1000)]}
 
 
-def trace_record(data, implementation, block):
+IMAGE = "0" * 64
+
+
+def trace_record(data, implementation, block, series, image=IMAGE):
     """What trace_m7.py writes for a series in which every call did its work."""
     idle, kernel = implementation == "empty", analyze.KERNELS[implementation]
     size = 0 if idle else block * (2 if implementation in analyze.PROFILE else 4)
@@ -63,21 +68,21 @@ def trace_record(data, implementation, block):
     call = {"instructions": 10 + 2 * products, "multiplies": products, "products": products,
             "output_bytes_written_by": {kernel: size} if size else {},
             "reads_of_flash_taps": 31 * block if (data, implementation) == ("exp001", "c_f32") else 0}
-    return {"type": "trace", "intervals": [[1008, ["read", kernel, "read"]]], "after_last_interval": [],
+    return {"type": "trace", "series": series, "intervals": [[1008, ["read", kernel, "read"]]], "after_last_interval": [],
             "arguments": [[1008, ["context", "input", "output", block]]],
             "elapsed": timing_record(data, implementation, block)["cycles"],
             "output_changes": [[1000, [0, size] if size else []]],
-            "sampled_calls": [{"call": c, **call} for c in (8, 1007, 300, 700)]}
+            "sampled_calls": [{"call": c, **call} for c in analyze.expected_calls(image, series)]}
 
 
-def benchmark_record(change=lambda key, trace: None):
+def benchmark_record(change=lambda key, trace: None, image=IMAGE):
     """An emulator frame without the numeric checks."""
     begin = {"type": "begin", "experiment": 5, "protocol": 3, "platform": "unicorn-cortex-m7", "mode": "benchmark",
-             "compiler": "none", "fixture_sha256": vectors.digest(vectors.SNAPSHOT / "manifest.json"), "trace": 1,
-             "elf_sha256": "0" * 64}
+             "compiler": "none", "fixture_sha256": vectors.digest(vectors.SNAPSHOT / "manifest.json"), "trace": 2,
+             "elf_sha256": image}
     records = [begin]
-    for key in sorted(analyze.timing_keys()):
-        records += [timing_record(*key), trace_record(*key)]
+    for series, key in enumerate(sorted(analyze.timing_keys())):
+        records += [timing_record(*key), trace_record(*key, series, image)]
         change(key, records[-1])
     return dump([*records, {"type": "end", "pass": True}])
 
@@ -179,7 +184,7 @@ class TraceTest(unittest.TestCase):
         result = analyze.analyze(benchmark_record(), "benchmark")
         self.assertEqual({k: v for k, v in result["execution"].items() if k != "series"},
                          {"measured_kernel_calls": 34_000, "warm_up_kernel_calls": 272, "empty_calls": 8_064,
-                          "counter_reads": 84_672})
+                          "counter_reads": 84_672, "calls_observed_by_instruction": 168})
         self.assertEqual((result["evidence_level"], result["evidence"]["performance"]), ("HOST", "not measured"))
         with self.assertRaises(analyze.EvidenceError):
             analyze.analyze(benchmark_record())  # never a substitute for the numeric checks
@@ -205,20 +210,70 @@ class TraceTest(unittest.TestCase):
         for change in ({"products": 31 * 32 - 1}, {"products": 31 * 32 + 1}, {"instructions": 0}, {"instructions": 900},
                        {"multiplies": 0}, {"multiplies": 495}, {"multiplies": 993}, {"multiplies": "x"}, {"output_bytes_written_by": {"memcpy": 64}},
                        {"output_bytes_written_by": {"fir_q15_process": 62, "memcpy": 2}}, {"output_bytes_written_by": {}},
-                       {"reads_of_flash_taps": 1}, {"call": 1008}, {"call": 7}, {"call": 300}, {"call": True}, {"products": 1e4},
+                       {"reads_of_flash_taps": 1}, {"call": True}, {"products": 1e4},
                        {"note": 1}):
             with self.subTest(change):
                 self.refuses(".", lambda t: t["sampled_calls"][1].update(change))
-        self.refuses("do not cover", lambda t: t["sampled_calls"].pop(0))
         self.refuses("wrong memory", lambda t: t["sampled_calls"][0].update(reads_of_flash_taps=0), ("exp001", "c_f32", 16))
         self.refuses("wrong memory", lambda t: t["sampled_calls"][0].update(reads_of_flash_taps=9), ("exp001_ram", "c_f32", 16))
+
+    def test_selected_calls(self):
+        """D17: the values were computed with sha256sum and shell arithmetic, not with this code."""
+        for image, series, calls in (
+                (0, 0, [8, 466, 773, 1007]), (0, 41, [8, 486, 725, 1007]), (1, 7, [8, 359, 738, 1007]),
+                (0x9418e84b26993bb195d6fe17b09a8f02f6049bca323bde2b394ed98d3dfca8d5, 5, [8, 147, 991, 1007]),
+                (0, 24, [8, 211, 944, 1007]), (28, 11, [8, 257, 258, 1007])):
+            with self.subTest((image, series)):
+                self.assertEqual(analyze.expected_calls(f"{image:064x}", series), calls)
+        # The first rule reduced both numbers modulo 998 and kept three calls here.
+        for image in range(40):
+            for series in range(42):
+                calls = analyze.expected_calls(f"{image:064x}", series)
+                self.assertEqual((len(set(calls)), calls[0], calls[-1]), (4, 8, 1007))
+                self.assertTrue(8 < calls[1] < calls[2] < 1007)
+
+    @unittest.skipUnless(importlib.util.find_spec("unicorn"), "needs requirements.txt")
+    def test_both_programs_select_the_same_calls(self):
+        import trace_m7
+        for image in range(40):
+            for series in range(42):
+                self.assertEqual(sorted(trace_m7.choose(f"{image:064x}", series)), analyze.expected_calls(f"{image:064x}", series))
+
+    def test_refuses_another_selection(self):
+        """D17: 126 instead of 168 observed calls passed."""
+        for change in (lambda c: c.pop(0), lambda c: c.pop(1), lambda c: c.pop(3), lambda c: c.clear(), lambda c: c.__delitem__(slice(1, 3)),
+                       lambda c: c.__setitem__(2, c[1]), lambda c: c.append(c[1]), lambda c: c.append({**c[1], "call": 500}),
+                       lambda c: c[1].update(call=c[1]["call"] + 1), lambda c: c[2].update(call=1008), lambda c: c[0].update(call=7),
+                       lambda c: c.reverse()):
+            self.refuses("not those that image and series select", lambda t: change(t["sampled_calls"]))
+        with self.assertRaisesRegex(analyze.EvidenceError, "not those that image and series select"):
+            analyze.analyze(benchmark_record(lambda key, trace: trace["sampled_calls"].pop(1)), "benchmark")
+
+    def test_a_trace_belongs_to_one_series_and_one_image(self):
+        lines = benchmark_record().splitlines(keepends=True)
+        # The calls of another series, with and without its number.
+        other = json.loads(lines[4])
+        for number, reason in ((other["series"], "does not belong to series"), (0, "not those that image and series select")):
+            def change(trace):
+                trace.update(series=number, sampled_calls=[{**c, "call": o["call"]} for c, o in
+                                                           zip(trace["sampled_calls"], other["sampled_calls"])])
+            with self.assertRaisesRegex(analyze.EvidenceError, reason):
+                analyze.analyze(benchmark_record(lambda key, trace: change(trace) if trace["series"] == 0 else None), "benchmark")
+        # All traces of another image, or another image named in the first record.
+        foreign = benchmark_record(image="1" * 64)
+        analyze.analyze(foreign, "benchmark", image="1" * 64)
+        for raw in (b"".join([lines[0], *foreign.splitlines(keepends=True)[1:]]), foreign.replace(b"1" * 64, b"2" * 64)):
+            with self.assertRaisesRegex(analyze.EvidenceError, "not those that image and series select"):
+                analyze.analyze(raw, "benchmark")
+        with self.assertRaisesRegex(analyze.EvidenceError, "belongs to another image"):
+            analyze.analyze(foreign, "benchmark", image=IMAGE)
 
     def test_every_series_needs_its_own_trace(self):
         lines = benchmark_record().splitlines(keepends=True)
         for altered in (lines[:2] + lines[3:], lines[:3] + lines[2:], lines[:1] + [lines[2], lines[1]] + lines[3:],
-                        [line for line in lines if b'"trace","intervals"' not in line],
-                        [lines[0].replace(b'"trace":1', b'"trace":2')] + lines[1:],
-                        [lines[0].replace(b'"trace":1,', b"")] + lines[1:]):
+                        [line for line in lines if b'"type":"trace"' not in line],
+                        [lines[0].replace(b'"trace":2', b'"trace":1')] + lines[1:],
+                        [lines[0].replace(b'"trace":2,', b"")] + lines[1:]):
             with self.assertRaises(analyze.EvidenceError):
                 analyze.analyze(b"".join(altered), "benchmark")
         # Two series of the same kernel and block cannot change places.
@@ -593,7 +648,7 @@ class EvidenceTest(unittest.TestCase):
     def test_emulator_record_needs_probes_and_timings(self):
         # A host record relabelled as Cortex-M7 lacks both.
         self.rejects({"type": "begin"}, lambda r: r.update(platform="unicorn-cortex-m7"))
-        raw = edit(self.raw, {"type": "begin"}, lambda r: (r.update(platform="unicorn-cortex-m7", trace=1, elf_sha256="0" * 64),
+        raw = edit(self.raw, {"type": "begin"}, lambda r: (r.update(platform="unicorn-cortex-m7", trace=2, elf_sha256=IMAGE),
                                                                 r.pop("sanitizers")))
         raw = edit(raw, {"type": "cmsis_odd_taps"}, lambda r: r.update(status=-1, mismatches=0, equal_without_h0=0))
         if json.loads(self.raw.splitlines()[0])["sanitizers"]:
@@ -619,13 +674,13 @@ class EvidenceTest(unittest.TestCase):
 
     def emulator_record(self):
         """The same numbers as an emulator reports them, with traces."""
-        records = []
+        records, series = [], itertools.count()
         for r in map(json.loads, self.board_record().splitlines()):
             if r["type"] == "begin":
-                r = {**{k: r[k] for k in ("type", *analyze.BEGIN)}, "platform": analyze.EMULATOR, "trace": 1, "elf_sha256": "0" * 64}
+                r = {**{k: r[k] for k in ("type", *analyze.BEGIN)}, "platform": analyze.EMULATOR, "trace": 2, "elf_sha256": IMAGE}
             records.append(r)
             if r["type"] == "timing":
-                records.append(trace_record(r["data"], r["implementation"], r["block"]))
+                records.append(trace_record(r["data"], r["implementation"], r["block"], next(series)))
         return dump(records)
 
     def test_board_record_end_to_end(self):

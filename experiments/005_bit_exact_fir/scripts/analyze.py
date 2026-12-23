@@ -29,7 +29,7 @@ CONTROL = "half_up_control"
 KERNELS = {"empty": "empty_process", "c_f32": "fir_f32_process", "cmsis_f32": "arm_fir_f32",
            "c_q15": "fir_q15_process", "dual_q15": "fir_q15_process_dual", "cmsis_q15": "arm_fir_q15"}
 PROTOCOL = 3  # 2 used a linear checksum that ignored skipped timed calls
-TRACE = 1  # version of the trace records that the emulator adds
+TRACE = 2  # version of the trace records; 1 repeated the sampled calls on another machine
 PASSES = 2
 WARMUP, REPETITIONS = 8, 1000
 SAMPLE_RATE = 48_000
@@ -55,7 +55,7 @@ FIELDS = {
               "fnv1a": list},
     "timing": {"data": str, "implementation": str, "taps": int, "block": int, "warmup": int, "output_fnv1a": str,
                "cycles": list},
-    "trace": {"intervals": list, "after_last_interval": list, "arguments": list, "elapsed": list,
+    "trace": {"series": int, "intervals": list, "after_last_interval": list, "arguments": list, "elapsed": list,
               "output_changes": list, "sampled_calls": list},
     "mismatch": {"implementation": str, "case": str, "block": int, "sample": int, "acc_e9": list, "expected": int,
                  "actual": int, "error_lsb": int, "taps": list, "window": list},
@@ -257,11 +257,18 @@ def check_timing(record):
     return result, cycles
 
 
-def check_trace(record, timing, cycles):
+def expected_calls(digest, series):
+    """The calls that trace_m7.py has to observe, drawn here from an explicit list."""
+    between = list(range(WARMUP + 1, WARMUP + REPETITIONS - 1))
+    draws = struct.unpack(">2I", hashlib.sha256(f"{digest}/{series}".encode()).digest()[:8])
+    return [WARMUP, *sorted(between.pop(draw % len(between)) for draw in draws), WARMUP + REPETITIONS - 1]
+
+
+def check_trace(record, timing, cycles, digest, series):
     """The emulator has to have seen the declared kernel in every timed interval.
 
     Entering a kernel does not prove its arithmetic. Only the sampled calls,
-    replayed instruction by instruction, show products and who stored the output.
+    observed instruction by instruction, show products and who stored the output.
     """
     strict(record, FIELDS["trace"])
     implementation, block = timing["implementation"], timing["block"]
@@ -269,6 +276,7 @@ def check_trace(record, timing, cycles):
     size = 0 if idle else block * (2 if implementation in PROFILE else 4)
     calls = WARMUP + REPETITIONS
     for field, wanted, meaning in (
+            ("series", series, f"trace {record['series']} does not belong to series {series}"),
             ("intervals", [[calls, ["read", kernel, "read"]]], f"not every interval holds exactly one call of {kernel}"),
             ("after_last_interval", [], "activity after the last interval"),
             ("arguments", [[calls, ["context", "input", "output", block]]], "a call got other buffers or another length"),
@@ -294,8 +302,8 @@ def check_trace(record, timing, cycles):
             raise EvidenceError(f"{name}: call {number}: {kernel} did not store the output")
         if (flash > 0) != ((timing["data"], implementation) == ("exp001", "c_f32")):
             raise EvidenceError(f"{name}: call {number} read its taps from the wrong memory")
-    if len(set(seen)) != len(seen) or not {WARMUP, calls - 1} < set(seen) or not all(WARMUP <= c < calls for c in seen):
-        raise EvidenceError(f"{name}: the replayed calls do not cover the series")
+    if seen != expected_calls(digest, series):
+        raise EvidenceError(f"{name}: observed the calls {seen}, not those that image and series select")
     return {"kernel": kernel, "calls": calls,
             "sampled_calls": [{k: c[k] for k in ("call", "instructions", "multiplies", "products")} for c in sampled]}
 
@@ -464,10 +472,11 @@ def read_frames(raw):
     return frames
 
 
-def analyze(raw, mode="checks", source="input"):
+def analyze(raw, mode="checks", source="input", image=None):
     """Return the PASS summary or raise EvidenceError.
 
-    Every complete frame has to pass. The summary describes the first one.
+    Every complete frame has to pass. The summary describes the first one. `image`
+    is the hash of the ELF that an emulator record has to belong to.
     """
     try:
         frames = read_frames(raw)
@@ -476,6 +485,8 @@ def analyze(raw, mode="checks", source="input"):
             raise EvidenceError(f"a record from {begin['platform']} cannot come from --{source}")
         if begin["mode"] != mode:
             raise EvidenceError(f"mode is {begin['mode']}, expected {mode}")
+        if image is not None and begin.get("elf_sha256") != image:
+            raise EvidenceError("the record belongs to another image")
         results = [examine(records) for records in frames]
         return {**results[0], "source": source, "raw_sha256": hashlib.sha256(raw).hexdigest(),
                 "complete_frames": len(frames)}
@@ -517,7 +528,7 @@ def examine(records):
                 raise EvidenceError(f"duplicate timing {key}")
             timings[key] = timing, cycles
         elif kind == "trace" and platform == EMULATOR and previous["type"] == "timing":
-            traces[key] = check_trace(record, *timings[key])
+            traces[key] = check_trace(record, *timings[key], begin["elf_sha256"], len(timings) - 1)
         elif kind == "mismatch" and not control:
             raise EvidenceError("the program reported a mismatch: " +
                                 "/".join(str(record.get(n)) for n in ("implementation", "case", "block", "sample")))
@@ -585,6 +596,7 @@ def examine(records):
             "measured_kernel_calls": filters * REPETITIONS, "warm_up_kernel_calls": filters * WARMUP,
             "empty_calls": (len(traces) - filters) * (WARMUP + REPETITIONS),
             "counter_reads": 2 * len(traces) * (WARMUP + REPETITIONS),
+            "calls_observed_by_instruction": sum(len(t["sampled_calls"]) for t in traces.values()),
             "series": [{"data": k[0], "implementation": k[1], "block": k[2], **t} for k, t in traces.items()]}
     if target:
         findings = check_durations(timings, begin["core_hz"])
@@ -683,10 +695,10 @@ def run_program(command, timeout=300):
     return Attempt(done.stdout.replace(b"\r\n", b"\n"), done.stderr, code, problem, abnormal)
 
 
-def judge(attempt, mode="checks", source="input", examine_raw=None):
+def judge(attempt, mode="checks", source="input", examine_raw=None, image=None):
     """Turn an attempt into a summary. Valid output never hides a failed process."""
     try:
-        result, status, reason = examine_raw(attempt.raw) if examine_raw else analyze(attempt.raw, mode, source), "PASS", None
+        result, status, reason = examine_raw(attempt.raw) if examine_raw else analyze(attempt.raw, mode, source, image), "PASS", None
     except IncompleteEvidence as error:
         status, reason = "INCOMPLETE", str(error)
     except EvidenceError as error:
@@ -713,7 +725,7 @@ def save_summary(output, result):
     replace(output / "summary.json", (json.dumps(result, indent=1) + "\n").encode("utf-8"))
 
 
-def record(output, obtain, mode="checks", source="input"):
+def record(output, obtain, mode="checks", source="input", image=None):
     """Run obtain() and store its attempt. No earlier verdict survives the start."""
     output.mkdir(parents=True, exist_ok=True)
     save_summary(output, {"status": "INCOMPLETE", "reason": "attempt started, no verdict recorded",
@@ -721,7 +733,7 @@ def record(output, obtain, mode="checks", source="input"):
     attempt = obtain()
     replace(output / "raw.ndjson", attempt.raw)
     replace(output / "stderr.txt", attempt.stderr)
-    result = judge(attempt, mode, source)
+    result = judge(attempt, mode, source, image=image)
     save_summary(output, result)
     return result
 
@@ -775,6 +787,7 @@ def main():
                         help="expect the record of the deliberately wrong kernel; only the host program has one")
     parser.add_argument("--benchmark-only", action="store_true",
                         help="expect an emulator record of the same option, without the numeric checks")
+    parser.add_argument("--image", type=Path, help="ELF that an emulator record has to belong to")
     parser.add_argument("--seconds", type=float, default=300, help="limit for --run and --port")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -806,13 +819,14 @@ def main():
 
         def obtain():
             return capture(args.port, args.seconds)
-    result = record(args.output, obtain, mode, source)
+    result = record(args.output, obtain, mode, source, vectors.digest(args.image) if args.image else None)
     if result["status"] != "PASS":
         print(f"{result['status']}: {result['reason']}")
     else:
         done = [f"{result['streams']} streams, {result['outputs_per_stream']} outputs each"] if result["streams"] else []
         if "execution" in result:
             done.append(f"{result['execution']['measured_kernel_calls']} measured kernel calls traced")
+            done.append(f"{result['execution']['calls_observed_by_instruction']} calls observed by instruction")
         print(f"{result['evidence_level']} {result['mode']} PASS: {', '.join(done)}, {result['configuration']['compiler']}")
         for finding in result.get("plausibility", {}).get("findings", ()):
             print(f"SUSPICIOUS: {finding}")

@@ -2,7 +2,8 @@
 
 Needs requirements.txt. This executes the real Arm instructions of the firmware
 image. It models no timing, caches or peripherals: the cycle counter returns
-synthetic numbers, so the timing records from here say nothing about speed. After
+synthetic numbers, so the timing records from here say nothing about speed. A
+benchmark that uses another system register is refused. After
 each timing record the emulator adds a trace record that states which kernel was
 called between which counter reads.
 
@@ -25,15 +26,15 @@ import analyze
 import trace_m7
 import vectors
 
-FLASH, STOP, PPB = 0x08000000, 0x08300000, 0xE0000000
+FLASH, STOP, RAM = 0x08000000, 0x08300000, 0x20000000
 
 
 def make_machine(elf):
     uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
     uc.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M7)
     uc.mem_map(FLASH, 0x400000)
-    uc.mem_map(trace_m7.RAM, trace_m7.RAM_SIZE)
-    uc.mem_map(PPB, 0x100000)
+    uc.mem_map(RAM, 0x80000)
+    uc.mem_map(trace_m7.PPB, trace_m7.PPB_SIZE)
     # Load at run addresses, which replaces the startup copy of .data.
     for segment in elf.iter_segments("PT_LOAD"):
         if segment["p_filesz"]:
@@ -65,7 +66,7 @@ def main():
         with args.elf.open("rb") as stream:
             elf = ELFFile(stream)
             uc = make_machine(elf)
-            tracer = trace_m7.Tracer(uc, lambda: make_machine(elf), elf, digest)
+            tracer = trace_m7.Tracer(uc, elf, digest)
             putchar, _ = tracer.symbols.function("__io_putchar")
             stack = next(s["st_value"] for s in elf.get_section_by_name(".symtab").iter_symbols() if s.name == "_estack")
 
@@ -86,6 +87,8 @@ def main():
                 uc.reg_write(UC_ARM_REG_SP, stack)
                 uc.reg_write(UC_ARM_REG_LR, STOP | 1)
                 uc.emu_start(entry | 1, STOP)
+                while tracer.paused():
+                    uc.emu_start(uc.reg_read(UC_ARM_REG_PC) | 1, STOP)
                 if uc.reg_read(UC_ARM_REG_PC) & ~1 != STOP:
                     raise RuntimeError(f"{name} did not return")
                 # AAPCS returns bool in the low byte.

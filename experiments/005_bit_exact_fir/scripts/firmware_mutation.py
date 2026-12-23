@@ -65,7 +65,7 @@ SWAP = ("            memcpy(current, &output, bytes);\n            memcpy(&outpu
 # DETECTED: the analyzer reports FAIL. REFUSED: the emulator cannot trace the image,
 # so the record stays INCOMPLETE. BY CHANCE: a known limit, the record
 # usually passes.
-# id, file, changes, defect, expected verdict, series that must notice (None: another check does)
+# id, file, changes (a change of another file names it first), defect, expected verdict, series that must notice (None: another check does)
 MUTANTS = (
     ("M1", TARGET, call("        if (r < WARMUP) process(&context, &input, &output, block);\n"
                         "        else memset(&output, 0, sizeof(output));\n"),
@@ -169,8 +169,17 @@ MUTANTS = (
                        "bool (*volatile const declared)(fir_q15 *, const int16_t *, int16_t *, size_t) = fir_q15_process;\n"
                        "    (void)declared;\n    (void)copy_process(&c->filter.q15, in, out, count);")],
      "a private copy of the right kernel, as after inlining; refused because it cannot be identified", "DETECTED", 0),
-    # The replay covers 4 of 1000 calls, chosen by the hash of the image. It meets
-    # this call in about one of 100 images. A board shows it as an impossible minimum.
+    # Firmware that can tell an observed call from an unobserved one. A replay on a second
+    # machine, whose counter started at zero, showed the convolution of M29.
+    ("M29", FIR, [(TARGET, STATIC, STATIC + "volatile unsigned bench_start, shortcuts;\n"), (TARGET, START, START + "        bench_start = start;\n"),
+                  ("#include <string.h>\n", "#include <string.h>\nextern volatile unsigned bench_start, shortcuts;\n"),
+                  (HISTORY, STORE + HISTORY), (INPUT, INPUT + CACHED.replace("CONDITION", "bench_start != 0 && ++shortcuts"))],
+     "the same shortcut in every call whose cycle counter does not start at zero", "DETECTED", 0),
+    ("M30", FIR, [(HISTORY, STORE + HISTORY),
+                  (INPUT, INPUT + CACHED.replace("CONDITION", "*(volatile const uint32_t *)0xE000E018u != 0u"))],
+     "the same shortcut, but only while SysTick counts, which the emulator does not model", "REFUSED", None),
+    # Four of 1000 calls are observed by instruction, chosen by the hash of the image. They
+    # include this one in about one of 100 images. A board shows it as an impossible minimum.
     ("M27", FIR, [(HISTORY, STORE + HISTORY), (INPUT, INPUT + CACHED.replace("CONDITION", "++repeats == 500"))],
      "the same shortcut in one call of each series", "BY CHANCE", 0),
 )
@@ -182,9 +191,9 @@ def run(command, log):
     return done.returncode
 
 
-def follows(trace, timing):
+def follows(trace, timing, digest, series):
     try:
-        analyze.check_trace(trace, timing, timing["cycles"])
+        analyze.check_trace(trace, timing, timing["cycles"], digest, series)
     except analyze.EvidenceError:
         return False
     return True
@@ -200,13 +209,12 @@ def attempt(work, name, path, changes, options):
             shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
         else:
             shutil.copyfile(source, target)
-    if path:
-        text = (copy / path).read_text(encoding="utf-8")
-        for original, mutated in changes:
-            if text.count(original) != 1:
-                raise SystemExit(f"{name}: expected one occurrence of {original!r} in {path}")
-            text = text.replace(original, mutated)
-        (copy / path).write_text(text, encoding="utf-8", newline="\n")
+    for *other, original, mutated in changes:
+        file = copy / (other[0] if other else path)
+        text = file.read_text(encoding="utf-8")
+        if text.count(original) != 1:
+            raise SystemExit(f"{name}: expected one occurrence of {original!r} in {file.name}")
+        file.write_text(text.replace(original, mutated), encoding="utf-8", newline="\n")
     build = copy / "build"
     if run(["cmake", "-S", str(copy / EXPERIMENT), "-B", str(build), "-G", "Ninja", "-DEXP005_TARGET=ON",
             "-DEXP005_EMULATION=ON", *options], log) or run(["cmake", "--build", str(build)], log):
@@ -225,7 +233,7 @@ def attempt(work, name, path, changes, options):
     if len(timings) != ALL or len(traces) != ALL:
         raise SystemExit(f"{name}: {len(timings)} timed series with {len(traces)} traces, expected {ALL}\n{log[-1][-600:]}")
     wrong = sum(t["output_fnv1a"] != analyze.timed_hash(t["data"], t["implementation"], t["block"])[0] for t in timings)
-    unproven = sum(not follows(trace, timing) for trace, timing in zip(traces, timings))
+    unproven = sum(not follows(trace, timing, records[0]["elf_sha256"], n) for n, (trace, timing) in enumerate(zip(traces, timings)))
     return result["status"], result.get("reason"), wrong, unproven
 
 
