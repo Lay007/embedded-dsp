@@ -51,7 +51,7 @@ The recorded medians for 16, 64 and 128 samples are 18,205, 70,739 and 140,840 c
 | --- | --- | --- |
 | up to 0.1 % | `PASS` | normal repeatability, continue with A2 |
 | above 0.1 %, up to 1 % | `PASS`, listed as "needs an explanation" | explain it in the report before using B to E |
-| above 1 %, up to 3 % | `REPEAT` | find the cause, then capture again |
+| above 1 %, up to 3 % | `REPEAT` | restore the board, find the cause, then repeat stage A in a new session with another `-Work` directory. More captures in the same session do not help: the largest deviation stays in the evaluation |
 | above 3 % | `STOP` | B to E are not compared with Experiment 001 |
 
 `PASS` also needs at least three independent runs with a reset between them, at least one of them after a power cycle. Without that the result is `INCOMPLETE`.
