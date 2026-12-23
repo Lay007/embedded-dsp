@@ -23,7 +23,7 @@
 | 5. Проверка в эмуляторе Cortex-M7 | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, включая выходы и трассу выполнения всех 42 измерительных серий; трассируется и неизменённый образ для платы на 216 МГц |
 | 5. Работа с платой на имитации инструментов | PASS | `scripts/test_board_session.py`, несколько имитированных плат; настоящие программатор, порт и плата не охвачены |
 | 5. Запуск на STM32F767ZI | NOT RUN | [План](hardware_plan_RU.md) готов; нужно разрешение на запись Flash; плата занята Experiment 004 |
-| 6. CI на GitHub, embedded-dsp | PASS | [Запуск 51110211694](https://github.com/Lay007/embedded-dsp/actions/runs/51110211694) для `2417b2d`: ПК с GCC, Clang, MSVC и санитайзерами, внесённые дефекты, сборка прошивок, эмуляция, трасса образа для платы, испорченные прошивки, процедура для платы в PowerShell 5.1 и 7, векторы |
+| 6. CI на GitHub, embedded-dsp | PASS | [Запуск 51261367818](https://github.com/Lay007/embedded-dsp/actions/runs/51261367818) для `f059639`: ПК с GCC, Clang, MSVC и санитайзерами, внесённые дефекты, сборка прошивок, эмуляция, трасса образа для платы, испорченные прошивки, процедура для платы в PowerShell 5.1 и 7, векторы |
 | 6. CI на GitHub, zynq-sdr-course | PASS | [Запуск 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) для `768905d`: направленный набор, случайный тест и внесённые дефекты в Icarus |
 | 6. CI на GitHub, cpp-dsp-showcase | NOT RUN | Workflow запускаются только для `main` и pull request; локальные результаты указаны в фазе 3 |
 | 6. Clang с санитайзерами | PASS | Задача CI `host (clang-sanitizers)` в том же запуске embedded-dsp |
