@@ -1,18 +1,17 @@
 # Experiment 005 status
 
-[Русский](status_RU.md) · [Guide](README.md) · [Plan](plan.md) · [Report](report.md) · [Board plan](hardware_plan.md)
+[Русский](status_RU.md) · [Guide](README.md) · [Plan](plan.md) · [Report](report.md) · [Board plan](hardware_plan.md) · [Board results](board_results.md)
 
 Updated 2026-12-23. The state is recorded here so that work can resume without other notes. PASS means executed with a passing result; NOT RUN means prepared but not executed. Building, simulation, emulation, routing and hardware are separate states.
 
 ## Next step
 
-**Board session, stages A to E**, exactly as described in the [board plan](hardware_plan.md). No step that touches the board has been executed. Only `check` has been rehearsed; it has to run again for the session.
+**Independent check of the [board results](board_results.md)**, then a decision about publishing the raw logs in `results/`.
 
-- The owner of the board approved the complete session on 2026-12-23: backup, both images, resets, power cycles, captures and restoring the original image. Anything outside the plan needs a new approval, including option bytes, ST-LINK firmware and programming the Experiment 003 image by hand.
-- An operator has to be at the board for RESET and the power cycles. Agree on the start with them.
-- Read the [state of the lab board](../../platforms/stm32f767zi/README.md#state-of-the-lab-board) first. The `backup` step has to confirm it.
-- An independent [regression review](report.md#regression-review-of-the-fourth-corrections) of `6512e7d` with Codex confirmed the corrections of D14 to D17 and found a remaining gap in D18. The gap is closed in `868c186`; that change was checked only by our own tests.
-- After the session, update this file, the report, the [experiment state](../../docs/roadmap.md#experiment-state) and the state of the lab board. If `restore` or `ready` did not finish, write that first.
+- The board session of 2026-12-23 is complete: stages A to E passed and the Experiment 003 image is restored and started. The approval of that session is used up. Every new write to the Flash needs its own approval.
+- The raw logs, `session.json`, summaries and `report.json` are kept only on the lab PC, in the directory `exp005-session` of the user profile and, without the ids of the hardware, in the ignored `captures/2026-12-23-board`. Publishing them has not been approved yet.
+- An independent [regression review](report.md#regression-review-of-the-fourth-corrections) of `6512e7d` with Codex confirmed the corrections of D14 to D17 and found a remaining gap in D18. The gap is closed in `868c186`; that change was checked only by our own tests and by the session. No error message of the real programmer occurred there.
+- Proposed follow-up experiment, not approved: test whether reading the code from Flash limits the kernels. Change one factor at a time: the inner loop of `c_q15` inside one 32-byte line, then the accelerator, then the caches. It needs its own plan before any code. `baseline.py` accepts neither variant.
 
 ## Decisions in force
 
@@ -45,13 +44,14 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 | 4. Out-of-context routing | PASS for 15 of 18 variants | The parallel schedule misses 10 ns setup at 4, 31 and 127 taps; hold is not closed |
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, including the outputs and an execution trace of all 42 timed series; the unmodified 216 MHz board image is traced as well |
-| 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`, several simulated boards; the real programmer, port and board are not covered |
-| 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready, session approved; the original image is needed by Experiment 004 |
+| 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`, several simulated boards; the real programmer, port and board worked with it on 2026-12-23 |
+| 5. Run on STM32F767ZI, 216 MHz, no caches | PASS | [Board results](board_results.md): stages A to E, three independent runs each, 0 Q15 mismatches; original image restored |
+| 5. Run with caches on the board | NOT RUN | Separate series, needs a plan and an approval |
 | 6. CI on GitHub, embedded-dsp | PASS | [Run 51261367818](https://github.com/Lay007/embedded-dsp/actions/runs/51261367818) on `f059639`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors |
 | 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
-| 7. Report | PASS, without target timing | [report.md](report.md) |
+| 7. Report | PASS, with target timing | [report.md](report.md), [board_results.md](board_results.md) |
 | RTL on an FPGA board | PLANNED | Needs a complete design with a registered wrapper |
 
 ## Review corrections
@@ -92,7 +92,7 @@ Each of D1 to D12, D16 and D17 is also a mutant in `scripts/mutation_test.py`. T
 1. Run the host commands in the [guide](README.md#host-reproduction). All seven CTest entries must pass.
 2. Check the vector lock with `scripts/vectors.py --source`. It names the exact cpp-dsp-showcase commit.
 3. All three `feat/exp005-bit-exact-fir` branches are on GitHub. Merge cpp-dsp-showcase first and keep commit d565299: the cross-repository CI job checks it out. After a squash or rebase, run `vectors.py --sync` for both snapshots before merging the other repositories.
-4. Continue with the [board plan](hardware_plan.md) and the hardware tasks below.
+4. Read the [board results](board_results.md), then continue with the next step above and the hardware tasks below.
 
 On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a Visual Studio developer shell. Its failure in an ordinary shell predates this experiment; all eight tests pass on Linux.
 
@@ -100,14 +100,17 @@ On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a V
 
 | Task | Requirement | Acceptance |
 | --- | --- | --- |
-| Numeric checks on the board | Approved session, operator at the board, restored Experiment 003 image at the end | Same hashes as on the PC, 0 Q15 mismatches |
-| Cycle benchmark | Same session | `baseline.py` returns PASS for stage A before Q15 results are used |
+| Numeric checks on the board | Done on 2026-12-23 | Same hashes as on the PC, 0 Q15 mismatches: met |
+| Cycle benchmark | Done on 2026-12-23 | `baseline.py` returns PASS for stage A before Q15 results are used: met |
+| Code placement and Flash accelerator | Own plan and images, approval | Prediction written down before the measurement |
 | Cache variant | Separate build | Reported separately |
 | FPGA board run | Board, registered wrapper, no unconstrained paths | Closed setup and hold; captured outputs equal the vectors |
 | Power comparison | Current measurement on both boards | Same numeric contract and sample rate |
 
 ## Open questions
 
-- Is the dual-MAC kernel close to CMSIS-DSP Q15 in cycles? Only a board run can tell.
+- Does reading the code from Flash limit the kernels, as the [line count](board_results.md#why-the-kernels-differ-so-much) suggests? How do the ratios change with accelerator or caches?
+- What repeats with a period of four calls in the dual-MAC kernel? The branch predictor is a candidate.
+- How large is the spread for other positions of SysTick? RESET alone repeats the same one.
 - Should the shared contract move to ties to even? The rounding study does not show it to be better in every respect. That would change existing C and C++ results and needs a separate decision.
 - When should the pinned CMSIS-DSP 1.16.2 move to 1.18.0 or later? The `SMLALD` fallback is fixed there, but Experiments 001 and 005 would need new measurements.

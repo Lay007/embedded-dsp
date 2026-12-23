@@ -10,7 +10,7 @@ Bring-up must establish the exact board revision, clock configuration, toolchain
 
 ## State of the lab board
 
-Updated 2026-12-23 from the records. The board was not read again on that day. **Confirm this state before relying on it and update it after every session.**
+Updated 2026-12-23 after the [Experiment 005 session](../../experiments/005_bit_exact_fir/board_results.md). Before it, two equal reads of the Flash held the Experiment 003 image. Afterwards the complete Flash was restored with the same hash, and `ready` arrived after RESET. Jumper and oscilloscope were confirmed by the operator, not measured. **Confirm this state before relying on it and update it after every session.**
 
 | Item | State | Source |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ What follows from this for other images:
 - The Experiment 001 and 005 images configure only PB0, PD8 and PD9. PA0 and PA4 stay in their reset state, so the jumper can remain installed. Disconnect the supply before moving it.
 - The Experiment 001 and 005 images repeat their frames. A capture started after a power cycle therefore still receives a complete one.
 - The Experiment 003 image sends `ready` only once, and the virtual COM port appears seconds after the power returns. Check a restored image with **RESET**, not with a power cycle. A missing `ready` after a power cycle is no evidence of a bad restore.
+- On the Experiment 001 and 005 images the first frame after any start has the number 0. A RESET is proven only if the next capture receives frame 0 again, so it has to start within about 3 s after the button.
 - Whoever writes another image restores the Experiment 003 image, or records here what the Flash holds. Experiment 004 depends on it.
 
 Reference resources: [ST NUCLEO-F767ZI](https://www.st.com/en/evaluation-tools/nucleo-f767zi.html), [CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP).
