@@ -28,7 +28,7 @@ EXPERIMENT = "experiments/005_bit_exact_fir"
 
 # Acts like STM32_Programmer_CLI as far as board_session.ps1 uses it. "boards" lists the
 # connected ones. The file "fault" selects a defect, after "@" the option it applies to.
-# Messages with "Error: " and "Error : " are in the executable of version 2.24.0. The
+# Messages with "Error: ", "Error : " and "Error while" are in the executable of version 2.24.0. The
 # formats of -l and -r32 follow UM2237, figures 119 and 120. All other faults are made up.
 PROGRAMMER = '''
 import json, pathlib, struct, sys, time
@@ -44,7 +44,8 @@ if fault == "hang": time.sleep(300)
 if fault == "question": input("Continue? "); sys.exit(0)
 if fault == "stderr": leave("Error: ST-LINK error (DEV_USB_COMM_ERR)", stream=sys.stderr)
 if fault.startswith("says "): leave(fault[5:].replace("ESC", chr(27)))
-if fault == "harmless": print("Erase error counter: 0\\nno Error: none\\nWarning: Error correction is not available")
+if fault == "harmless": print("Erase error counter: 0\\nno Error: none\\nWarning: Error correction is not available\\nError correction: on\\n"
+                              "Error counter: 0\\nError code: 0\\nError Code = 0x00\\nErrors: 0\\nerror-free\\nReset failed attempts: 0\\nMCU Reset")
 if "-l" in a:
     print("===== STLink Interface =====\\n-------- Connected ST-LINK Probes List --------")
     for n, b in enumerate(boards): print(f"ST-Link Probe {n} :\\n   ST-LINK SN  : {b['probe']}\\n   ST-LINK FW  : V2J49M36")
@@ -313,19 +314,36 @@ class BoardSessionTest(unittest.TestCase):
         self.assertTrue(list(self.work.glob("unregistered-*.bin")))
 
     def test_messages_of_the_programmer(self):
-        """D18: "Error : reset failed" with exit code 0 was accepted."""
+        """D18: "Error : reset failed" and "Error while resetting target" with exit code 0 were accepted."""
         self.step("check", approved=False)
         for fault in ("exit code", "stderr", "says Error: ST-LINK error", "says Error : reset failed", "says ERROR: target", "says error :x",
                       "says   Error: indented", "says ESC[31mError: colored"):
             with self.subTest(fault):
                 self.step("backup", fault=fault, stops="programmer")
         self.step("backup", fault="harmless")
+        self.step("program", "-Image", "exp001", fault="harmless")
+        self.step("restore", fault="harmless")
         # The write and its check were good, the reset was not: the image is known, but not running.
         self.step("program", "-Image", "exp001", fault="says Error : reset failed@-rst", stops="programmer")
         self.capture("reset", stops="the board holds 'unknown'")
         self.step("program", "-Image", "exp001")
         self.assertEqual(self.board(), "exp001")
         self.step("restore", fault="says Error : reset failed@-rst", stops="programmer")
+        self.step("restore")
+        self.assertEqual((self.flash(), self.board()), (self.initial, "exp003"))
+
+    def test_failed_reset_without_a_colon(self):
+        """D18, regression review: "restore" ended well although the board had not been reset."""
+        self.step("check", approved=False)
+        self.step("backup")
+        self.step("program", "-Image", "exp001")
+        for message in ("Error while resetting target", "ESC[31m  error while resetting target", "Error occured while sending the data to device:",
+                        "Error to open STLINK !", "Error!", "Error", "Error code: 5", "Error Code = 0x10", "Unable to reset MCU !",
+                        "failed to reconnect after reset !", "Hardware reset failed!", "Reset failed."):
+            with self.subTest(message):
+                self.step("restore", fault=f"says {message}@-rst", stops="programmer")
+                self.assertEqual(self.board(), "unknown")
+        self.step("ready", "-Port", "COM0", stops="the board was not restored")
         self.step("restore")
         self.assertEqual((self.flash(), self.board()), (self.initial, "exp003"))
 

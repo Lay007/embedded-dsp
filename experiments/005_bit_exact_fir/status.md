@@ -77,7 +77,7 @@ The external review of `2cbc923` returned FIX, and so did the second one, of `ea
 | D15 board procedure not bound to one device | fixed in the script; two limits in the [board plan](hardware_plan.md#procedure) | `scripts/test_board_session.py` with two simulated boards |
 | D16 calendar change created independent runs | fixed, only board data prove a start | `SessionTest` |
 | D17 list of sampled calls not checked | fixed, derived by the analyzer | `TraceTest` |
-| D18 error messages with other spacing missed | fixed, with a time limit | `scripts/test_board_session.py` |
+| D18 error messages with other spacing, and later without a colon, missed | fixed, with a time limit | `scripts/test_board_session.py` |
 | M27, shortcut in a call outside the sample | KNOWN LIMITATION | found in about 1 of 100 images |
 | Own finding: the `check` step accepted an image of an earlier commit | fixed, it builds first | `test_the_image_is_built_from_the_checked_commit` |
 | Own findings on the CI runner: hashing failed with two PowerShell versions installed; two Flash dumps in one second, later in one millisecond, had one name; with a UTF-8 console PowerShell 5.1 sent a byte order mark as an answer to a question of the programmer | fixed | `scripts/test_board_session.py`, run in PowerShell 5.1 and 7 |

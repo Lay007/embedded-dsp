@@ -53,6 +53,10 @@ $flashBytes = 2MB
 $Work = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Work)
 $statePath = Join-Path $Work 'state.json'
 $logPath = Join-Path $Work 'session.log'
+# The programmer holds "Error: ", "Error : ", "Error while ..." and a few reset messages without
+# the word. A line that starts with it is an error, unless it names a property or a zero code.
+$errorLine = '^\s*(Error(?![\w-])(?!\s+(correction|counter|count|rate)\b)(?!\s+code\s*[:=]\s*(0x)?0+\s*$)' +
+    '|(unable|failed) to (reset|reconnect after reset)\b|(hardware )?reset (command )?failed\s*[.!]?\s*$)'
 
 function Assert($Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
@@ -107,8 +111,7 @@ function Invoke-Checked([string]$File, [string[]]$Arguments, [switch]$Private) {
     Assert $ended "$name did not finish within $MaximumSeconds s and was stopped"
     Assert $complete "$name left its output open"
     Assert ($code -eq 0) "$name failed with exit code '$code'"
-    # The programmer holds "Error: " and "Error : ". A line that only contains the word is no error.
-    Assert (-not ($lines -match '^\s*Error\s*:')) "$name reported an error"
+    Assert (-not ($lines -match $errorLine)) "$name reported an error"
     return $lines
 }
 
