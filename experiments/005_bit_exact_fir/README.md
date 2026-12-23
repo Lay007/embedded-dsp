@@ -24,10 +24,13 @@ One Q1.15 FIR definition is checked in portable C, C++, CMSIS-DSP, Cortex-M7 DSP
 | `scripts/session.py` | Records a board capture and registers its origin |
 | `scripts/baseline.py` | Judges stages A to E from the registered raw logs |
 | `scripts/board_session.ps1` | Performs the board procedure step by step and stops at the first failure |
+| `scripts/capture_on_event.py` | Starts a capture at the moment of a RESET or supply interruption |
+| `scripts/board_evidence.py` | Checks the published board run and computes the tables again |
 | `scripts/flash_lines.py` | Counts how often a kernel moves to another Flash line, in the emulator |
 | `scripts/compare_images.py` | Compares the timed interval and the kernels of two images |
 | [hardware_plan.md](hardware_plan.md) | Stages, comparability with Experiment 001 and board procedure |
 | [board_results.md](board_results.md) | Measured cycles, comparison and analysis |
+| [results/target-216](results/target-216/README.md) | Raw logs, manifest and comparison of the board run |
 | `results/` | Machine-readable summaries |
 | [fir_q15_dual.c](../../algorithms/fir/fir_q15_dual.c) | Contract-compliant kernel with two MACs per instruction |
 

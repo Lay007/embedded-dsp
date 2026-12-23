@@ -1,6 +1,6 @@
 # Experiment 005: measurements on NUCLEO-F767ZI
 
-[Русский](board_results_RU.md) · [Report](report.md) · [Status](status.md) · [Board plan](hardware_plan.md)
+[Русский](board_results_RU.md) · [Report](report.md) · [Status](status.md) · [Board plan](hardware_plan.md) · [Raw data](results/target-216/README.md)
 
 Session of 2026-12-23, stages A to E, following the [board plan](hardware_plan.md). The original Experiment 003 image was restored afterwards.
 
@@ -11,7 +11,18 @@ Session of 2026-12-23, stages A to E, following the [board plan](hardware_plan.m
 - CMSIS-DSP Q15 is the fastest kernel: 134.5 cycles per sample at block 256, 3.0 % of a 48 kHz budget.
 - The dual-MAC kernel that follows the contract is 2.4 to 2.7 times slower than CMSIS Q15 and 2.6 to 2.7 times faster than portable C Q15.
 - In portable C, Q15 is 3 to 4 % **slower** than float32.
-- The configuration has no Flash accelerator and no caches. There, reading the code from Flash explains the times much better than the arithmetic does. The ratios below therefore hold for these images and this configuration, not for the kernels in general.
+- The Flash accelerator, prefetch and the caches were off. The times follow the number of Flash lines that the code touches much better than the number of instructions. Whether this is the cause has not been tested. The ratios below hold for these images and this configuration, not for the kernels in general.
+
+## What kind of statement is what
+
+| Kind | Statements | How to check |
+| --- | --- | --- |
+| Measured directly | cycles of each call, all outputs, registers, frame counters, reset flags | `raw.ndjson` |
+| Computed from it | median, percentiles, cycles per sample, block time, load, margin, ratios, spread | `scripts/board_evidence.py` computes every table row again |
+| Relation found in the data | `641 + 132 N` for CMSIS Q15; share of prolonged calls against the SysTick period; period of four calls; 15 to 18 cycles per change of the Flash line | `derived.json`; valid only for the examined sizes and images |
+| Engineering interpretation | SysTick causes most of the prolonged calls; taps in RAM save time because the Flash is not read for them | follows from known properties of the setup, no separate experiment |
+| Hypothesis made **after** the measurement | the reading of code from Flash limits the kernels; the branch predictor causes the periods; one more UART character shifts the third run | not tested |
+| Open | see [status](status.md#open-questions) | |
 
 ## Conditions
 
@@ -26,7 +37,7 @@ Session of 2026-12-23, stages A to E, following the [board plan](hardware_plan.m
 | Interrupts | SysTick every 1 ms, no DMA |
 | Plausibility check | `ORDINARY` in all three runs |
 
-The analyzer proved the new start before the second and third run of each stage from the frame counter or the reset flags, and the supply interruption from the power-on flag.
+The analyzer proved the new start before the second and third run of each stage from the frame counter or the reset flags, and the supply interruption from the power-on flag. Commits, hashes, flags, tools and registers are in the [manifest](results/target-216/manifest.json).
 
 ## Cycles
 
@@ -101,14 +112,14 @@ Block time and load use the median. The budget is 4,500 cycles per sample (216 M
 | Stage A, three runs against the record of Experiment 001 | 0.0 % | 0.0 % |
 | Experiment 005, three runs with each other, all 42 series | up to 0.0081 % | up to 2 cycles |
 
-This small spread is weaker evidence than it looks. The first two frames of each image are **equal byte for byte**: after a RESET without a supply interruption, the program repeats exactly. The third run differs in 9,135 of 42,000 calls. Its `begin` record is one character longer, because `reset_flags` has nine digits instead of eight. One UART character lasts 87 µs, which shifts everything after it against SysTick. That explanation fits but was not tested separately. So three runs contain only two different positions of SysTick. More RESETs would not add any; a deliberate shift would.
+**Independent means here: a new start of the board between the runs is proven. It does not mean three random samples.** This small spread is therefore weaker evidence than it looks. The first two frames of each image are **equal byte for byte**: after a RESET without a supply interruption, the program repeats exactly. The third run differs in 9,135 of 42,000 calls. Its `begin` record is one character longer, because `reset_flags` has nine digits instead of eight. One UART character lasts 87 µs, which shifts everything after it against SysTick. That explanation fits but was not tested. Either way, the three runs hold only two different sequences of times. More RESETs would not add any; a deliberate shift would.
 
 ## One factor at a time
 
 | Stage | Compared | Change of the median | Reading |
 | --- | --- | --- | --- |
-| A2 | same `float32` kernels, other image | C −2.8 to −3.0 %, CMSIS −1.2 to −2.1 % | the instructions are equal; address and measuring code differ. The empty call became 11 cycles longer, so the gain is inside the kernels |
-| A3 | C float32, taps in RAM instead of Flash | −8.4 to −8.7 % | 93 cycles per sample less at block 128 |
+| A2 | same `float32` kernels, other image | C −2.8 to −3.0 %, CMSIS −1.2 to −2.1 % | the instructions of the kernels are equal; address and measuring code differ. The empty call became 11 cycles longer, so the measuring overhead does not explain the gain |
+| A3 | C float32, taps in RAM instead of Flash | −8.4 to −8.7 % | 93 cycles per sample less at all three sizes, 3.0 per tap. Measured for this kernel and this image only |
 | B | other taps and input | C +0.05 to +0.40 %, CMSIS 0.00 % | the values hardly matter |
 | C | C Q15 against C float32 | +3.1 to +3.7 % | the smaller format gives no speed in portable C |
 | D | CMSIS Q15 against C Q15 | −83.7 to −86.6 % | library kernel, 6.1 to 7.5 times faster |
@@ -116,13 +127,13 @@ This small spread is weaker evidence than it looks. The first two frames of each
 
 Stage D also changes the rounding rule and the number of taps. CMSIS Q15 against CMSIS float32, both from the library, is 1.28 to 1.39 times faster.
 
-**Block size.** CMSIS Q15 follows `641 + 132 N` cycles exactly at all five sizes, by its minimum. The fixed part is 23 % at block 16 and 2 % at block 256. For portable C, going from 16 to 256 samples saves only 5 %. A larger block saves cycles but delays the output: the input of 256 samples alone takes 5.3 ms at 48 kHz.
+**Block size.** The minimum of CMSIS Q15 equals `641 + 132 N` cycles at the five measured sizes, 16, 32, 64, 128 and 256. This is an empirical relation for this image. It says nothing about other sizes: `arm_fir_q15` handles four samples at a time and a remainder in separate code, which was not measured. The fixed part is 23 % at block 16 and 2 % at block 256. For portable C, going from 16 to 256 samples saves only 5 %. A larger block saves cycles but delays the output: the input of 256 samples alone takes 5.3 ms at 48 kHz.
 
-**Interrupts.** For both CMSIS kernels and C Q15 up to block 128, the share of calls prolonged by more than 40 cycles is within 0.6 percentage points of the call duration divided by the 216,000 cycles between two SysTick interrupts. One interrupt adds about 50 to 125 cycles. At block 256 portable C runs longer than 1 ms, so every call contains at least one and the minimum is not free of interrupts either.
+**SysTick.** For both CMSIS kernels and C Q15 up to block 128, the share of calls prolonged by more than 40 cycles is within 0.6 percentage points of the call duration divided by the 216,000 cycles between two SysTick interrupts. Such a call is 50 to 125 cycles longer. The agreement supports SysTick as the reason; the interrupt itself was not recorded. The rule does not fit the dual-MAC and C float32 kernels, whose times also vary for another reason, see below. At block 256 portable C runs longer than 1 ms, so every call contains at least one and the minimum is not free of interrupts either.
 
 ## Why the kernels differ so much
 
-This analysis was made **after** the measurement and was not in the plan. `scripts/flash_lines.py` counts in the emulator how often a call moves to another 32-byte line of the Flash. Block 256:
+**Hypothesis, not a result.** This analysis was made **after** the measurement and was not in the plan. `scripts/flash_lines.py` counts in the emulator how often a call moves to another 32-byte line of the Flash. Block 256:
 
 | Kernel | Instructions per sample | Line changes per sample | Cycles per instruction | Cycles per line change |
 | --- | ---: | ---: | ---: | ---: |
@@ -132,7 +143,7 @@ This analysis was made **after** the measurement and was not in the plan. `scrip
 | CMSIS Q15 | 59.9 | 7.9 | 2.24 | 17.1 |
 | dual-MAC Q15 | 122.4 | 20.8 | 2.99 | 17.6 |
 
-Over all 34 series with a filter, cycles per line change stay between 15.1 and 18.2, while cycles per instruction go from 2.2 to 5.6. A fit with the line changes of code and data misses no series by more than 9.2 %; a fit with the number of instructions misses by up to 50 %.
+Over all 34 series with a filter, cycles per line change stay between 15.1 and 18.2, while cycles per instruction go from 2.2 to 5.6. A fit with the line changes of code and data misses no series by more than 9.2 %; a fit with the number of instructions misses by up to 50 %. If one kernel is left out of the fit and then predicted from the others, the line model misses by 6 to 11 % for four kernels and by 34 % for C float32. The reason for the last value: only that kernel reads taps from Flash, so without it the factor for data lines is not determined.
 
 The machine code shows where the lines come from:
 
@@ -140,24 +151,41 @@ The machine code shows where the lines come from:
 - The inner loop of the dual-MAC kernel has 32 bytes, also across a boundary: two changes for four products.
 - CMSIS Q15 computes four outputs at once: 16 products in a loop of 76 bytes on three lines.
 
-So the advantage of the library kernel is above all the number of products per line of code, not `SMLALD` alone. The correlation is strong, but it is no proof of the mechanism, because no address was changed on purpose. It gives a prediction that can be tested: the same loop of C Q15 inside a single line should be much faster. With the accelerator or the caches on, all ratios can change.
+If the hypothesis is right, the library kernel gains mainly by the number of products per line of code, and not by `SMLALD` alone. The data do not prove this. No address was changed on purpose, the 34 series contain only five kernels, and the number of lines goes together with loop length, unrolling and branches. The emulator counts the path of the code and not the reads on the bus. "Cycles per change" is a quotient and not the time of one Flash read.
+
+The hypothesis gives a prediction that a controlled experiment can refute: the same loop of C Q15 inside a single line should be much faster. With the accelerator or the caches on, all ratios can change.
 
 ## Unexpected observations
 
 | Observation | State |
 | --- | --- |
-| Dual-MAC is far behind CMSIS Q15, although both use dual multiplications | Hypothesis 5 rejected for this configuration; code reading is the likely reason |
-| C Q15 is slower than C float32 | Measured; both are limited in the same way |
+| Dual-MAC is far behind CMSIS Q15, although both use dual multiplications | Hypothesis 5 rejected for this configuration; the reason is open |
+| C Q15 is slower than C float32 | Measured; the reason is open |
 | Runs after programming and after RESET are equal byte for byte | Consistent with a start that is locked to one clock |
-| Dual-MAC times repeat with a period of four calls: at block 64 it is 23,959, 23,959, 24,026, 23,975 | Not an interrupt. Input, state and output repeat from call to call, so something kept in the core differs. The branch predictor is a candidate, **not verified** |
-| C float32 in the `exp001` series alternates between three values | same |
+| Dual-MAC times repeat with a period of four calls: at block 64 it is 23,959, 23,959, 24,026, 23,975 | Not an interrupt. Input, state and output repeat from call to call, so something kept in the core differs. The additions are the same at all five sizes, 0, 0, 66 or 67, and 16 cycles, so they belong to the call and not to the samples. The most frequent value at each position is the same in all three runs. The branch predictor is a candidate, **not verified** |
+| C float32 in the `exp001` series repeats with a period of three calls, +30 and +65 cycles at all three sizes | same |
 | In all five `q15_taps` series of C float32, the first measured call is the fastest, by 11 to 77 cycles | Unexplained. Their minimum is a single call, so the median has to be used here |
 
 ## The procedure on real hardware
 
 The programmer, ST-LINK and port behaved as `board_session.ps1` expects: identification, two equal dumps, three writes with verification, `MCU Reset` after each. No step stopped. The restored Flash has the same hash as the backup, and the Experiment 003 image sent `ready` after RESET.
 
-The first frame after programming has the number 0. A later RESET is then proven only by another frame 0, so the capture has to start within about 3 s after the button. A small local program listened to the UART without sending anything and started the normal `capture` step as soon as the frame broke off.
+## Deviations from the plan
+
+One addition was made during the session. The first frame after programming has the number 0, so a later RESET is proven only by another frame 0. It begins 3 s after the button, too soon for a command typed by hand. A small program therefore waited for the event and then started the normal `capture` step:
+
+- before the second captures it read the UART, sent nothing and reacted when the frame broke off;
+- before the third captures it watched the list of serial ports until the ST-LINK port had disappeared and returned.
+
+All four of these captures used it. The published version is [capture_on_event.py](scripts/capture_on_event.py). It joins the two programs of the session and adds options and tests; in this form it has **not** run on the board.
+
+**Influence on the evidence.** The program chooses only the moment when a capture begins. The bytes, the verdict and the proof of the start come from the unchanged `board_session.ps1` and `session.py`:
+
+- If the board had not been reset, its frame counter would have gone on, and the capture would not have counted as independent.
+- Opening the port did not start the board. The firmware waits 3 s before its first frame, but in all six captures that frame began 1.1 to 2.3 s after the port was opened. The board had started before.
+- The program itself passed on the action `reset` or `power-cycle`. That entry stays a statement, as before; the power-on flag confirms the supply interruptions.
+
+Between captures the UART was also read twice for about a minute, to learn how long a running board stays silent. All other steps followed the plan.
 
 ## What was not measured
 
@@ -167,4 +195,6 @@ The first frame after programming has the number 0. A later RESET is then proven
 - another board, temperature or supply; the absolute clock frequency; power;
 - execution inside the kernel: on the board only the outputs and the duration are checked.
 
-The raw logs, `session.json`, summaries and the comparison report are kept locally. They are not in `results/` until their publication is approved.
+## Data
+
+The raw logs of all six captures, the comparison and the manifest are in [results/target-216](results/target-216/README.md), byte for byte as recorded. Flash dumps, ids of the hardware and the ELF files are not published. `python scripts/board_evidence.py` repeats the evaluation without a board.

@@ -6,12 +6,12 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 
 ## Next step
 
-**Independent check of the [board results](board_results.md)**, then a decision about publishing the raw logs in `results/`.
+**Independent check of the [board results](board_results.md)**.
 
 - The board session of 2026-12-23 is complete: stages A to E passed and the Experiment 003 image is restored and started. The approval of that session is used up. Every new write to the Flash needs its own approval.
-- The raw logs, `session.json`, summaries and `report.json` are kept only on the lab PC, in the directory `exp005-session` of the user profile and, without the ids of the hardware, in the ignored `captures/2026-12-23-board`. Publishing them has not been approved yet.
+- The raw logs, the comparison and the manifest are published in [results/target-216](results/target-216/README.md). `python scripts/board_evidence.py` checks them without a board, also in CI. Flash dumps and ids of the hardware stay on the lab PC.
 - An independent [regression review](report.md#regression-review-of-the-fourth-corrections) of `6512e7d` with Codex confirmed the corrections of D14 to D17 and found a remaining gap in D18. The gap is closed in `868c186`; that change was checked only by our own tests and by the session. No error message of the real programmer occurred there.
-- Proposed follow-up experiment, not approved: test whether reading the code from Flash limits the kernels. Change one factor at a time: the inner loop of `c_q15` inside one 32-byte line, then the accelerator, then the caches. It needs its own plan before any code. `baseline.py` accepts neither variant.
+- Proposed next: [Experiment 006](../../docs/roadmap.md#proposal-experiment-006), memory hierarchy and DSP performance. Not planned in detail and not approved.
 
 ## Decisions in force
 
@@ -45,7 +45,7 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, including the outputs and an execution trace of all 42 timed series; the unmodified 216 MHz board image is traced as well |
 | 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`, several simulated boards; the real programmer, port and board worked with it on 2026-12-23 |
-| 5. Run on STM32F767ZI, 216 MHz, no caches | PASS | [Board results](board_results.md): stages A to E, three independent runs each, 0 Q15 mismatches; original image restored |
+| 5. Run on STM32F767ZI, 216 MHz, no caches | PASS | [Board results](board_results.md): stages A to E, three independent runs each, 0 Q15 mismatches; [raw data](results/target-216/README.md); original image restored |
 | 5. Run with caches on the board | NOT RUN | Separate series, needs a plan and an approval |
 | 6. CI on GitHub, embedded-dsp | PASS | [Run 51261367818](https://github.com/Lay007/embedded-dsp/actions/runs/51261367818) on `f059639`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors |
 | 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |

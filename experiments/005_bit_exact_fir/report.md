@@ -8,7 +8,7 @@
 - Every observed difference between correct implementations comes from the rounding rule. Four rules are in use across the three repositories and CMSIS-DSP.
 - Random full-scale tests did not detect a wrong nearest rule in 1,671 outputs. Constructed ties did.
 - In CMSIS-DSP 1.16.2, the C fallback for `SMLALD` overflows for one input pattern and gives a full-scale error on a PC. The Arm instruction is not affected. Version 1.18.0 contains a fix.
-- On the STM32F767ZI at 216 MHz without caches, all Q15 outputs are bit-exact. At block 256 a sample costs 134.5 cycles in CMSIS-DSP Q15, 187.0 in CMSIS float32, 366.0 in the dual-MAC kernel, 971.3 in portable C float32 and 1,004.1 in portable C Q15. Reading the code from Flash explains these times better than the arithmetic does, see the [board results](board_results.md).
+- On the STM32F767ZI at 216 MHz without caches, all Q15 outputs are bit-exact. At block 256 a sample costs 134.5 cycles in CMSIS-DSP Q15, 187.0 in CMSIS float32, 366.0 in the dual-MAC kernel, 971.3 in portable C float32 and 1,004.1 in portable C Q15. The numbers belong to this image and configuration, see the [board results](board_results.md).
 - This report makes no claim about FPGA against MCU performance.
 
 ## Evidence
