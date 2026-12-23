@@ -2,7 +2,7 @@
 
 [Русский](hardware_plan_RU.md) · [Guide](README.md) · [Report](report.md) · [Status](status.md)
 
-**Not executed.** Every step that touches the board needs approval; the [status](status.md#next-step) records what is approved. The board should hold the image used by Experiments 003 and 004, see the [state of the lab board](../../platforms/stm32f767zi/README.md#state-of-the-lab-board).
+**Executed on 2026-12-23**, stages A to E, see the [board results](board_results.md). The text below is the plan as it was used. Every further step that touches the board needs approval; the [status](status.md#next-step) records what is approved. The board should hold the image used by Experiments 003 and 004, see the [state of the lab board](../../platforms/stm32f767zi/README.md#state-of-the-lab-board).
 
 ## Is Experiment 005 comparable with Experiment 001?
 

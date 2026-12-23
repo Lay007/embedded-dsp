@@ -1,10 +1,10 @@
 # Experiment 005: bit-exact FIR from C++ to Cortex-M7 and FPGA
 
-[Русский](README_RU.md) · [Plan](plan.md) · [Numeric contract](numeric_contract.md) · [Report](report.md) · [Status](status.md) · [Board plan](hardware_plan.md)
+[Русский](README_RU.md) · [Plan](plan.md) · [Numeric contract](numeric_contract.md) · [Report](report.md) · [Status](status.md) · [Board plan](hardware_plan.md) · [Board results](board_results.md)
 
 One Q1.15 FIR definition is checked in portable C, C++, CMSIS-DSP, Cortex-M7 DSP instructions and SystemVerilog. Every output is compared as an integer. Implementations with a different rounding contract are compared with their own reference.
 
-**Status.** Host, RTL simulation, emulated Cortex-M7 and out-of-context routing are complete. No Experiment 005 firmware has run on a board, so this experiment has no cycle counts yet.
+**Status.** Host, RTL simulation, emulated Cortex-M7 and out-of-context routing are complete. The firmware ran on the board on 2026-12-23 at 216 MHz without caches: all Q15 outputs are bit-exact and the cycles are in the [board results](board_results.md). Caches and an FPGA board have not been measured.
 
 ## Layout
 
@@ -24,8 +24,10 @@ One Q1.15 FIR definition is checked in portable C, C++, CMSIS-DSP, Cortex-M7 DSP
 | `scripts/session.py` | Records a board capture and registers its origin |
 | `scripts/baseline.py` | Judges stages A to E from the registered raw logs |
 | `scripts/board_session.ps1` | Performs the board procedure step by step and stops at the first failure |
+| `scripts/flash_lines.py` | Counts how often a kernel moves to another Flash line, in the emulator |
 | `scripts/compare_images.py` | Compares the timed interval and the kernels of two images |
 | [hardware_plan.md](hardware_plan.md) | Stages, comparability with Experiment 001 and board procedure |
+| [board_results.md](board_results.md) | Measured cycles, comparison and analysis |
 | `results/` | Machine-readable summaries |
 | [fir_q15_dual.c](../../algorithms/fir/fir_q15_dual.c) | Contract-compliant kernel with two MACs per instruction |
 

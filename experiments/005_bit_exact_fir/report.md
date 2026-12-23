@@ -1,6 +1,6 @@
 # Same FIR, Different Numbers: Bit-Exact DSP Across C++, STM32 and FPGA
 
-[Русский](report_RU.md) · [Guide](README.md) · [Numeric contract](numeric_contract.md) · [Status](status.md) · [Board plan](hardware_plan.md)
+[Русский](report_RU.md) · [Guide](README.md) · [Numeric contract](numeric_contract.md) · [Status](status.md) · [Board plan](hardware_plan.md) · [Board results](board_results.md)
 
 ## Summary
 
@@ -8,7 +8,8 @@
 - Every observed difference between correct implementations comes from the rounding rule. Four rules are in use across the three repositories and CMSIS-DSP.
 - Random full-scale tests did not detect a wrong nearest rule in 1,671 outputs. Constructed ties did.
 - In CMSIS-DSP 1.16.2, the C fallback for `SMLALD` overflows for one input pattern and gives a full-scale error on a PC. The Arm instruction is not affected. Version 1.18.0 contains a fix.
-- Board timing is missing. This report makes no claim about Q15 speed on STM32 or about FPGA against MCU performance.
+- On the STM32F767ZI at 216 MHz without caches, all Q15 outputs are bit-exact. At block 256 a sample costs 134.5 cycles in CMSIS-DSP Q15, 187.0 in CMSIS float32, 366.0 in the dual-MAC kernel, 971.3 in portable C float32 and 1,004.1 in portable C Q15. Reading the code from Flash explains these times better than the arithmetic does, see the [board results](board_results.md).
+- This report makes no claim about FPGA against MCU performance.
 
 ## Evidence
 
@@ -27,7 +28,8 @@
 | Broken benchmark images, GCC 13.2 and ST GCC 15.3 | HOST, emulated | 34 of 35 detected or refused, 1 only by chance |
 | Board procedure with simulated programmer, Flash and serial port | HOST | PASS |
 | 18 routed variants on xc7z020clg400-2 | post-route, out of context | 15 meet setup at 10 ns |
-| Firmware on STM32F767ZI | TARGET | NOT RUN |
+| Firmware on STM32F767ZI, three independent runs, 0 Q15 mismatches | TARGET | PASS |
+| Experiment 001 image on the same board, three independent runs, deviation from the record 0.0 % | TARGET | PASS |
 | RTL on an FPGA board | TARGET | NOT RUN |
 
 RTL counts include four handshake patterns per case. [Summaries](results/), RTL reports in zynq-sdr-course under `reports/fpga/fir-q15-stream*`.
@@ -330,7 +332,17 @@ Code size of the processing functions, ST GCC 15.3.1, `-O2`:
 | dual-MAC Q15 | 436 |
 | CMSIS Q15 | 748 |
 
-Execution time is **not measured**. The 16-bit state halves sample memory. A CMSIS Q15 filter with 31 taps executes 32.
+Execution time in cycles per sample at block 256, median, 216 MHz, caches and Flash accelerator off:
+
+| | float32 | Q15 | Q15 against float32 |
+| --- | ---: | ---: | --- |
+| Portable C | 971.35 | 1,004.08 | 3.4 % more |
+| CMSIS-DSP | 186.98 | 134.50 | 28.1 % less |
+| dual-MAC | | 366.00 | |
+
+So Q15 brings speed only together with a kernel that uses it. These numbers belong to this image and configuration; all blocks, limits and the analysis are in the [board results](board_results.md).
+
+The 16-bit state halves sample memory. A CMSIS Q15 filter with 31 taps executes 32.
 
 ### 5. How does accumulator width affect FPGA resources?
 
@@ -349,7 +361,7 @@ Rounding logic for the folded filter took 215 LUT with floor, 216 with half_up a
 
 ### 6. When is an FPGA justified compared with an MCU?
 
-**Open.** The data give FPGA schedules only: at the 10 ns constraint, the routed 31-tap pipeline can accept one sample per clock and the folded version one per 35 clocks. An honest comparison needs measured Q15 cycles, transfer overhead, power and the real system clock.
+**Open.** The data give FPGA schedules only: at the 10 ns constraint, the routed 31-tap pipeline can accept one sample per clock and the folded version one per 35 clocks. The MCU cycles are now [measured](board_results.md). An honest comparison still needs the FPGA on a board, transfer overhead, power and the real system clock.
 
 ### 7. How should sequential and parallel architectures be compared?
 
@@ -375,14 +387,15 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 | 2. Random full-scale tests detect a wrong nearest rule | Refuted: 0 differences in the `random_*` cases |
 | 3. `32 + floor(log2 M)` bits are sufficient and necessary | Held for 4, 9, 31, 63 and 127 taps in simulation, and by proof |
 | 4. Partition, gaps and stalls do not change results | Held in the tested patterns |
-| 5. The compliant dual-MAC kernel is close to CMSIS Q15 in cost | Not tested |
+| 5. The compliant dual-MAC kernel is close to CMSIS Q15 in cost | Refuted for the measured configuration: 2.4 to 2.7 times more cycles |
 
 ## Limitations
 
 - Emulation covers instruction results, not timing, caches or peripherals. The cycle numbers it writes are placeholders.
 - The mutation score covers the listed defects only. It is not a measure of all possible defects. All four reviews found defects that the tests of their time had accepted.
-- The execution trace exists only in the emulator. It covers every kernel entry, but the arithmetic of only four calls in 1000. On the board, lower limits of the duration are the only evidence of execution, and they have not seen real data.
-- The limits of stage A at 1 and 3 % are a convention until a second session shows the real spread.
+- The execution trace exists only in the emulator. It covers every kernel entry, but the arithmetic of only four calls in 1000. On the board, lower limits of the duration are the only evidence of execution, and all three runs passed them without a finding.
+- The limits of stage A at 1 and 3 % remain a convention. The second session deviated by 0.0 %, but it holds only two different positions of SysTick, see the [board results](board_results.md#between-the-runs).
+- The board was measured with caches and Flash accelerator off and with one code placement. The ratios between the kernels can change with either.
 - Routing is out of context with zero external delays. All variants show input hold violations in this model, so none has full timing closure. The parallel schedule also fails setup at all three lengths. One clock constraint was used; there is no Fmax claim.
 - Vectors are finite. Outside them, the width formula is supported by a proof and the kernels by review and sanitizers.
 - Verilator covered alternative rounding rules only at 1 and 4 taps. Questa could not run because of its license.
@@ -398,5 +411,5 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 | Error spectra for coarse and full-precision taps | `numeric_study.json`, `rounding_study.json` | data available |
 | LUT and DSP against accumulator width | `fir-q15-stream.json` | data available |
 | Latency, interval and slack by schedule | `fir-q15-stream.json` | data available |
-| Cycles per sample against block size, five kernels | target run | missing |
+| Cycles per sample against block size, five kernels | [board results](board_results.md#cycles) | data available |
 | MCU and FPGA throughput at equal numeric contract | target runs | missing |

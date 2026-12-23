@@ -54,7 +54,7 @@ The [DSO-TC3 study](experiments/003_dac_adc/results/scope-study/final_report.md)
 
 [Experiment 004](experiments/004_dac_adc_startup/README.md) has completed preliminary power/RESET logging with the existing firmware. Power-up ready was missed in both physical power pilots. Both hardware RESET pilots retained ready and reproduced ADC[0] = 1630 for DAC 1024 with CN1 connected. The [independent USART3 observation design](experiments/004_dac_adc_startup/usart3_observation.md) requires receiver and board-access qualification. The main 60-session series has not started, and the physical cause remains unresolved.
 
-[Experiment 005](experiments/005_bit_exact_fir/README.md) checks one Q1.15 FIR contract in C, C++, CMSIS-DSP, emulated Cortex-M7 instructions and RTL simulation. The mismatches between implementations are explained by four rounding rules. Board timing has not been measured. [Report](experiments/005_bit_exact_fir/report.md).
+[Experiment 005](experiments/005_bit_exact_fir/README.md) checks one Q1.15 FIR contract in C, C++, CMSIS-DSP, emulated Cortex-M7 instructions and RTL simulation. The mismatches between implementations are explained by four rounding rules. On the board all Q15 outputs are bit-exact; CMSIS-DSP Q15 needs 134.5 cycles per sample at 216 MHz without caches. [Board results](experiments/005_bit_exact_fir/board_results.md). [Report](experiments/005_bit_exact_fir/report.md).
 
 ## Shared float32 and Q15 FIR verification
 
