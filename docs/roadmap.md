@@ -54,9 +54,30 @@ A power cycle and a RESET are different events: `reset_flags` were `0x0E000000` 
 
 ## Immediate priorities
 
-1. **Experiment 005, after the board session.** Check the [board results](../experiments/005_bit_exact_fir/board_results.md) independently and decide about publishing the raw logs. Then plan a test of the Flash hypothesis: code placement, accelerator, caches, one factor at a time.
+1. **Experiment 005, after the board session.** Check the [board results](../experiments/005_bit_exact_fir/board_results.md) independently; the [raw data](../experiments/005_bit_exact_fir/results/target-216/README.md) are published. Then agree on the plan of Experiment 006, proposed below.
 2. **Experiment 004.** Choose and qualify an [independent USART3 recorder](../experiments/004_dac_adc_startup/usart3_observation.md), check its load on the unpowered board, resolve the contradiction about SB5 and SB7, and freeze the delay between `ready` and `R`. Only then start the main series. Variants of the firmware need their own contract and approval.
 3. **FIR on an FPGA board** with the same vectors: planned in [zynq-sdr-course](https://github.com/Lay007/zynq-sdr-course), needs a registered wrapper and closed setup and hold in a complete design. Items 2 and 3 do not depend on each other.
 4. Further DSP work: FFT, other numerical formats, enabled caches, audio interfaces.
+
+## Proposal: Experiment 006
+
+**Memory hierarchy and DSP performance on Cortex-M7.** Proposed on 2026-12-23. There is no plan, code or approval yet, and nothing below has been measured.
+
+Reason: in Experiment 005 the cycles of five FIR kernels follow the number of 32-byte Flash lines their code touches. That relation was found after the measurement, and no address was changed on purpose.
+
+| Direction | Question | Hypothesis to refute |
+| --- | --- | --- |
+| Flash accelerator | How much of the time disappears with it, and for which kernels? | Kernels with short loops across a line boundary gain most |
+| Prefetch | Does it help without the accelerator? | It helps straight code more than short loops |
+| Instruction cache | Do the ratios between the kernels approach the ratios of their instructions? | The advantage of CMSIS-DSP Q15 over the dual-MAC kernel becomes smaller |
+| Data cache | Does it matter when state and taps are in RAM? | The effect is small for 31 taps |
+| Code in ITCM | What is the time without any Flash access for code? | Code placement modulo 32 no longer matters |
+| Data in DTCM | Does it change the time compared with SRAM1? | Only for kernels that are not limited by code |
+| Function alignment | Does the C Q15 loop inside one line need fewer cycles? | Clearly fewer, with equal instructions |
+| Position of the taps | Is the cost of taps in Flash still 3 cycles per tap with accelerator or cache? | It nearly disappears |
+| SysTick | How does the distribution change when its phase is shifted on purpose or it is off? | The median of short calls stays, the share of prolonged calls follows the call duration |
+| Period of the dual-MAC kernel | Does the pattern of four calls change with alignment, call history or branch prediction? | The branch predictor causes it |
+
+One factor has to change at a time, with predictions written down first. The detailed plan is a separate decision.
 
 See [Issues](https://github.com/Lay007/embedded-dsp/issues) for actionable tasks. Scope and sequence may change with experimental evidence.
