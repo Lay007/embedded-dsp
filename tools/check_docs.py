@@ -36,7 +36,7 @@ def main():
             continue
         relative = path.relative_to(ROOT)
         links = re.findall(r"\]\(([^)\s]+)\)", path.read_text(encoding="utf-8"))
-        if path.name != "AGENTS.md" and relative.parts[0] != ".github":
+        if path.name not in ("AGENTS.md", "CLAUDE.md") and relative.parts[0] != ".github":
             counterpart = translation(path)
             if not counterpart.is_file():
                 errors.append(f"{relative}: missing translation {counterpart.name}")
