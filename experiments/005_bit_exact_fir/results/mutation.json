@@ -1,7 +1,7 @@
 {
  "control_tests": 8,
- "executed": 34,
- "killed": 34,
+ "executed": 40,
+ "killed": 40,
  "mutants": [
   {
    "id": "C1",
@@ -169,11 +169,11 @@
    "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
    "original": [
     "    save_summary(output, {\"status\": \"INCOMPLETE\", \"reason\": \"attempt started, no verdict recorded\",\n                          \"raw_sha256\": None})\n",
-    "    result = judge(attempt, mode, source)\n    save_summary(output, result)\n"
+    "    result = judge(attempt, mode, source, image=image)\n    save_summary(output, result)\n"
    ],
    "mutated": [
     "",
-    "    result = judge(attempt, mode, source)\n    if result[\"status\"] == \"PASS\":\n        save_summary(output, result)\n"
+    "    result = judge(attempt, mode, source, image=image)\n    if result[\"status\"] == \"PASS\":\n        save_summary(output, result)\n"
    ],
    "expected_effect": "an old PASS survives a later failure",
    "expected_test": "analyzer",
@@ -381,7 +381,7 @@
    "id": "D10c",
    "file": "experiments/005_bit_exact_fir/scripts/session.py",
    "original": [
-    "if passed - (new[\"sequence\"] - old[\"sequence\"]) > 0.5:"
+    "if new[\"sequence\"] <= old[\"sequence\"] < 2**31:"
    ],
    "mutated": [
     "if True:"
@@ -397,10 +397,12 @@
    "id": "D10d",
    "file": "experiments/005_bit_exact_fir/scripts/session.py",
    "original": [
-    "if len({r[\"session\"][\"capture_id\"] for r in runs}) != len(runs):"
+    "if len({r[\"session\"][\"capture_id\"] for r in runs}) != len(runs):",
+    "elif len({r[\"session\"][\"order\"] for r in runs}) != len(runs) or "
    ],
    "mutated": [
-    "if False:"
+    "if False:",
+    "elif "
    ],
    "expected_effect": "one capture counts as several runs",
    "expected_test": "analyzer",
@@ -547,6 +549,102 @@
     "if False:"
    ],
    "expected_effect": "a filter as fast as the empty call is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D16a",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "            independent += proven\n"
+   ],
+   "mutated": [
+    "            independent += proven or bool(more[\"inferred\"])\n"
+   ],
+   "expected_effect": "a conclusion from the clocks counts as a proven reset",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D16b",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "proven and action == \"power-cycle\" and bool(flags & POWER_ON_RESET)"
+   ],
+   "mutated": [
+    "proven and action == \"power-cycle\""
+   ],
+   "expected_effect": "a power cycle without its reset flag is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D16c",
+   "file": "experiments/005_bit_exact_fir/scripts/session.py",
+   "original": [
+    "    if abs(difference) > CLOCKS_AGREE:\n"
+   ],
+   "mutated": [
+    "    if False:\n"
+   ],
+   "expected_effect": "times are used although the clocks contradict each other",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D17a",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "    if seen != expected_calls(digest, series):\n"
+   ],
+   "mutated": [
+    "    if not {WARMUP, calls - 1} < set(seen) or len(set(seen)) != len(seen):\n"
+   ],
+   "expected_effect": "a missing or exchanged observation is accepted",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D17b",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "between.pop(draw % len(between))"
+   ],
+   "mutated": [
+    "between[draw % len(between)]"
+   ],
+   "expected_effect": "both inner calls can coincide",
+   "expected_test": "analyzer",
+   "status": "KILLED",
+   "failed_tests": [
+    "analyzer"
+   ]
+  },
+  {
+   "id": "D17c",
+   "file": "experiments/005_bit_exact_fir/scripts/analyze.py",
+   "original": [
+    "if image is not None and begin.get(\"elf_sha256\") != image:"
+   ],
+   "mutated": [
+    "if False:"
+   ],
+   "expected_effect": "a trace of another image is accepted",
    "expected_test": "analyzer",
    "status": "KILLED",
    "failed_tests": [

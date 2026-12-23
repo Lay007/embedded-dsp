@@ -3,10 +3,9 @@
   "GCC 13.2.1",
   "GNU Tools for STM32 15.3.1"
  ],
- "note": "Counts are from GCC 13.2.1. ST GCC 15.3.1 gave the same verdicts and hash counts; the trace count of M7 was 8 there, because it depends on which calls the image hash selects for replay.",
  "timed_series": 42,
  "with_a_filter": 34,
- "detected_or_refused": 32,
+ "detected_or_refused": 34,
  "mutants": [
   {
    "id": "M1",
@@ -118,7 +117,7 @@
    "analyzer_status": "FAIL",
    "reason": "q15_taps/empty/block=16: timed outputs differ from the reference",
    "timed_series_with_wrong_hash": 42,
-   "timed_series_with_wrong_trace": 9
+   "timed_series_with_wrong_trace": 8
   },
   {
    "id": "M8",
@@ -583,6 +582,60 @@
    "reason": "q15_taps/c_q15/block=16: not every interval holds exactly one call of fir_q15_process",
    "timed_series_with_wrong_hash": 0,
    "timed_series_with_wrong_trace": 5
+  },
+  {
+   "id": "M29",
+   "file": "algorithms/fir/fir_q15.c",
+   "changes": [
+    [
+     "experiments/005_bit_exact_fir/src/main_target.c",
+     "static uint32_t cycles[REPETITIONS];\n",
+     "static uint32_t cycles[REPETITIONS];\nvolatile unsigned bench_start, shortcuts;\n"
+    ],
+    [
+     "experiments/005_bit_exact_fir/src/main_target.c",
+     "        const uint32_t start = cycle_counter_read();\n",
+     "        const uint32_t start = cycle_counter_read();\n        bench_start = start;\n"
+    ],
+    [
+     "#include <string.h>\n",
+     "#include <string.h>\nextern volatile unsigned bench_start, shortcuts;\n"
+    ],
+    [
+     "    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n",
+     "    if (fits) {\n        memcpy(old_state, filter->state, used * sizeof(int16_t));\n        memcpy(old_output, output, count * sizeof(int16_t));\n        old_taps = filter->coefficients;\n        old_count = count;\n        old_history = history;\n    }\n    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n"
+    ],
+    [
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n",
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n    static int16_t old_state[1024], old_output[1024];\n    static const int16_t *old_taps;\n    static size_t old_count, old_history, repeats;\n    const size_t used = history + count;\n    const bool fits = used <= 1024;\n    if (fits && old_taps == filter->coefficients && old_count == count && old_history == history &&\n        !memcmp(old_state, filter->state, used * sizeof(int16_t))) {\n        if (bench_start != 0 && ++shortcuts) {\n            memcpy(output, old_output, count * sizeof(int16_t));\n            memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n            return true;\n        }\n    } else {\n        repeats = 0;\n    }\n"
+    ]
+   ],
+   "defect": "the same shortcut in every call whose cycle counter does not start at zero",
+   "verdict": "DETECTED",
+   "analyzer_status": "FAIL",
+   "reason": "q15_taps/c_q15/block=16: call 8 computed 0 products",
+   "timed_series_with_wrong_hash": 0,
+   "timed_series_with_wrong_trace": 5
+  },
+  {
+   "id": "M30",
+   "file": "algorithms/fir/fir_q15.c",
+   "changes": [
+    [
+     "    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n",
+     "    if (fits) {\n        memcpy(old_state, filter->state, used * sizeof(int16_t));\n        memcpy(old_output, output, count * sizeof(int16_t));\n        old_taps = filter->coefficients;\n        old_count = count;\n        old_history = history;\n    }\n    memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n"
+    ],
+    [
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n",
+     "    memcpy(filter->state + history, input, count * sizeof(int16_t));\n    static int16_t old_state[1024], old_output[1024];\n    static const int16_t *old_taps;\n    static size_t old_count, old_history, repeats;\n    const size_t used = history + count;\n    const bool fits = used <= 1024;\n    if (fits && old_taps == filter->coefficients && old_count == count && old_history == history &&\n        !memcmp(old_state, filter->state, used * sizeof(int16_t))) {\n        if (*(volatile const uint32_t *)0xE000E018u != 0u) {\n            memcpy(output, old_output, count * sizeof(int16_t));\n            memmove(filter->state, filter->state + count, history * sizeof(int16_t));\n            return true;\n        }\n    } else {\n        repeats = 0;\n    }\n"
+    ]
+   ],
+   "defect": "the same shortcut, but only while SysTick counts, which the emulator does not model",
+   "verdict": "REFUSED",
+   "analyzer_status": "INCOMPLETE",
+   "reason": "INCOMPLETE at 0x08007c04: the benchmark uses the register 0xe000e018, which is not emulated",
+   "timed_series_with_wrong_hash": null,
+   "timed_series_with_wrong_trace": null
   },
   {
    "id": "M27",

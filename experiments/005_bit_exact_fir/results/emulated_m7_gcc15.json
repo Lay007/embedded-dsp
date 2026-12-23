@@ -8,9 +8,9 @@
   "protocol": 3,
   "platform": "unicorn-cortex-m7",
   "mode": "checks",
-  "trace": 1,
-  "compiler": "gcc (ELF e0c98d7f69a6)",
-  "elf_sha256": "e0c98d7f69a6c2e08936a38ac38484dcd3608d391ad721b9bffedcdd58ba890d",
+  "trace": 2,
+  "compiler": "gcc (ELF 7817fd4269e4)",
+  "elf_sha256": "7817fd4269e45beb70bc372fb76c9779fcdab2faae607b89f2225b96ab446169",
   "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
  },
  "evidence": {
@@ -83,6 +83,7 @@
   "warm_up_kernel_calls": 272,
   "empty_calls": 8064,
   "counter_reads": 84672,
+  "calls_observed_by_instruction": 168,
   "series": [
    {
     "data": "q15_taps",
@@ -98,13 +99,13 @@
       "products": 0
      },
      {
-      "call": 472,
+      "call": 762,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 992,
+      "call": 984,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -131,13 +132,13 @@
       "products": 496
      },
      {
-      "call": 336,
+      "call": 454,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 653,
+      "call": 576,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
@@ -164,13 +165,13 @@
       "products": 496
      },
      {
-      "call": 382,
+      "call": 266,
       "instructions": 1544,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 627,
+      "call": 980,
       "instructions": 1544,
       "multiplies": 496,
       "products": 496
@@ -197,13 +198,13 @@
       "products": 496
      },
      {
-      "call": 367,
+      "call": 40,
       "instructions": 3040,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 413,
+      "call": 418,
       "instructions": 3040,
       "multiplies": 496,
       "products": 496
@@ -230,13 +231,13 @@
       "products": 496
      },
      {
-      "call": 591,
+      "call": 166,
       "instructions": 2123,
       "multiplies": 256,
       "products": 496
      },
      {
-      "call": 906,
+      "call": 505,
       "instructions": 2123,
       "multiplies": 256,
       "products": 496
@@ -263,13 +264,13 @@
       "products": 512
      },
      {
-      "call": 231,
+      "call": 198,
       "instructions": 1127,
       "multiplies": 256,
       "products": 512
      },
      {
-      "call": 399,
+      "call": 953,
       "instructions": 1127,
       "multiplies": 256,
       "products": 512
@@ -296,13 +297,13 @@
       "products": 0
      },
      {
-      "call": 513,
+      "call": 475,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 753,
+      "call": 790,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -329,13 +330,13 @@
       "products": 992
      },
      {
-      "call": 362,
+      "call": 138,
       "instructions": 6445,
       "multiplies": 992,
       "products": 992
      },
      {
-      "call": 791,
+      "call": 494,
       "instructions": 6445,
       "multiplies": 992,
       "products": 992
@@ -362,13 +363,13 @@
       "products": 992
      },
      {
-      "call": 9,
+      "call": 346,
       "instructions": 2920,
       "multiplies": 992,
       "products": 992
      },
      {
-      "call": 906,
+      "call": 860,
       "instructions": 2920,
       "multiplies": 992,
       "products": 992
@@ -395,13 +396,13 @@
       "products": 992
      },
      {
-      "call": 757,
+      "call": 250,
       "instructions": 5910,
       "multiplies": 992,
       "products": 992
      },
      {
-      "call": 926,
+      "call": 288,
       "instructions": 5910,
       "multiplies": 992,
       "products": 992
@@ -428,13 +429,13 @@
       "products": 992
      },
      {
-      "call": 936,
+      "call": 478,
       "instructions": 4065,
       "multiplies": 512,
       "products": 992
      },
      {
-      "call": 999,
+      "call": 691,
       "instructions": 4065,
       "multiplies": 512,
       "products": 992
@@ -461,13 +462,13 @@
       "products": 1024
      },
      {
-      "call": 642,
+      "call": 242,
       "instructions": 2075,
       "multiplies": 512,
       "products": 1024
      },
      {
-      "call": 848,
+      "call": 810,
       "instructions": 2075,
       "multiplies": 512,
       "products": 1024
@@ -494,13 +495,13 @@
       "products": 0
      },
      {
-      "call": 659,
+      "call": 25,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 696,
+      "call": 313,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -527,13 +528,13 @@
       "products": 1984
      },
      {
-      "call": 332,
+      "call": 386,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 617,
+      "call": 760,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
@@ -560,13 +561,13 @@
       "products": 1984
      },
      {
-      "call": 425,
+      "call": 521,
       "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 687,
+      "call": 524,
       "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
@@ -593,13 +594,13 @@
       "products": 1984
      },
      {
-      "call": 181,
+      "call": 632,
       "instructions": 11681,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 538,
+      "call": 1006,
       "instructions": 11681,
       "multiplies": 1984,
       "products": 1984
@@ -626,13 +627,13 @@
       "products": 1984
      },
      {
-      "call": 135,
+      "call": 260,
       "instructions": 7990,
       "multiplies": 1024,
       "products": 1984
      },
      {
-      "call": 824,
+      "call": 271,
       "instructions": 7990,
       "multiplies": 1024,
       "products": 1984
@@ -659,13 +660,13 @@
       "products": 2048
      },
      {
-      "call": 857,
+      "call": 980,
       "instructions": 3971,
       "multiplies": 1024,
       "products": 2048
      },
      {
-      "call": 868,
+      "call": 1002,
       "instructions": 3971,
       "multiplies": 1024,
       "products": 2048
@@ -692,13 +693,13 @@
       "products": 0
      },
      {
-      "call": 383,
+      "call": 236,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 850,
+      "call": 694,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -725,13 +726,13 @@
       "products": 3968
      },
      {
-      "call": 263,
+      "call": 541,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 639,
+      "call": 792,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
@@ -758,13 +759,13 @@
       "products": 3968
      },
      {
-      "call": 803,
+      "call": 90,
       "instructions": 11176,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 892,
+      "call": 638,
       "instructions": 11176,
       "multiplies": 3968,
       "products": 3968
@@ -791,13 +792,13 @@
       "products": 3968
      },
      {
-      "call": 52,
+      "call": 113,
       "instructions": 23118,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 149,
+      "call": 910,
       "instructions": 23118,
       "multiplies": 3968,
       "products": 3968
@@ -824,13 +825,13 @@
       "products": 3968
      },
      {
-      "call": 78,
+      "call": 386,
       "instructions": 15693,
       "multiplies": 2048,
       "products": 3968
      },
      {
-      "call": 130,
+      "call": 548,
       "instructions": 15693,
       "multiplies": 2048,
       "products": 3968
@@ -857,13 +858,13 @@
       "products": 4096
      },
      {
-      "call": 281,
+      "call": 147,
       "instructions": 7763,
       "multiplies": 2048,
       "products": 4096
      },
      {
-      "call": 303,
+      "call": 748,
       "instructions": 7763,
       "multiplies": 2048,
       "products": 4096
@@ -890,13 +891,13 @@
       "products": 0
      },
      {
-      "call": 338,
+      "call": 32,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 408,
+      "call": 82,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -923,13 +924,13 @@
       "products": 7936
      },
      {
-      "call": 133,
+      "call": 225,
       "instructions": 50153,
       "multiplies": 7936,
       "products": 7936
      },
      {
-      "call": 923,
+      "call": 863,
       "instructions": 50153,
       "multiplies": 7936,
       "products": 7936
@@ -956,13 +957,13 @@
       "products": 7936
      },
      {
-      "call": 162,
+      "call": 205,
       "instructions": 22184,
       "multiplies": 7936,
       "products": 7936
      },
      {
-      "call": 480,
+      "call": 235,
       "instructions": 22184,
       "multiplies": 7936,
       "products": 7936
@@ -989,13 +990,13 @@
       "products": 7936
      },
      {
-      "call": 65,
+      "call": 141,
       "instructions": 46157,
       "multiplies": 7936,
       "products": 7936
      },
      {
-      "call": 227,
+      "call": 725,
       "instructions": 46157,
       "multiplies": 7936,
       "products": 7936
@@ -1022,13 +1023,13 @@
       "products": 7936
      },
      {
-      "call": 13,
+      "call": 208,
       "instructions": 31330,
       "multiplies": 4096,
       "products": 7936
      },
      {
-      "call": 579,
+      "call": 535,
       "instructions": 31330,
       "multiplies": 4096,
       "products": 7936
@@ -1055,13 +1056,13 @@
       "products": 8192
      },
      {
-      "call": 101,
+      "call": 229,
       "instructions": 15347,
       "multiplies": 4096,
       "products": 8192
      },
      {
-      "call": 284,
+      "call": 310,
       "instructions": 15347,
       "multiplies": 4096,
       "products": 8192
@@ -1088,13 +1089,13 @@
       "products": 0
      },
      {
-      "call": 126,
+      "call": 91,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 148,
+      "call": 243,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -1121,13 +1122,13 @@
       "products": 496
      },
      {
-      "call": 467,
+      "call": 728,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 513,
+      "call": 897,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
@@ -1154,13 +1155,13 @@
       "products": 496
      },
      {
-      "call": 396,
+      "call": 593,
       "instructions": 1544,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 595,
+      "call": 649,
       "instructions": 1544,
       "multiplies": 496,
       "products": 496
@@ -1187,13 +1188,13 @@
       "products": 496
      },
      {
-      "call": 31,
+      "call": 87,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 398,
+      "call": 706,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
@@ -1220,13 +1221,13 @@
       "products": 0
      },
      {
-      "call": 304,
+      "call": 540,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 964,
+      "call": 660,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -1253,13 +1254,13 @@
       "products": 1984
      },
      {
-      "call": 759,
+      "call": 283,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 1003,
+      "call": 732,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
@@ -1286,13 +1287,13 @@
       "products": 1984
      },
      {
-      "call": 925,
+      "call": 469,
       "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 996,
+      "call": 869,
       "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
@@ -1319,13 +1320,13 @@
       "products": 1984
      },
      {
-      "call": 52,
+      "call": 720,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 383,
+      "call": 765,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
@@ -1352,13 +1353,13 @@
       "products": 0
      },
      {
-      "call": 899,
+      "call": 217,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 921,
+      "call": 852,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -1385,13 +1386,13 @@
       "products": 3968
      },
      {
-      "call": 311,
+      "call": 92,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 556,
+      "call": 858,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
@@ -1418,13 +1419,13 @@
       "products": 3968
      },
      {
-      "call": 269,
+      "call": 35,
       "instructions": 11176,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 674,
+      "call": 836,
       "instructions": 11176,
       "multiplies": 3968,
       "products": 3968
@@ -1451,13 +1452,13 @@
       "products": 3968
      },
      {
-      "call": 241,
+      "call": 330,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 392,
+      "call": 862,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
@@ -1473,6 +1474,6 @@
   ]
  },
  "source": "input",
- "raw_sha256": "4db6b55891e6a3b3b645f64a1afca5f379ba2687830546f986676d8138ff3f1e",
+ "raw_sha256": "718e311047d1634138b64951a331fd08dbb505b1e330bbe76028338ef97b51b8",
  "complete_frames": 1
 }

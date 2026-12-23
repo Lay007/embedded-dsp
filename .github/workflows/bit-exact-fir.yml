@@ -98,12 +98,12 @@ jobs:
           cmake -S "$EXP" -B "$EXP/build/emulation" -G Ninja -DEXP005_TARGET=ON -DEXP005_EMULATION=ON
           cmake --build "$EXP/build/emulation"
           python "$EXP/scripts/emulate_m7.py" "$EXP/build/emulation/exp005_fir.elf" "$EXP/build/emulation/raw.ndjson"
-          python "$EXP/scripts/analyze.py" --input "$EXP/build/emulation/raw.ndjson" --output "$EXP/build/emulation/checks"
+          python "$EXP/scripts/analyze.py" --input "$EXP/build/emulation/raw.ndjson" --image "$EXP/build/emulation/exp005_fir.elf" --output "$EXP/build/emulation/checks"
       - name: Trace the benchmark of the unmodified 216 MHz board image
         run: |
           out="$EXP/build/target-216"
           python "$EXP/scripts/emulate_m7.py" "$out/exp005_fir.elf" "$out/raw.ndjson" --benchmark-only
-          python "$EXP/scripts/analyze.py" --input "$out/raw.ndjson" --benchmark-only --output "$out/trace"
+          python "$EXP/scripts/analyze.py" --input "$out/raw.ndjson" --image "$out/exp005_fir.elf" --benchmark-only --output "$out/trace"
       - name: Check that firmware which does not run the declared kernels is rejected
         run: |
           deps="$PWD/$EXP/build/emulation/_deps"

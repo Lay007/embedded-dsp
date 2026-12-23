@@ -8,9 +8,9 @@
   "protocol": 3,
   "platform": "unicorn-cortex-m7",
   "mode": "benchmark",
-  "trace": 1,
-  "compiler": "gcc (ELF 43ddbc60da2f)",
-  "elf_sha256": "43ddbc60da2f0ffa16901ec9b7268ed9e97bea0401c4feaacd0b6253ffc5b6bc",
+  "trace": 2,
+  "compiler": "gcc (ELF e82f0a81b841)",
+  "elf_sha256": "e82f0a81b84173a2c6c6f8070256eb89353f0e25d215ff667bdf77741791231a",
   "fixture_sha256": "503b31701c674e30156242880bcc2207c5e81fed0aba0b03492f63fd512d5f2a"
  },
  "evidence": {
@@ -48,6 +48,7 @@
   "warm_up_kernel_calls": 272,
   "empty_calls": 8064,
   "counter_reads": 84672,
+  "calls_observed_by_instruction": 168,
   "series": [
    {
     "data": "q15_taps",
@@ -63,13 +64,13 @@
       "products": 0
      },
      {
-      "call": 193,
+      "call": 747,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 900,
+      "call": 993,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -96,13 +97,13 @@
       "products": 496
      },
      {
-      "call": 93,
+      "call": 494,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 879,
+      "call": 770,
       "instructions": 3323,
       "multiplies": 496,
       "products": 496
@@ -129,13 +130,13 @@
       "products": 496
      },
      {
-      "call": 86,
+      "call": 454,
       "instructions": 1544,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 849,
+      "call": 847,
       "instructions": 1544,
       "multiplies": 496,
       "products": 496
@@ -162,13 +163,13 @@
       "products": 496
      },
      {
-      "call": 738,
+      "call": 101,
       "instructions": 3040,
       "multiplies": 496,
       "products": 496
      },
      {
-      "call": 889,
+      "call": 485,
       "instructions": 3040,
       "multiplies": 496,
       "products": 496
@@ -195,13 +196,13 @@
       "products": 496
      },
      {
-      "call": 402,
+      "call": 443,
       "instructions": 2123,
       "multiplies": 256,
       "products": 496
      },
      {
-      "call": 737,
+      "call": 606,
       "instructions": 2123,
       "multiplies": 256,
       "products": 496
@@ -228,13 +229,13 @@
       "products": 512
      },
      {
-      "call": 169,
+      "call": 599,
       "instructions": 1127,
       "multiplies": 256,
       "products": 512
      },
      {
-      "call": 1003,
+      "call": 859,
       "instructions": 1127,
       "multiplies": 256,
       "products": 512
@@ -261,13 +262,13 @@
       "products": 0
      },
      {
-      "call": 632,
+      "call": 347,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 756,
+      "call": 403,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -294,13 +295,13 @@
       "products": 992
      },
      {
-      "call": 485,
+      "call": 76,
       "instructions": 6445,
       "multiplies": 992,
       "products": 992
      },
      {
-      "call": 791,
+      "call": 682,
       "instructions": 6445,
       "multiplies": 992,
       "products": 992
@@ -327,13 +328,13 @@
       "products": 992
      },
      {
-      "call": 272,
+      "call": 77,
       "instructions": 2920,
       "multiplies": 992,
       "products": 992
      },
      {
-      "call": 736,
+      "call": 249,
       "instructions": 2920,
       "multiplies": 992,
       "products": 992
@@ -360,13 +361,13 @@
       "products": 992
      },
      {
-      "call": 736,
+      "call": 665,
       "instructions": 5910,
       "multiplies": 992,
       "products": 992
      },
      {
-      "call": 741,
+      "call": 1004,
       "instructions": 5910,
       "multiplies": 992,
       "products": 992
@@ -393,13 +394,13 @@
       "products": 992
      },
      {
-      "call": 201,
+      "call": 210,
       "instructions": 4065,
       "multiplies": 512,
       "products": 992
      },
      {
-      "call": 366,
+      "call": 373,
       "instructions": 4065,
       "multiplies": 512,
       "products": 992
@@ -426,13 +427,13 @@
       "products": 1024
      },
      {
-      "call": 179,
+      "call": 342,
       "instructions": 2075,
       "multiplies": 512,
       "products": 1024
      },
      {
-      "call": 380,
+      "call": 502,
       "instructions": 2075,
       "multiplies": 512,
       "products": 1024
@@ -459,13 +460,13 @@
       "products": 0
      },
      {
-      "call": 69,
+      "call": 944,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 577,
+      "call": 982,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -488,776 +489,776 @@
      {
       "call": 8,
       "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 59,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 390,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 1007,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "cmsis_f32",
+    "block": 64,
+    "kernel": "arm_fir_f32",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 5672,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 52,
+      "instructions": 5672,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 695,
+      "instructions": 5672,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 1007,
+      "instructions": 5672,
+      "multiplies": 1984,
+      "products": 1984
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "c_q15",
+    "block": 64,
+    "kernel": "fir_q15_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 11681,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 803,
+      "instructions": 11681,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 963,
+      "instructions": 11681,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 1007,
+      "instructions": 11681,
+      "multiplies": 1984,
+      "products": 1984
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "dual_q15",
+    "block": 64,
+    "kernel": "fir_q15_process_dual",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 7990,
+      "multiplies": 1024,
+      "products": 1984
+     },
+     {
+      "call": 258,
+      "instructions": 7990,
+      "multiplies": 1024,
+      "products": 1984
+     },
+     {
+      "call": 360,
+      "instructions": 7990,
+      "multiplies": 1024,
+      "products": 1984
+     },
+     {
+      "call": 1007,
+      "instructions": 7990,
+      "multiplies": 1024,
+      "products": 1984
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "cmsis_q15",
+    "block": 64,
+    "kernel": "arm_fir_q15",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 3971,
+      "multiplies": 1024,
+      "products": 2048
+     },
+     {
+      "call": 705,
+      "instructions": 3971,
+      "multiplies": 1024,
+      "products": 2048
+     },
+     {
+      "call": 981,
+      "instructions": 3971,
+      "multiplies": 1024,
+      "products": 2048
+     },
+     {
+      "call": 1007,
+      "instructions": 3971,
+      "multiplies": 1024,
+      "products": 2048
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "empty",
+    "block": 128,
+    "kernel": "empty_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 853,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 868,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 1007,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "c_f32",
+    "block": 128,
+    "kernel": "fir_f32_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 25177,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 265,
+      "instructions": 25177,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 388,
+      "instructions": 25177,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 1007,
+      "instructions": 25177,
+      "multiplies": 3968,
+      "products": 3968
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "cmsis_f32",
+    "block": 128,
+    "kernel": "arm_fir_f32",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 11176,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 540,
+      "instructions": 11176,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 583,
+      "instructions": 11176,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 1007,
+      "instructions": 11176,
+      "multiplies": 3968,
+      "products": 3968
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "c_q15",
+    "block": 128,
+    "kernel": "fir_q15_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 23118,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 29,
+      "instructions": 23118,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 808,
+      "instructions": 23118,
+      "multiplies": 3968,
+      "products": 3968
+     },
+     {
+      "call": 1007,
+      "instructions": 23118,
+      "multiplies": 3968,
+      "products": 3968
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "dual_q15",
+    "block": 128,
+    "kernel": "fir_q15_process_dual",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 15693,
+      "multiplies": 2048,
+      "products": 3968
+     },
+     {
+      "call": 602,
+      "instructions": 15693,
+      "multiplies": 2048,
+      "products": 3968
+     },
+     {
+      "call": 729,
+      "instructions": 15693,
+      "multiplies": 2048,
+      "products": 3968
+     },
+     {
+      "call": 1007,
+      "instructions": 15693,
+      "multiplies": 2048,
+      "products": 3968
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "cmsis_q15",
+    "block": 128,
+    "kernel": "arm_fir_q15",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 7763,
+      "multiplies": 2048,
+      "products": 4096
+     },
+     {
+      "call": 209,
+      "instructions": 7763,
+      "multiplies": 2048,
+      "products": 4096
+     },
+     {
+      "call": 686,
+      "instructions": 7763,
+      "multiplies": 2048,
+      "products": 4096
+     },
+     {
+      "call": 1007,
+      "instructions": 7763,
+      "multiplies": 2048,
+      "products": 4096
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "empty",
+    "block": 256,
+    "kernel": "empty_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 169,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 947,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 1007,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "c_f32",
+    "block": 256,
+    "kernel": "fir_f32_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 50153,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 269,
+      "instructions": 50153,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 952,
+      "instructions": 50153,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 1007,
+      "instructions": 50153,
+      "multiplies": 7936,
+      "products": 7936
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "cmsis_f32",
+    "block": 256,
+    "kernel": "arm_fir_f32",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 22184,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 241,
+      "instructions": 22184,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 509,
+      "instructions": 22184,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 1007,
+      "instructions": 22184,
+      "multiplies": 7936,
+      "products": 7936
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "c_q15",
+    "block": 256,
+    "kernel": "fir_q15_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 46157,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 97,
+      "instructions": 46157,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 826,
+      "instructions": 46157,
+      "multiplies": 7936,
+      "products": 7936
+     },
+     {
+      "call": 1007,
+      "instructions": 46157,
+      "multiplies": 7936,
+      "products": 7936
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "dual_q15",
+    "block": 256,
+    "kernel": "fir_q15_process_dual",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 31330,
+      "multiplies": 4096,
+      "products": 7936
+     },
+     {
+      "call": 555,
+      "instructions": 31330,
+      "multiplies": 4096,
+      "products": 7936
+     },
+     {
+      "call": 828,
+      "instructions": 31330,
+      "multiplies": 4096,
+      "products": 7936
+     },
+     {
+      "call": 1007,
+      "instructions": 31330,
+      "multiplies": 4096,
+      "products": 7936
+     }
+    ]
+   },
+   {
+    "data": "q15_taps",
+    "implementation": "cmsis_q15",
+    "block": 256,
+    "kernel": "arm_fir_q15",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 15347,
+      "multiplies": 4096,
+      "products": 8192
+     },
+     {
+      "call": 573,
+      "instructions": 15347,
+      "multiplies": 4096,
+      "products": 8192
+     },
+     {
+      "call": 658,
+      "instructions": 15347,
+      "multiplies": 4096,
+      "products": 8192
+     },
+     {
+      "call": 1007,
+      "instructions": 15347,
+      "multiplies": 4096,
+      "products": 8192
+     }
+    ]
+   },
+   {
+    "data": "exp001",
+    "implementation": "empty",
+    "block": 16,
+    "kernel": "empty_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 463,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 926,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 1007,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     }
+    ]
+   },
+   {
+    "data": "exp001",
+    "implementation": "c_f32",
+    "block": 16,
+    "kernel": "fir_f32_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 185,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 251,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 1007,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     }
+    ]
+   },
+   {
+    "data": "exp001",
+    "implementation": "cmsis_f32",
+    "block": 16,
+    "kernel": "arm_fir_f32",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 1544,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 374,
+      "instructions": 1544,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 828,
+      "instructions": 1544,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 1007,
+      "instructions": 1544,
+      "multiplies": 496,
+      "products": 496
+     }
+    ]
+   },
+   {
+    "data": "exp001_ram",
+    "implementation": "c_f32",
+    "block": 16,
+    "kernel": "fir_f32_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 15,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 767,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     },
+     {
+      "call": 1007,
+      "instructions": 3323,
+      "multiplies": 496,
+      "products": 496
+     }
+    ]
+   },
+   {
+    "data": "exp001",
+    "implementation": "empty",
+    "block": 64,
+    "kernel": "empty_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 286,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 612,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     },
+     {
+      "call": 1007,
+      "instructions": 13,
+      "multiplies": 0,
+      "products": 0
+     }
+    ]
+   },
+   {
+    "data": "exp001",
+    "implementation": "c_f32",
+    "block": 64,
+    "kernel": "fir_f32_process",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 253,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 374,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     },
+     {
+      "call": 1007,
+      "instructions": 12689,
+      "multiplies": 1984,
+      "products": 1984
+     }
+    ]
+   },
+   {
+    "data": "exp001",
+    "implementation": "cmsis_f32",
+    "block": 64,
+    "kernel": "arm_fir_f32",
+    "calls": 1008,
+    "sampled_calls": [
+     {
+      "call": 8,
+      "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
      },
      {
       "call": 63,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 353,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 1007,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "cmsis_f32",
-    "block": 64,
-    "kernel": "arm_fir_f32",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
       "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 260,
-      "instructions": 5672,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 535,
-      "instructions": 5672,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 1007,
-      "instructions": 5672,
-      "multiplies": 1984,
-      "products": 1984
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "c_q15",
-    "block": 64,
-    "kernel": "fir_q15_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 11681,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 687,
-      "instructions": 11681,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 954,
-      "instructions": 11681,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 1007,
-      "instructions": 11681,
-      "multiplies": 1984,
-      "products": 1984
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "dual_q15",
-    "block": 64,
-    "kernel": "fir_q15_process_dual",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 7990,
-      "multiplies": 1024,
-      "products": 1984
-     },
-     {
-      "call": 169,
-      "instructions": 7990,
-      "multiplies": 1024,
-      "products": 1984
-     },
-     {
-      "call": 860,
-      "instructions": 7990,
-      "multiplies": 1024,
-      "products": 1984
-     },
-     {
-      "call": 1007,
-      "instructions": 7990,
-      "multiplies": 1024,
-      "products": 1984
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "cmsis_q15",
-    "block": 64,
-    "kernel": "arm_fir_q15",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 3971,
-      "multiplies": 1024,
-      "products": 2048
-     },
-     {
-      "call": 592,
-      "instructions": 3971,
-      "multiplies": 1024,
-      "products": 2048
-     },
-     {
-      "call": 641,
-      "instructions": 3971,
-      "multiplies": 1024,
-      "products": 2048
-     },
-     {
-      "call": 1007,
-      "instructions": 3971,
-      "multiplies": 1024,
-      "products": 2048
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "empty",
-    "block": 128,
-    "kernel": "empty_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 366,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 724,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 1007,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "c_f32",
-    "block": 128,
-    "kernel": "fir_f32_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 25177,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 202,
-      "instructions": 25177,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 844,
-      "instructions": 25177,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 1007,
-      "instructions": 25177,
-      "multiplies": 3968,
-      "products": 3968
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "cmsis_f32",
-    "block": 128,
-    "kernel": "arm_fir_f32",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 11176,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 188,
-      "instructions": 11176,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 587,
-      "instructions": 11176,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 1007,
-      "instructions": 11176,
-      "multiplies": 3968,
-      "products": 3968
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "c_q15",
-    "block": 128,
-    "kernel": "fir_q15_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 23118,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 170,
-      "instructions": 23118,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 979,
-      "instructions": 23118,
-      "multiplies": 3968,
-      "products": 3968
-     },
-     {
-      "call": 1007,
-      "instructions": 23118,
-      "multiplies": 3968,
-      "products": 3968
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "dual_q15",
-    "block": 128,
-    "kernel": "fir_q15_process_dual",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 15693,
-      "multiplies": 2048,
-      "products": 3968
-     },
-     {
-      "call": 175,
-      "instructions": 15693,
-      "multiplies": 2048,
-      "products": 3968
-     },
-     {
-      "call": 309,
-      "instructions": 15693,
-      "multiplies": 2048,
-      "products": 3968
-     },
-     {
-      "call": 1007,
-      "instructions": 15693,
-      "multiplies": 2048,
-      "products": 3968
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "cmsis_q15",
-    "block": 128,
-    "kernel": "arm_fir_q15",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 7763,
-      "multiplies": 2048,
-      "products": 4096
-     },
-     {
-      "call": 918,
-      "instructions": 7763,
-      "multiplies": 2048,
-      "products": 4096
-     },
-     {
-      "call": 971,
-      "instructions": 7763,
-      "multiplies": 2048,
-      "products": 4096
-     },
-     {
-      "call": 1007,
-      "instructions": 7763,
-      "multiplies": 2048,
-      "products": 4096
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "empty",
-    "block": 256,
-    "kernel": "empty_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 30,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 478,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 1007,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "c_f32",
-    "block": 256,
-    "kernel": "fir_f32_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 50153,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 15,
-      "instructions": 50153,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 191,
-      "instructions": 50153,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 1007,
-      "instructions": 50153,
-      "multiplies": 7936,
-      "products": 7936
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "cmsis_f32",
-    "block": 256,
-    "kernel": "arm_fir_f32",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 22184,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 28,
-      "instructions": 22184,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 121,
-      "instructions": 22184,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 1007,
-      "instructions": 22184,
-      "multiplies": 7936,
-      "products": 7936
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "c_q15",
-    "block": 256,
-    "kernel": "fir_q15_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 46157,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 852,
-      "instructions": 46157,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 970,
-      "instructions": 46157,
-      "multiplies": 7936,
-      "products": 7936
-     },
-     {
-      "call": 1007,
-      "instructions": 46157,
-      "multiplies": 7936,
-      "products": 7936
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "dual_q15",
-    "block": 256,
-    "kernel": "fir_q15_process_dual",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 31330,
-      "multiplies": 4096,
-      "products": 7936
-     },
-     {
-      "call": 167,
-      "instructions": 31330,
-      "multiplies": 4096,
-      "products": 7936
-     },
-     {
-      "call": 479,
-      "instructions": 31330,
-      "multiplies": 4096,
-      "products": 7936
-     },
-     {
-      "call": 1007,
-      "instructions": 31330,
-      "multiplies": 4096,
-      "products": 7936
-     }
-    ]
-   },
-   {
-    "data": "q15_taps",
-    "implementation": "cmsis_q15",
-    "block": 256,
-    "kernel": "arm_fir_q15",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 15347,
-      "multiplies": 4096,
-      "products": 8192
-     },
-     {
-      "call": 646,
-      "instructions": 15347,
-      "multiplies": 4096,
-      "products": 8192
-     },
-     {
-      "call": 837,
-      "instructions": 15347,
-      "multiplies": 4096,
-      "products": 8192
-     },
-     {
-      "call": 1007,
-      "instructions": 15347,
-      "multiplies": 4096,
-      "products": 8192
-     }
-    ]
-   },
-   {
-    "data": "exp001",
-    "implementation": "empty",
-    "block": 16,
-    "kernel": "empty_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 120,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 911,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 1007,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     }
-    ]
-   },
-   {
-    "data": "exp001",
-    "implementation": "c_f32",
-    "block": 16,
-    "kernel": "fir_f32_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 773,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 779,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 1007,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     }
-    ]
-   },
-   {
-    "data": "exp001",
-    "implementation": "cmsis_f32",
-    "block": 16,
-    "kernel": "arm_fir_f32",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 1544,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 88,
-      "instructions": 1544,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 981,
-      "instructions": 1544,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 1007,
-      "instructions": 1544,
-      "multiplies": 496,
-      "products": 496
-     }
-    ]
-   },
-   {
-    "data": "exp001_ram",
-    "implementation": "c_f32",
-    "block": 16,
-    "kernel": "fir_f32_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 76,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 206,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     },
-     {
-      "call": 1007,
-      "instructions": 3323,
-      "multiplies": 496,
-      "products": 496
-     }
-    ]
-   },
-   {
-    "data": "exp001",
-    "implementation": "empty",
-    "block": 64,
-    "kernel": "empty_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 150,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 498,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     },
-     {
-      "call": 1007,
-      "instructions": 13,
-      "multiplies": 0,
-      "products": 0
-     }
-    ]
-   },
-   {
-    "data": "exp001",
-    "implementation": "c_f32",
-    "block": 64,
-    "kernel": "fir_f32_process",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 692,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 782,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 1007,
-      "instructions": 12689,
-      "multiplies": 1984,
-      "products": 1984
-     }
-    ]
-   },
-   {
-    "data": "exp001",
-    "implementation": "cmsis_f32",
-    "block": 64,
-    "kernel": "arm_fir_f32",
-    "calls": 1008,
-    "sampled_calls": [
-     {
-      "call": 8,
-      "instructions": 5672,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 716,
-      "instructions": 5672,
-      "multiplies": 1984,
-      "products": 1984
-     },
-     {
-      "call": 880,
+      "call": 149,
       "instructions": 5672,
       "multiplies": 1984,
       "products": 1984
@@ -1284,13 +1285,13 @@
       "products": 1984
      },
      {
-      "call": 98,
+      "call": 333,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
      },
      {
-      "call": 1002,
+      "call": 831,
       "instructions": 12689,
       "multiplies": 1984,
       "products": 1984
@@ -1317,13 +1318,13 @@
       "products": 0
      },
      {
-      "call": 33,
+      "call": 508,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
      },
      {
-      "call": 43,
+      "call": 783,
       "instructions": 13,
       "multiplies": 0,
       "products": 0
@@ -1350,13 +1351,13 @@
       "products": 3968
      },
      {
-      "call": 99,
+      "call": 281,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 801,
+      "call": 764,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
@@ -1383,13 +1384,13 @@
       "products": 3968
      },
      {
-      "call": 625,
+      "call": 292,
       "instructions": 11176,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 729,
+      "call": 986,
       "instructions": 11176,
       "multiplies": 3968,
       "products": 3968
@@ -1416,13 +1417,13 @@
       "products": 3968
      },
      {
-      "call": 240,
+      "call": 177,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
      },
      {
-      "call": 936,
+      "call": 543,
       "instructions": 25177,
       "multiplies": 3968,
       "products": 3968
@@ -1438,6 +1439,6 @@
   ]
  },
  "source": "input",
- "raw_sha256": "a4098bbab20e90185fe4bfe48da57b36b56017ece6c9026a9f93688e1afcc1b2",
+ "raw_sha256": "b229aa4ed08a8572b78dc07d3d3986edcd0e1bdd546f23263a62ddc6b1b3f1eb",
  "complete_frames": 1
 }
