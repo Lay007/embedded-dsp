@@ -2,7 +2,7 @@
 
 [Русский](status_RU.md) · [Guide](README.md) · [Plan](plan.md) · [Report](report.md) · [Board plan](hardware_plan.md)
 
-Updated 2026-12-22. The state is recorded here so that work can resume without other notes. PASS means executed with a passing result; NOT RUN means prepared but not executed. Building, simulation, emulation, routing and hardware are separate states.
+Updated 2026-12-23. The state is recorded here so that work can resume without other notes. PASS means executed with a passing result; NOT RUN means prepared but not executed. Building, simulation, emulation, routing and hardware are separate states.
 
 ## Phases
 
@@ -12,8 +12,8 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 1. Numeric contract | PASS | [numeric_contract.md](numeric_contract.md) |
 | 2. Shared vectors | PASS | Generator check, independent recomputation, two locked snapshots |
 | 3. C kernels on a PC | PASS | `results/host_*.json`, `results/negative_control.json` |
-| 3. Mutation tests | PASS | C and tooling 34/34 `results/mutation.json`; C++ 5/5 in cpp-dsp-showcase; RTL 10/10 in zynq-sdr-course |
-| 3. Broken benchmark images | PASS | 32 of 33 detected or refused in the emulator, 1 only by chance: `results/firmware_mutation.json` |
+| 3. Mutation tests | PASS | C and tooling 40/40 `results/mutation.json`; C++ 5/5 in cpp-dsp-showcase; RTL 10/10 in zynq-sdr-course |
+| 3. Broken benchmark images | PASS | 34 of 35 detected or refused in the emulator, 1 only by chance: `results/firmware_mutation.json` |
 | 3. C++ kernels on a PC | PASS | cpp-dsp-showcase CTest: 18 tests each with MSVC, GCC, GCC with AVX2 and GCC with sanitizers |
 | 4. RTL simulation | PASS | zynq-sdr-course `reports/fpga/fir-q15-stream-simulation.json` |
 | 4. Randomized RTL scoreboard | PASS | Icarus, Verilator, XSim: `reports/fpga/fir-q15-stream-random*.json` |
@@ -21,7 +21,7 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 | 4. Out-of-context routing | PASS for 15 of 18 variants | The parallel schedule misses 10 ns setup at 4, 31 and 127 taps; hold is not closed |
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, including the outputs and an execution trace of all 42 timed series; the unmodified 216 MHz board image is traced as well |
-| 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`; the real programmer, port and board are not covered |
+| 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`, several simulated boards; the real programmer, port and board are not covered |
 | 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready; needs Flash approval; the board belongs to Experiment 004 |
 | 6. CI on GitHub, embedded-dsp | PASS | [Run 51110211694](https://github.com/Lay007/embedded-dsp/actions/runs/51110211694) on `2417b2d`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors |
 | 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |
@@ -32,7 +32,7 @@ Updated 2026-12-22. The state is recorded here so that work can resume without o
 
 ## Review corrections
 
-The external review of `2cbc923` returned FIX, and so did the second one, of `ea08409`, and the third one, of `e2ee206`. Details are in the [report](report.md#independent-review).
+The external review of `2cbc923` returned FIX, and so did the second one, of `ea08409`, the third one, of `e2ee206`, and the fourth one, of `7e9a10d`. Details are in the [report](report.md#independent-review).
 
 | Finding | State | Regression test |
 | --- | --- | --- |
@@ -49,13 +49,19 @@ The external review of `2cbc923` returned FIX, and so did the second one, of `ea
 | D11 PASS without running the filter | fixed in the emulator; on a board only duration limits | `TraceTest`, M13 to M28 in `scripts/firmware_mutation.py` |
 | D12 impossible values and durations | fixed | `test_every_field_is_checked`, `test_numbers_and_fields_that_json_would_accept`, `DurationTest` |
 | D13 "same instructions in the timed interval" | statement corrected | `results/image_comparison.json` |
+| D14 replayed calls took another path than the original ones | fixed, observed in the original run | `TraceTest`, M29 and M30 in `scripts/firmware_mutation.py` |
+| D15 board procedure not bound to one device | fixed in the script; two limits in the [board plan](hardware_plan.md#procedure) | `scripts/test_board_session.py` with two simulated boards |
+| D16 calendar change created independent runs | fixed, only board data prove a start | `SessionTest` |
+| D17 list of sampled calls not checked | fixed, derived by the analyzer | `TraceTest` |
+| D18 error messages with other spacing missed | fixed, with a time limit | `scripts/test_board_session.py` |
+| M27, shortcut in a call outside the sample | KNOWN LIMITATION | found in about 1 of 100 images |
 | Own finding: the `check` step accepted an image of an earlier commit | fixed, it builds first | `test_the_image_is_built_from_the_checked_commit` |
 | Own findings on the CI runner: hashing failed with two PowerShell versions installed; two Flash dumps in one second had one name | fixed | `scripts/test_board_session.py`, run in PowerShell 5.1 and 7 |
 | Random RTL test never filled a long history | fixed | directed phase and mutant SV11 in zynq-sdr-course |
 | "Less than 0.4 dB from 10 bits" | corrected | full grid in `results/rounding_study.json` |
 | Other analyzer gaps, stale RTL report, tap placement | fixed | `EvidenceTest`, `tests/test_fir_q15_report.py` in zynq-sdr-course, `exp001` series |
 
-Each of D1 to D12 is also a mutant in `scripts/mutation_test.py`. The production RTL and all production kernels are unchanged, so routing was not repeated.
+Each of D1 to D12, D16 and D17 is also a mutant in `scripts/mutation_test.py`. The production RTL and all production kernels are unchanged, so routing was not repeated.
 
 ## Resume
 

@@ -65,15 +65,24 @@ Three files are not three runs. Each capture is registered by `scripts/session.p
 | File | Content |
 | --- | --- |
 | `raw.ndjson` | every received byte |
-| `session.json` | random capture id, times of the PC, arrival time and size of the frame, hash of the image and of the Flash read back after programming, stated operator action |
+| `session.json` | random capture id, series and number of the capture, times of the PC from the monotonic clock and the calendar, arrival time and size of the frame, hash of the image and of the Flash read back after programming, stated operator action |
 | `summary.json` | verdict; accepted only if a new analysis of the raw log gives the same content |
 
-| Checked from data | Method |
+Only data that the board sends can prove that it started again. Clocks of the PC never do:
+
+| Level | Statement | Method |
+| --- | --- | --- |
+| verified | The board started again between two captures | The frame counter did not advance, or `reset_flags` differ. The firmware reads and clears these flags once after each start |
+| verified | Power cycle | Flag `PORRSTF` in `reset_flags` of the capture after it, and a proven start. Without the flag the capture does not count as a power cycle |
+| inferred | A reset is likely, or the board probably ran on | Frames counted by the board against the monotonic clock. This never adds an independent run |
+| stated by the operator | Which action was performed | Reported as a statement |
+
+Captures without a proven start in between count as one run. If the board sent frame 0 before a reset and frame 5 after it, nothing distinguishes this from a board that ran on; reset it again and start the capture at once. `capture` prints the relation to the previous capture immediately. A counter that is higher than the elapsed time allows is a contradiction and blocks the verdict. If the calendar and the monotonic clock disagree, for example after a time correction, the times support no conclusion at all; proofs from the board stay valid.
+
+| Also checked | Method |
 | --- | --- |
-| Reset between two runs | The frame counter restarted. Without a reset it would follow the clock of the PC |
-| Power cycle | Flag `PORRSTF` in `reset_flags`. All 20 Experiment 003 records of this board contain it. If it is missing, the run is accepted but the report must say so |
 | Image | Flash read back holds every byte of the ELF; for Experiment 001 also all outputs, registers and the compiler name equal the record |
-| Same capture given twice, or copied | Same id, or overlapping times |
+| Same capture given twice, or copied | Same id, the same number in the series, or overlapping times |
 | Frame sent by a real line | It cannot arrive faster than 115,200 baud allow |
 
 Equal frames are **not** a reason for refusal. SysTick and UART start from the same clock after the PLL has locked, so the first frame after a reset may repeat byte for byte. Which button was pressed, that the supply was really off, and that nobody edited the files remain statements of the operator. A deliberate forgery is not detected.
@@ -128,9 +137,11 @@ The ELF contains debug paths, so its hash depends on the build directory. Record
 
 ## Procedure
 
-`scripts/board_session.ps1` performs one step per call from the repository root in PowerShell. PowerShell does not stop when an external program fails, so the script checks the exit code, the programmer output, the files and their hashes after every command. It stops at the first problem and a step that did not finish is not recorded as done. Steps that touch the board refuse to run without `-Approved`. All files go to `exp005-session` in the user profile, outside the repository.
+`scripts/board_session.ps1` performs one step per call from the repository root in PowerShell. PowerShell does not stop when an external program fails, so the script checks the exit code, the programmer output, the files and their hashes after every command. Any line that starts with `Error` in either output stream counts as a failure, whatever the exit code and the spacing. A program that runs longer than `-MaximumSeconds` (900) is stopped with its child processes. The script stops at the first problem and a step that did not finish is not recorded as done. Steps that touch the board refuse to run without `-Approved`. All files go to `exp005-session` in the user profile, outside the repository.
 
 `scripts/test_board_session.py` runs the script with a simulated programmer, Flash and serial port: the complete session, failures of each step and the order of the steps. **Not checked:** the behavior of the real programmer, ST-LINK, serial port and board.
+
+**One session, one board.** `backup` accepts exactly one connected ST-LINK and records its serial number and the identity of the microcontroller: `CPUID`, `DBGMCU_IDCODE`, the 96-bit unique id and the Flash size register (RM0410 Rev 5, 44.6.1, 45.1 and 45.2). Every later access names this ST-LINK with `sn=` (UM2237). The identity is read again before anything is written and once more afterwards. A backup is never written to another microcontroller. Two limits remain. The identity check and the write are separate programmer calls, so a target exchanged behind the same ST-LINK within these seconds is noticed only after the write. And `capture` cannot check the identity, because connecting with SWD resets the board. Do not exchange anything during the session.
 
 ```powershell
 $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
@@ -143,13 +154,13 @@ $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
    & $session check
    ```
 
-3. Read the CPU identification and the complete Flash twice. This writes nothing but resets the board. The step stops unless both reads are equal and hold the Experiment 003 image. If the board holds something else, clarify that first; the two dumps remain.
+3. Connect only the board of this experiment; a second ST-LINK stops the step. Read its identity and the complete Flash twice. This writes nothing but resets the board. The step stops unless both reads are equal and hold the Experiment 003 image. If the board holds something else, clarify that first; the two dumps remain.
 
    ```powershell
    & $session backup -Approved
    ```
 
-4. Stage A. Program the Experiment 001 image. The step reads the Flash back and compares it. Capture, press RESET, capture, disconnect the supply for ten seconds, capture. Start each capture directly after the action. The port number can change after a power cycle.
+4. Stage A. Program the Experiment 001 image. The step reads the Flash back and compares it. Capture, press RESET, capture, disconnect the supply for ten seconds, capture. Start each capture directly after the action. If it prints `nothing proves a reset`, press RESET and repeat the capture; for the third one repeat the power cycle. The port number can change after a power cycle.
 
    ```powershell
    & $session program -Image exp001 -Approved
@@ -179,16 +190,16 @@ $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
    & $session judge
    ```
 
-8. Restore the Flash from the backup. The step reads it again and compares the hashes. Then start `ready` and press RESET: the restored image must send its start record.
+8. Restore the Flash from the backup. The step checks the board, writes, reads the Flash again and compares the hashes. If one of the two copies was damaged, it uses the other. If something else changed the Flash since the last step, its contents are kept as `before-restore-*.bin` first. Then start `ready` and press RESET: the restored image must send its start record.
 
    ```powershell
    & $session restore -Approved
    & $session ready -Port COMx -Approved
    ```
 
-9. Archive the session directory. Copy raw logs, `session.json`, summaries and `report.json` into `results/` only after a separate review. Flash dumps and `session.log` contain device data and stay outside the repository.
+9. Archive the session directory. Copy raw logs, `session.json`, summaries and `report.json` into `results/` only after a separate review. Flash dumps, `state.json` and `session.log` identify the hardware and stay outside the repository.
 
-**If something fails.** `STOP`, `FAIL`, an interrupted write or a full disk end the measurements. The script names the image that the board holds. Step 8 is available at any time after the backup. An interrupted capture is stored as `INCOMPLETE`, named and left out by `judge`; repeat it. A capture with `FAIL` stays in the evaluation and blocks it. If the backup is unusable, program the Experiment 003 image from the table above by hand, after a new approval.
+**If something fails.** `STOP`, `FAIL`, an interrupted write or a full disk end the measurements. The script names the image that the board holds; after an interrupted write this is `unknown`, and only `restore` is accepted as the next write. Step 8 is available at any time after the backup. An interrupted capture is stored as `INCOMPLETE`, named and left out by `judge`; repeat it. A capture with `FAIL` stays in the evaluation and blocks it. If the backup is unusable, program the Experiment 003 image from the table above by hand, after a new approval.
 
 A cache build is not part of this session. It needs its own directory and must not be passed to `baseline.py`, which refuses it.
 
@@ -199,15 +210,16 @@ A cache build is not part of this session. It needs its own directory and must n
 | ☐ | Experiment 004 is finished, approval is given for writing the Flash | |
 | ☐ | `check` reports `done`; note commit and image hash | |
 | ☐ | Jumpers and modules are written down | |
+| ☐ | No other ST-LINK is connected; nothing will be exchanged until `restore` | |
 
 | | At the board | Expected |
 | --- | --- | --- |
 | ☐ | `backup` | two equal dumps, Experiment 003 recognized |
 | ☐ | `program -Image exp001`, capture | `PASS, 1 frame` |
-| ☐ | RESET, capture | `PASS, 1 frame` |
-| ☐ | supply off for 10 s, capture | `PASS, 1 frame` |
+| ☐ | RESET, capture | `PASS, 1 frame`, `the board started again` |
+| ☐ | supply off for 10 s, capture | `PASS, 1 frame`, `the board started again` |
 | ☐ | `judge` | `stage A: PASS`; otherwise go to `restore` |
-| ☐ | `program -Image exp005`, the same three captures | `PASS, 1 frame` each |
+| ☐ | `program -Image exp005`, the same three captures | as above |
 | ☐ | `judge` | `A2 to E: PASS`, note `SUSPICIOUS` lines |
 | ☐ | `restore`, `ready` with RESET | equal hashes, `Experiment 003 is ready` |
 

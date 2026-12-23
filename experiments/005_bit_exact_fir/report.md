@@ -22,9 +22,9 @@
 | RTL, Vivado XSim 2020.1: 249,408 outputs; Verilator 5.020: 86,868 | RTL simulation | PASS |
 | RTL with a randomized scoreboard: 263,688 outputs, 2,569 resets with samples in flight, 4,948 during a stall | RTL simulation | PASS |
 | Benchmark code as Cortex-M7 instructions: 42 series, hash of every timed output recomputed | HOST, emulated | PASS |
-| Injected defects: 34 of 34 in C and tooling, 5 of 5 in C++, 10 of 10 in RTL | HOST and RTL simulation | detected |
+| Injected defects: 40 of 40 in C and tooling, 5 of 5 in C++, 10 of 10 in RTL | HOST and RTL simulation | detected |
 | Execution trace of the unmodified 216 MHz board image: 34,000 measured kernel calls in 42 series | HOST, emulated | PASS |
-| Broken benchmark images, GCC 13.2 and ST GCC 15.3 | HOST, emulated | 32 of 33 detected or refused, 1 only by chance |
+| Broken benchmark images, GCC 13.2 and ST GCC 15.3 | HOST, emulated | 34 of 35 detected or refused, 1 only by chance |
 | Board procedure with simulated programmer, Flash and serial port | HOST | PASS |
 | 18 routed variants on xc7z020clg400-2 | post-route, out of context | 15 meet setup at 10 ns |
 | Firmware on STM32F767ZI | TARGET | NOT RUN |
@@ -135,7 +135,7 @@ The third review returned **FIX** with four findings. All were reproduced on the
 
 M13 copies a saved block. M14 skips both the inversion of the buffer and the call, so the old output stays correct. Every measure of the second review looks at data, and the data are right.
 
-**What the trace adds.** The firmware is not changed; the emulator observes it. The unmodified 216 MHz board image can be traced too. Each interval must contain one entry of the declared kernel between two counter reads, with the right buffers and length. Each reported time must belong to its interval. In four calls of each series every instruction is replayed and the products are counted: 31 per sample, and 32 for CMSIS Q15 with its padded tap. 15 further broken images ([data](results/firmware_mutation.json)) leave all outputs correct:
+**What the trace adds.** The firmware is not changed; the emulator observes it. The unmodified 216 MHz board image can be traced too. Each interval must contain one entry of the declared kernel between two counter reads, with the right buffers and length. Each reported time must belong to its interval. In four calls of each series every instruction is examined and the products are counted: 31 per sample, and 32 for CMSIS Q15 with its padded tap. The first version replayed these calls in a second emulator; the [fourth review](#fourth-review) showed why that was wrong. 15 further broken images ([data](results/firmware_mutation.json)) leave all outputs correct:
 
 | Defect, all timed outputs correct | Series with a wrong trace | Result |
 | --- | ---: | --- |
@@ -148,13 +148,13 @@ M13 copies a saved block. M14 skips both the inversion of the buffer and the cal
 | M23 times stored in the reverse order | 42 | detected |
 | M24 one call exchanged between two series | 10 | detected |
 | M25 taps read from RAM instead of Flash | 3 | detected |
-| M26 kernel entered, but it copies its last block | 5 | detected in the replayed calls |
+| M26 kernel entered, but it copies its last block | 5 | detected in the sampled calls |
 | M28 private copy of the right kernel | 5 | refused: the call cannot be identified |
 | M27 as M26, in one call of a series | 0 | found only by chance, in about 1 of 100 images |
 
 M10b, M13 and M14 are now detected, each in 34 series. No mutant of this list is equivalent to the original. M28 computes correctly and is refused on purpose.
 
-**What remains open.** Entering a kernel does not prove its whole computation. A shortcut inside a kernel in a call that is not replayed stays hidden in the emulator, as M27 shows. On a board such a call would be the minimum of its series and shorter than its multiplications allow. That check has only seen synthetic records. The trace itself describes the emulated run, not the board run; both use the same image, identified by its SHA-256.
+**What remains open.** Entering a kernel does not prove its whole computation. A shortcut inside a kernel in a call outside the sample stays hidden in the emulator, as M27 shows. On a board such a call would be the minimum of its series and shorter than its multiplications allow. That check has only seen synthetic records. The trace itself describes the emulated run, not the board run; both use the same image, identified by its SHA-256.
 
 **The timed interval, corrected.** The revisions `ea08409` and `e2ee206` were rebuilt and compared ([data](results/image_comparison.json)):
 
@@ -173,6 +173,49 @@ M10b, M13 and M14 are now detected, each in 34 series. No mutant of this list is
 Only registers, literal offsets and addresses changed. All five kernels execute the same operations; the portable ones stayed at their addresses. The Flash is read in lines of 32 bytes with the accelerator off, so the new addresses can change the cycles, mainly for the CMSIS kernels. Equal speed is an assumption that a disassembly cannot support. Nothing had been measured with the old image, so no result is affected. The code was not changed to restore the old addresses, because every later edit would move them again.
 
 **Emulator.** While testing the trace under load, 7 of 14 parallel runs of a good image ended early. The built-in timer of Unicorn 2.1.4 was the trigger: without it all 14 runs finished. The records were `INCOMPLETE`, never PASS. The time limit is now enforced from outside the emulator.
+
+### Fourth review
+
+The fourth review returned **FIX** with five findings, D14 to D18. All were reproduced on the reviewed revision `7e9a10d` before any change.
+
+| Finding | Reproduction | Correction |
+| --- | --- | --- |
+| D14 the replayed call took another path than the original one | Image M29 passed. Its kernel copies its last block unless the cycle counter starts at zero. The original calls had no product, the replayed ones had all | The sampled calls are observed in the original run. Nothing is replayed |
+| D15 the board procedure was not bound to one device | With a second simulated board, `program` wrote to it and `restore` gave it the backup of the first one | One recorded ST-LINK and microcontroller; ids checked before and after each write |
+| D16 a changed calendar created independent runs | One running board, PC clock moved by 30 s: `stage A: PASS` | Only the frame counter and the reset flags prove a new start |
+| D17 the analyzer did not know which calls had to be sampled | 126 of 168 observations were enough for PASS | The analyzer derives the exact list from the image and the series and compares it |
+| D18 an error message with another spacing was missed | `Error : reset failed` with exit code 0 gave `step program: done` | Any line starting with `Error` and a colon, both streams, any exit code; time limit |
+
+**Two executions that were not the same.** The previous version copied registers and memory at the kernel entry and executed the call again in a second emulator, instruction by instruction. The copy did not contain the peripherals. In the second emulator the DWT cycle counter was zero. A kernel that asks the counter whether it is measured can therefore behave well exactly where it is examined:
+
+| Image M29, GCC 13.2 | Products in the sampled calls of `c_q15`, blocks 16 to 256 | Verdict |
+| --- | --- | --- |
+| Reviewed revision, replayed calls | 496, 992, 1984, 3968, 7936 | PASS |
+| Now, original calls | 0 in the first sampled call | FAIL |
+
+Three corrections were compared with one image:
+
+| Method | Time | M29 | Property |
+| --- | ---: | --- | --- |
+| Observe the sampled calls where they happen | 13.0 s | detected | no state to copy; used now |
+| Replay with the counter restored | 12.3 s | detected | needs a complete list of all state, which cannot be proven complete |
+| Record all 58.6 million basic blocks in the timed intervals | 51.3 s | not run | would also cover calls outside the sample; kept as a possible extension |
+
+The good images execute the same instructions, multiplications and products as in the earlier records. Observation changes only how the emulator splits the code into blocks, not the state the firmware can read. A kernel that reads a system register the emulator does not model, for example SysTick (M30), ends the run as `INCOMPLETE`.
+
+**The sample.** The first and the last call of each series and two between them are observed, 168 in total. The two are drawn without replacement from SHA-256 of the image hash and the number of the series. Emulator and analyzer implement this rule separately. The analyzer reads the image hash from the ELF, not from the record. A missing, repeated, extra or exchanged call is a `FAIL`.
+
+**What each level of evidence supports.**
+
+| Evidence | Shows | Does not show |
+| --- | --- | --- |
+| Hash of every output | the right data were in memory after each call | who wrote them |
+| Kernel entries in every interval | the declared kernel was called, with the right arguments | what it computed |
+| Instructions of 168 calls | these calls computed every product and stored every byte | the other 33,832 calls (M27) |
+| Trace of the board image | the behavior of this image in the emulator | the behavior on the board |
+| Durations on a board | a call was not shorter than its multiplications allow | that it executed them |
+
+**Error messages.** ST documents the options and the output formats of the programmer, but no list of error formats or exit codes was found in UM2237 Rev 21. The program itself (2.24.0) contains both `Error: ` and `Error : `. The other variants in the tests are synthetic. Missing messages are covered by checks of the result: every write is read back and compared.
 
 ## Which differences were found
 
