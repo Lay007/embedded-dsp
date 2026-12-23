@@ -8,10 +8,12 @@ import itertools
 import json
 import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -347,10 +349,10 @@ class SessionTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.root, self.now = Path(directory.name), 1_000_000.0
+        self.root, self.now, self.calendar = Path(directory.name), 100_000.0, 1_800_000_000.0
 
-    def frame(self, sequence=1, flags=session.PIN_RESET, factor=1, record=None):
-        """The recorded frame with another counter, reset cause and speed of one series."""
+    def frame(self, sequence=0, flags=session.PIN_RESET, factor=1, record=None):
+        """The first frame after a start: the recorded one with another counter, reset cause and speed of one series."""
         records = [json.loads(line) for line in (record or self.recorded).splitlines()]
         records[0].update(sequence=sequence, reset_flags=flags)
         for r in records:
@@ -359,10 +361,11 @@ class SessionTest(unittest.TestCase):
         return dump(records)
 
     def capture(self, name, action="reset", frames=None, lead=b"", tail=b"", gap=30.0, experiment=1, image=None, flash=True,
-                speed=1.0, problem=None):
-        """Let session.register store what a board would have sent."""
+                speed=1.0, problem=None, clock_change=0.0):
+        """Let session.register store what a board would have sent. clock_change moves only the calendar."""
         frames = frames or [self.frame()]
         self.now += gap
+        self.calendar += clock_change
 
         def obtain():
             marks = []
@@ -377,7 +380,8 @@ class SessionTest(unittest.TestCase):
         directory = self.root / name
         real = vectors.digest
         with mock.patch.object(session, "matches_flash", lambda *_: flash), \
-                mock.patch.object(session.time, "time", lambda: self.now), \
+                mock.patch.object(session.time, "monotonic", lambda: self.now), \
+                mock.patch.object(session.time, "time", lambda: self.calendar + self.now), \
                 mock.patch.object(vectors, "digest", lambda p: real(p) if isinstance(p, Path) else image or self.image):
             session.register(directory, experiment, action, "image", "dump", obtain)
         return directory
@@ -421,7 +425,7 @@ class SessionTest(unittest.TestCase):
             with self.subTest(factors):
                 self.root = self.root.parent / f"{self.root.name}-{number}" if number else self.root
                 self.root.mkdir(exist_ok=True)
-                self.addCleanup(lambda p=self.root: __import__("shutil").rmtree(p, ignore_errors=True))
+                self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
                 self.expect(status, self.three(*factors), pattern)
 
     def test_replays_without_a_registered_session(self):
@@ -440,33 +444,114 @@ class SessionTest(unittest.TestCase):
         """After a reset the first frame may repeat byte for byte, so equality alone proves nothing."""
         runs = self.three(1, 1, 1, 1)
         text = self.expect("PASS", runs, "same frame byte for byte")
-        self.assertEqual(text.count("frame counter restarted"), 3)
+        self.assertEqual(text.count("the board started again"), 3)
+        self.assertIn("4 independent runs in 4 captures", text)
 
     def test_one_capture_is_not_several_runs(self):
         first, second, third = self.three(1, 1, 1)
         self.expect("INCOMPLETE", [first, second, second, third], "given twice")
-        # A copy under a new number keeps its times.
+        # A copy under another id keeps its number.
         self.change(second, "session.json", lambda s: s.update(capture_id="0" * 32))
         copy = self.root / "copy"
         copy.mkdir()
         for path in second.iterdir():
             (copy / path.name).write_bytes(path.read_bytes())
         self.change(copy, "session.json", lambda s: s.update(capture_id="1" * 32))
+        self.expect("INCOMPLETE", [first, second, copy, third], "do not form one series")
+        self.change(copy, "session.json", lambda s: s.update(order=9))
         self.expect("INCOMPLETE", [first, second, copy, third], "overlap in time")
 
-    def test_reset_and_power_cycle(self):
-        # The board ran on: the counter followed the clock although a reset was stated.
-        first = self.capture("a", "program", [self.frame(1)])
-        period = 3 + (len(self.frame()) - 700) / session.UART_BYTES_PER_SECOND
-        second = self.capture("b", "reset", [self.frame(3)], gap=2 * period - period)
-        third = self.capture("c", "power-cycle", [self.frame(flags=session.PIN_RESET | session.POWER_ON_RESET)])
-        self.expect("INCOMPLETE", [first, second, third], "a and b: the frame counter shows no reset")
-        # Without a power cycle, and with one that the flags do not confirm.
-        resets = [self.capture(f"r{n}") for n in range(3)]
-        self.expect("INCOMPLETE", resets, "follows a power cycle")
-        self.expect("PASS", [*resets, self.capture("p", "power-cycle")], "reset flags do not show it")
-        self.expect("PASS", [third, *resets, self.capture("q", "power-cycle", [self.frame(flags=1 << 27)])],
-                    "q: the reset flags show a power-on reset")
+    BOTH = session.PIN_RESET | session.POWER_ON_RESET
+    PERIOD = 36.0  # seconds from one Experiment 001 frame to the next, rounded
+
+    def after(self, name, periods, **options):
+        """A capture whose first frame begins this many frame periods after the first frame of the last one."""
+        return self.capture(name, gap=(periods - 1) * self.period(), **options)
+
+    def period(self):
+        return 3 + (len(self.frame()) - self.frame().index(b"\n") - 1) / session.UART_BYTES_PER_SECOND
+
+    def test_a_board_that_ran_on(self):
+        """D16: neither the calendar nor the time between two captures proves a reset."""
+        self.assertAlmostEqual(self.period(), self.PERIOD, delta=1)
+        for number, (sequence, periods, change, text) in enumerate((
+                (2, 1, 0, "followed the clock, the board probably ran on, although 'reset' was stated"),
+                (3, 2, 0, "followed the clock"), (2, 1, 30, "calendar moved \\+30 s"), (2, 1, -25, "calendar moved -25 s"),
+                (5, 5, 0, "1.0 frames fewer than a running board"), (2, 10, 0, "8.9|9.0 frames fewer"),
+                (9, 2, 0, "higher than the time in between allows"))):
+            with self.subTest((sequence, periods, change)):
+                self.root = self.root.parent / f"{self.root.name.split('-')[0]}-{number}"
+                self.root.mkdir()
+                self.addCleanup(shutil.rmtree, self.root)
+                runs = [self.capture("a", "program", [self.frame(1)], gap=60),
+                        self.after("b", periods, action="reset", frames=[self.frame(sequence)], clock_change=change),
+                        self.capture("c", "power-cycle", [self.frame(0, self.BOTH)])]
+                self.assertRegex(self.expect("INCOMPLETE", runs, text), "a and b: nothing proves a reset")
+                # It is no lost session: another reset and capture completes it.
+                if sequence != 9:
+                    self.expect("PASS", [*runs, self.capture("d")], "3 independent runs in 4 captures")
+
+    def test_clocks_of_the_pc_do_not_decide(self):
+        """D16: a changed calendar, a restart of the PC and a long sleep leave a proven reset proven."""
+        def session_of(change, back=0.0, wait=30.0):
+            self.root = self.root.parent / f"{self.root.name.split('-')[0]}-{change}-{back}-{wait}"
+            self.root.mkdir()
+            self.addCleanup(shutil.rmtree, self.root)
+            first = [self.capture("a", "program"), self.capture("b", "reset", clock_change=change, gap=wait)]
+            self.now -= back  # the monotonic clock starts again with the PC
+            self.calendar += back
+            return [*first, self.capture("c", "power-cycle", [self.frame(3, self.BOTH)], gap=150)]
+
+        self.assertNotIn("calendar moved", self.expect("PASS", session_of(0), "3 independent runs"))
+        for change in (-25, 30, 3600, -86400):
+            self.expect("PASS", session_of(change), "the times support no conclusion")
+        self.expect("PASS", session_of(0, back=99_000.0), "b and c: the calendar moved")
+        self.assertNotIn("calendar moved", self.expect("PASS", session_of(0, wait=40_000.0), "3 independent runs"))
+
+    def test_monotonic_clock_is_shared_by_processes(self):
+        """Two captures are two processes; the session files compare their times."""
+        times = [time.monotonic()]
+        times += [float(subprocess.run([sys.executable, "-c", "import time; print(repr(time.monotonic()))"], capture_output=True,
+                                       check=True).stdout) for _ in range(2)]
+        times.append(time.monotonic())
+        self.assertEqual(times, sorted(times))
+        self.assertLess(times[-1] - times[0], 60)
+
+    def test_power_cycle_needs_the_flag(self):
+        """D16: without PORRSTF a stated power cycle was accepted with a note."""
+        runs = [self.capture("a", "program"), self.capture("b"), self.capture("c", "power-cycle")]
+        self.expect("INCOMPLETE", runs, "c: a power cycle was stated, but the reset flags do not show it")
+        self.expect("INCOMPLETE", runs[:2] + [self.capture("d", "reset", [self.frame(flags=self.BOTH)])], "supply was interrupted, although")
+        self.expect("PASS", [*runs, self.capture("e", "power-cycle", [self.frame(flags=1 << 27)])], "e: the reset flags show a power-on")
+        self.expect("INCOMPLETE", [self.capture(f"r{n}") for n in range(3)], "no run after the first one follows a power cycle")
+        # A power cycle before the first capture is no change between two runs.
+        self.expect("INCOMPLETE", [self.capture("p", "power-cycle", [self.frame(flags=self.BOTH)]), *(self.capture(f"q{n}") for n in range(2))],
+                    "no run after the first one")
+
+    def test_port_opened_late(self):
+        # The counter is higher than before, but the flags differ, which only a start can cause.
+        runs = [self.capture("a", "program", [self.frame(0)]), self.capture("b", "power-cycle", [self.frame(4, self.BOTH)], gap=200),
+                self.capture("c", "reset", [self.frame(0)])]
+        self.expect("PASS", runs, "a and b: the board started again: the reset flags differ")
+        late = self.capture("d", "reset", [self.frame(2)], gap=200)
+        self.assertIn("d: nothing proves a reset", self.expect("PASS", [*runs, late], "3 independent runs in 4 captures"))
+
+    def test_counter_overflow(self):
+        last = 2**32 - 1
+        self.assertEqual(session.load(self.capture("wrap", frames=[self.frame(last), self.frame(0)]), 1)["result"]["complete_frames"], 2)
+        runs = [self.capture("a", "program", [self.frame(last)]), self.capture("b"), self.capture("c", "power-cycle", [self.frame(0, self.BOTH)])]
+        self.expect("INCOMPLETE", runs, f"nothing proves a reset .*counter {last} to 0")
+
+    def test_order_comes_from_the_series(self):
+        runs = self.three(1, 1, 1)
+        self.expect("PASS", runs[::-1])
+        self.assertEqual([json.loads((d / "session.json").read_bytes())["order"] for d in runs], [1, 2, 3])
+        root, self.root = self.root, self.root / "other"
+        self.expect("INCOMPLETE", [*runs, self.capture("x")], "do not form one series")
+        self.root = root
+        (runs[0] / "session.json").write_bytes(b"{")
+        with self.assertRaisesRegex(SystemExit, "unreadable"):
+            self.capture("y")
 
     def test_every_complete_frame_counts(self):
         runs = self.three(1, 1, 1)
@@ -479,7 +564,7 @@ class SessionTest(unittest.TestCase):
 
     def test_fragments_at_the_borders_are_no_difference(self):
         both = session.PIN_RESET | session.POWER_ON_RESET
-        self.expect("PASS", [self.capture(f"run{n}", action, [self.frame(1, flags)], b'0,17]}\n'[n:], self.frame(2, flags)[:900 + n])
+        self.expect("PASS", [self.capture(f"run{n}", action, [self.frame(0, flags)], b'0,17]}\n'[n:], self.frame(1, flags)[:900 + n])
                              for n, (action, flags) in enumerate((("program", 1 << 26), ("reset", 1 << 26), ("power-cycle", both)))])
 
     def test_damaged_or_foreign_content(self):
@@ -508,7 +593,8 @@ class SessionTest(unittest.TestCase):
                 ("session.json", lambda s: s.update(frames=[])), ("session.json", lambda s: s["frames"][0].update(sequence=2)),
                 ("session.json", lambda s: s["frames"][0].update(end=s["frames"][0]["begin"])),
                 ("session.json", lambda s: s["frames"][0].update(bytes=1)),
-                ("session.json", lambda s: s.update(started=s["finished"] + 1)), ("session.json", lambda s: s.pop("operator_action")),
+                ("session.json", lambda s: s.update(started=s["finished"] + 1)), ("session.json", lambda s: s.update(order=0)),
+                ("session.json", lambda s: s.update(series="x")), ("session.json", lambda s: s.update(schema=1)), ("session.json", lambda s: s.pop("operator_action")),
                 ("session.json", lambda s: s.update(operator_action="none")), ("session.json", lambda s: s.update(capture_id="1")),
                 ("session.json", lambda s: s.update(flash_matches_image=1)), ("session.json", lambda s: s.update(started=None)),
                 ("session.json", lambda s: s.update(type="other")))):
@@ -878,7 +964,7 @@ class EvidenceTest(unittest.TestCase):
 
         def later(name, action, **change):
             raw = edit(self.board_record(), {"type": "begin"}, lambda r: r.update(
-                sequence=1, reset_flags=flags.get(action, session.PIN_RESET), **change))
+                sequence=0, reset_flags=flags.get(action, session.PIN_RESET), **change))
             return helper.capture(name, action, [raw], experiment=5, image="5" * 64)
 
         second = [later(f"b{n}", action) for n, action in enumerate(("program", "reset", "power-cycle"))]

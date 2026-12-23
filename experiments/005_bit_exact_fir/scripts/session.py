@@ -2,9 +2,12 @@
 
 A directory holds raw.ndjson (everything received), summary.json (verdict of the
 analyzer) and session.json (when each frame arrived, which image, what the
-operator did before). Programs can verify the raw record, the reset flags, the
-frame counter and the arrival times. They cannot see a hand on a button: the
-operator action is a statement and is reported as one.
+operator did before, which number the capture has in its series).
+
+Only the board can prove that it started again: its frame counter went back, or
+its reset flags, which the firmware reads once after a start, differ. The clocks of
+the PC support conclusions, which are reported apart from facts. Nobody sees the
+hand on the button: the operator action stays a statement.
 """
 
 import argparse
@@ -26,6 +29,7 @@ ACTIONS = ("program", "reset", "power-cycle")
 PIN_RESET, POWER_ON_RESET = 1 << 26, 1 << 27  # RCC_CSR of the STM32F767
 FLASH = 0x08000000
 PAUSE = 3.0  # both programs wait this long before each frame
+CLOCKS_AGREE = 2.0  # seconds; a larger difference means a clock change or a restart of the PC
 UART_BYTES_PER_SECOND = 115200 / 10
 BEGIN_001 = {"experiment": int, "protocol": int, "platform": str, "sequence": int, "clock_ok": bool, "compiler": str,
              "fixture_sha256": str, **dict.fromkeys(analyze.REGISTERS, int), "backend_bytes": int,
@@ -35,9 +39,11 @@ FIELDS_001 = {"begin": BEGIN_001, "api": {"pass": bool}, "end": {"pass": bool},
               "timing": {"implementation": str, "block": int, "warmup": int, "sink": int, "cycles": list}}
 # They hold factory calibration and status bits; Experiment 001 checks the rest of them.
 VARIABLE_001 = {"sequence", "reset_flags", "rcc_cr", "pwr_csr1"}
-SESSION = {"schema": int, "capture_id": str, "experiment": int, "operator_action": str, "image_sha256": str,
-           "flash_dump_sha256": str, "flash_matches_image": bool, "started": float, "finished": float, "frames": list,
-           "raw_sha256": str}
+# `started`, `finished` and the frames use the monotonic clock. On Windows it counts from
+# the start of the system, also during sleep, and is the same in every process.
+SESSION = {"schema": int, "capture_id": str, "series": str, "order": int, "experiment": int, "operator_action": str,
+           "image_sha256": str, "flash_dump_sha256": str, "flash_matches_image": bool, "started": float, "finished": float,
+           "calendar_started": float, "calendar_finished": float, "frames": list, "raw_sha256": str}
 
 
 def matches_flash(image, dump):
@@ -76,7 +82,7 @@ def analyze_001(raw, wanted=None):
         raise IncompleteEvidence("no complete frame")
     series, first = [], frames[0][0]
     for number, frame in enumerate([*frames, *([tail[:1]] if tail else [])]):
-        if not analyze.same(frame[0], {**first, "sequence": first.get("sequence", 0) + number}):
+        if not analyze.same(frame[0], {**first, "sequence": (first.get("sequence", 0) + number) % 2**32}):
             raise EvidenceError("the frames do not come from one uninterrupted run")
     for frame in frames:
         for record in frame:
@@ -113,6 +119,19 @@ def judge(experiment, attempt):
     return analyze.judge(attempt, examine_raw=lambda raw: analyze_001(raw, recorded_001()[1]))
 
 
+def place(output, capture_id):
+    """Series and number of a new capture. They give the order without any clock."""
+    earlier = []
+    for path in output.parent.glob("*/session.json"):
+        try:
+            other = json.loads(path.read_bytes())
+            earlier.append((other["order"], other["series"]))
+        except (ValueError, KeyError, TypeError):
+            raise SystemExit(f"{path} is unreadable, so the order of the captures is unknown") from None
+    order, series = max(earlier, default=(0, capture_id))
+    return {"series": series, "order": order + 1}
+
+
 def register(output, experiment, action, image, dump, obtain):
     """Store one capture. Nothing is overwritten, and no verdict exists before the end."""
     output.mkdir(parents=True, exist_ok=True)
@@ -120,11 +139,14 @@ def register(output, experiment, action, image, dump, obtain):
         raise SystemExit(f"{output} is not empty; choose a new directory")
     analyze.save_summary(output, {"status": "INCOMPLETE", "reason": "capture started, no verdict recorded",
                                   "raw_sha256": None})
-    session = {"type": "session", "schema": 1, "capture_id": uuid.uuid4().hex, "experiment": experiment, "operator_action": action,
+    capture_id = uuid.uuid4().hex
+    session = {"type": "session", "schema": 2, "capture_id": capture_id, **place(output, capture_id),
+               "experiment": experiment, "operator_action": action,
                "image_sha256": vectors.digest(image), "flash_dump_sha256": vectors.digest(dump),
-               "flash_matches_image": matches_flash(image, dump), "started": time.time()}
+               "flash_matches_image": matches_flash(image, dump), "started": time.monotonic(), "calendar_started": time.time()}
     attempt = obtain()
-    session.update(finished=time.time(), frames=attempt.frames, raw_sha256=hashlib.sha256(attempt.raw).hexdigest())
+    session.update(finished=time.monotonic(), calendar_finished=time.time(), frames=attempt.frames,
+                   raw_sha256=hashlib.sha256(attempt.raw).hexdigest())
     analyze.replace(output / "raw.ndjson", attempt.raw)
     analyze.replace(output / "session.json", (json.dumps(session, indent=1) + "\n").encode())
     result = judge(experiment, attempt)
@@ -152,8 +174,8 @@ def load(directory, experiment, wanted=None):
     digest = hashlib.sha256(raw).hexdigest()
     if session["raw_sha256"] != digest or summary.get("raw_sha256") != digest:
         raise EvidenceError(f"{directory.name}: the stored files belong to different raw logs")
-    if (session["schema"], session["experiment"]) != (1, experiment) or session["operator_action"] not in ACTIONS or \
-            not re.fullmatch("[0-9a-f]{32}", session["capture_id"]):
+    if (session["schema"], session["experiment"]) != (2, experiment) or session["operator_action"] not in ACTIONS or \
+            not re.fullmatch("[0-9a-f]{64}", session["capture_id"] + session["series"]) or not session["order"]:
         raise EvidenceError(f"{directory.name}: not a session of Experiment {experiment:03d}")
     if not session["flash_matches_image"]:
         raise EvidenceError(f"{directory.name}: the Flash was not confirmed to hold the image")
@@ -191,48 +213,85 @@ def check_arrival(directory, session, raw):
         previous = mark["end"]
 
 
+def relation(earlier, later):
+    """Did the board start again between two captures? Return (proven, notes)."""
+    notes = {"verified": [], "inferred": [], "explain": [], "problems": []}
+    names = f"{earlier['directory'].name} and {later['directory'].name}"
+    before, after = earlier["session"], later["session"]
+    old, new = before["frames"][-1], after["frames"][0]
+    flags = [r["result"]["configuration"]["reset_flags"] for r in (earlier, later)]
+    proofs = []
+    # At more than 3 s for each frame the counter cannot overflow; a value near its end is no evidence.
+    if new["sequence"] <= old["sequence"] < 2**31:
+        proofs.append(f"the frame counter went from {old['sequence']} to {new['sequence']}")
+    if flags[0] != flags[1]:
+        proofs.append("the reset flags differ")
+    if proofs:
+        notes["verified"].append(f"{names}: the board started again: {' and '.join(proofs)}")
+    else:
+        notes["explain"].append(f"{names}: nothing proves a reset in between, so they count as one run (frame counter {old['sequence']} "
+                                f"to {new['sequence']}, same flags); reset the board and capture again")
+    # The clock model. It explains and contradicts, but never proves a reset.
+    gap = after["started"] - before["finished"]
+    difference = after["calendar_started"] - before["calendar_finished"] - gap
+    if abs(difference) > CLOCKS_AGREE:
+        notes["explain"].append(f"{names}: the calendar moved {difference:+.0f} s against the monotonic clock (clock change or restart "
+                                "of the PC), so the times support no conclusion")
+        return bool(proofs), notes
+    if gap < 0:
+        notes["problems"].append(f"{names} overlap in time")
+    period = old["end"] - old["begin"] + PAUSE
+    # A running board sends one frame per period; after a start the counter begins at zero.
+    surplus = (new["begin"] - old["begin"]) / period - (new["sequence"] - old["sequence"])
+    if surplus < -0.5 or proofs and new["sequence"] * period > new["begin"] - old["end"] + 1:
+        notes["problems"].append(f"{names}: the frame counter is higher than the time in between allows")
+    elif not proofs and surplus > 0.5:
+        notes["inferred"].append(f"{names}: about {surplus:.1f} frames fewer than a running board would have sent, a reset is likely")
+    elif not proofs:
+        notes["inferred"].append(f"{names}: the frame counter followed the clock, the board probably ran on, "
+                                 f"although '{after['operator_action']}' was stated")
+    return bool(proofs), notes
+
+
 def independence(runs):
-    """Return (verified facts, operator statements, open points, problems) for runs in any order.
+    """Return (number of runs with a proven start in between, notes) for captures in any order.
 
     Equal frames are no problem: SysTick and UART start after the PLL has locked
     and use the same clock, so the first frame after a reset may repeat exactly.
     """
-    facts, statements, open_points, problems = [], [], [], []
-    runs = sorted(runs, key=lambda r: r["session"]["started"])
+    notes = {"verified": [], "inferred": [], "stated_by_operator": [], "explain": [], "problems": []}
+    runs = sorted(runs, key=lambda r: r["session"]["order"])
     if len({r["session"]["capture_id"] for r in runs}) != len(runs):
-        problems.append("the same capture was given twice")
+        notes["problems"].append("the same capture was given twice")
+    elif len({r["session"]["order"] for r in runs}) != len(runs) or len({r["session"]["series"] for r in runs}) != 1:
+        notes["problems"].append("the captures do not form one series, their order is unknown")
     if len({r["session"]["image_sha256"] for r in runs}) != 1:
-        problems.append("the runs used different images")
-    for run in runs:
+        notes["problems"].append("the runs used different images")
+    independent, supply = 1, False
+    for earlier, run in zip([None, *runs], runs):
         name, action = run["directory"].name, run["session"]["operator_action"]
         flags = run["result"]["configuration"]["reset_flags"]
-        statements.append(f"{name}: {action}")
+        notes["stated_by_operator"].append(f"{name}: {action}")
         if flags & POWER_ON_RESET:
-            facts.append(f"{name}: the reset flags show a power-on reset")
+            notes["verified"].append(f"{name}: the reset flags show a power-on reset")
         elif action == "power-cycle":
-            open_points.append(f"{name}: a power cycle was stated, but the reset flags do not show it")
+            notes["explain"].append(f"{name}: a power cycle was stated, but the reset flags do not show it, so it does not count as one")
         if flags & POWER_ON_RESET and action != "power-cycle":
-            open_points.append(f"{name}: the supply was interrupted, although only '{action}' was stated")
+            notes["explain"].append(f"{name}: the supply was interrupted, although only '{action}' was stated")
         elif action != "power-cycle" and not flags & PIN_RESET:
-            open_points.append(f"{name}: '{action}' was stated, but the reset flags do not show the reset pin")
-    for earlier, later in zip(runs, runs[1:]):
-        names = f"{earlier['directory'].name} and {later['directory'].name}"
-        if earlier["session"]["finished"] > later["session"]["started"]:
-            problems.append(f"{names} overlap in time")
-            continue
-        old, new = earlier["session"]["frames"][-1], later["session"]["frames"][0]
-        # Without a reset the frame counter follows the clock of the PC.
-        passed = (new["begin"] - old["begin"]) / (old["end"] - old["begin"] + PAUSE)
-        if passed - (new["sequence"] - old["sequence"]) > 0.5:
-            facts.append(f"{names}: the frame counter restarted in between")
-        else:
-            problems.append(f"{names}: the frame counter shows no reset in between")
-    if not any(r["session"]["operator_action"] == "power-cycle" for r in runs[1:]):
-        problems.append("no run after the first one follows a power cycle")
+            notes["explain"].append(f"{name}: '{action}' was stated, but the reset flags do not show the reset pin")
+        if earlier:
+            proven, more = relation(earlier, run)
+            independent += proven
+            supply |= proven and action == "power-cycle" and bool(flags & POWER_ON_RESET)
+            for kind, texts in more.items():
+                notes[kind] += texts
+    if not supply:
+        notes["problems"].append("no run after the first one follows a power cycle that the reset flags confirm")
     contents = [json.dumps(analyze.split_frames(r["raw"])[1][0]) for r in runs]
     if len(set(contents)) != len(contents):
-        open_points.append("two runs hold the same frame byte for byte; possible after a reset, look at the arrival times")
-    return facts, statements, open_points, problems
+        notes["explain"].append("two runs hold the same frame byte for byte; possible after a reset")
+    return independent, notes
 
 
 def wait_for_ready(port, seconds):
@@ -248,6 +307,21 @@ def wait_for_ready(port, seconds):
             if record["type"] == "ready":
                 return record.get("experiment") == 3 and record.get("setup") is True
     return False
+
+
+def tell_relation(output, experiment):
+    """Say at once whether this capture counts as another run; repeating it is cheap now."""
+    wanted, runs = recorded_001()[1] if experiment == 1 else None, []
+    for path in output.parent.glob("*/session.json"):
+        try:
+            runs.append(load(path.parent, experiment, wanted))
+        except EvidenceError:
+            continue  # another experiment or an unusable capture
+    runs.sort(key=lambda r: r["session"]["order"])
+    if len(runs) > 1:
+        for kind, texts in relation(*runs[-2:])[1].items():
+            for text in texts:
+                print(f"  {kind}: {text}")
 
 
 def main():
@@ -279,6 +353,8 @@ def main():
     result = register(args.output, args.experiment, args.action, args.image, args.flash_dump,
                       lambda: analyze.capture(args.port, args.seconds))
     print(result["status"] + (f": {result['reason']}" if "reason" in result else f", {result['complete_frames']} frame"))
+    if result["status"] == "PASS":
+        tell_relation(args.output, args.experiment)
     raise SystemExit(analyze.EXIT_CODE[result["status"]])
 
 

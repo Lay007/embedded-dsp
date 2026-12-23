@@ -62,12 +62,13 @@ def verdict(worst, runs):
     return "PASS" if runs >= RUNS else "INCOMPLETE"
 
 
-def combine(status, runs):
-    """Independence of the runs limits a PASS, but never softens a worse verdict."""
-    facts, statements, open_points, problems = session.independence(runs) if runs else ([], [], [], [])
-    if problems and status == "PASS":
+def combine(worst, runs):
+    """Doubts about the independence of the runs limit a PASS, but never soften a worse verdict."""
+    independent, notes = session.independence(runs)
+    status = verdict(worst, independent)
+    if notes["problems"] and status == "PASS":
         status = "INCOMPLETE"
-    return status, {"verified": facts, "stated_by_operator": statements, "explain": open_points, "problems": problems}
+    return {"status": status, "captures": len(runs), "independent_runs": independent}, notes
 
 
 def stage_a(directories):
@@ -91,9 +92,9 @@ def stage_a(directories):
                 explain.append(f"{name}: {key[0]}/block={key[1]}: {key[2]} differs by {float(change[key]):+.3f} %")
             if any(frame[k] != reference[k] for k in reference if k[0] == "empty"):
                 explain.append(f"{name}: the empty call takes another time than recorded")
-    status, notes = combine(verdict(worst, len(runs)), runs)
+    status, notes = combine(worst, runs)
     notes["explain"] += explain
-    return {"stage": "A", "status": status, "largest_percent": round(float(worst), 4), "runs": listing, **notes}, runs
+    return {"stage": "A", **status, "largest_percent": round(float(worst), 4), "runs": listing, **notes}, runs
 
 
 def stages_005(directories, runs_a):
@@ -104,7 +105,7 @@ def stages_005(directories, runs_a):
             raise analyze.EvidenceError(f"{run['directory'].name}: a cache image is a separate series")
     series = [rows_005(r["result"]) for r in runs]
     worst = max(abs(percent(s[k][n], series[0][k][n])) for s in series for k in s if k[1] != "empty" for n in ("median", "min"))
-    status, notes = combine(verdict(worst, len(runs)), runs)
+    status, notes = combine(worst, runs)
     if worst > NORMAL_PERCENT:
         notes["explain"].append(f"the runs differ by up to {float(worst):.3f} %")
     notes["explain"] += [f"{r['directory'].name}: {f}" for r in runs for f in r["result"]["plausibility"]["findings"]]
@@ -129,12 +130,13 @@ def stages_005(directories, runs_a):
                 "median": (middle((*new, block), "median"), middle((*old, block), "median")),
                 "minimum": (middle((*new, block), "min"), middle((*old, block), "min"))})
             for new, old in pairs for block in analyze.TIMED_BLOCKS if (*new, block) in series[0] and (*old, block) in series[0]]
-    return {"stage": "A2 to E", "status": status, "largest_percent_between_runs": round(float(worst), 4), **notes,
+    return {"stage": "A2 to E", **status, "largest_percent_between_runs": round(float(worst), 4), **notes,
             "comparisons": comparisons}
 
 
 def show(report):
-    for title, name in (("verified", "verified"), ("stated by the operator, not verifiable", "stated_by_operator"),
+    for title, name in (("verified", "verified"), ("concluded from the clocks", "inferred"),
+                        ("stated by the operator, not verifiable", "stated_by_operator"),
                         ("needs an explanation in the report", "explain"), ("problem", "problems")):
         for text in report[name]:
             print(f"  {title}: {text}")
@@ -158,7 +160,8 @@ def main():
         status = "INCOMPLETE" if isinstance(error, analyze.IncompleteEvidence) else "FAIL"
         print(f"stage A: {status}: {error}" if not isinstance(error, KeyError) else f"stage A: FAIL: malformed: {error!r}")
         raise SystemExit(EXIT_CODE[status]) from None
-    print(f"stage A: {report['status']}, {len(runs)} runs, largest deviation {report['largest_percent']} %")
+    print(f"stage A: {report['status']}, {report['independent_runs']} independent runs in {len(runs)} captures, "
+          f"largest deviation {report['largest_percent']} %")
     for name, entry in report["runs"].items():
         print(f"  {name}: {entry['series']} {entry['largest_percent']:+} %")
     show(report)

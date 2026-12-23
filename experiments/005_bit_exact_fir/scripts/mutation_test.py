@@ -50,8 +50,8 @@ MUTANTS = (
      "one or three stream hashes are accepted", "analyzer"),
     ("D3", ANALYZE, [('    save_summary(output, {"status": "INCOMPLETE", "reason": "attempt started, no verdict recorded",\n'
                       '                          "raw_sha256": None})\n', ""),
-                     ("    result = judge(attempt, mode, source)\n    save_summary(output, result)\n",
-                      '    result = judge(attempt, mode, source)\n    if result["status"] == "PASS":\n'
+                     ("    result = judge(attempt, mode, source, image=image)\n    save_summary(output, result)\n",
+                      '    result = judge(attempt, mode, source, image=image)\n    if result["status"] == "PASS":\n'
                       "        save_summary(output, result)\n")],
      "an old PASS survives a later failure", "analyzer"),
     ("D4a", SINK, [("sink_byte(hash, from[i])",
@@ -79,9 +79,10 @@ MUTANTS = (
      "a summary that contradicts its raw log is accepted", "analyzer"),
     ("D10b", BASELINE, [('for frame in rows_001(run["result"]):', 'for frame in rows_001(run["result"])[:1]:')],
      "a deviation in a later frame of a capture stays hidden", "analyzer"),
-    ("D10c", SESSION, [('if passed - (new["sequence"] - old["sequence"]) > 0.5:', "if True:")],
+    ("D10c", SESSION, [('if new["sequence"] <= old["sequence"] < 2**31:', "if True:")],
      "a board that ran on counts as reset", "analyzer"),
-    ("D10d", SESSION, [('if len({r["session"]["capture_id"] for r in runs}) != len(runs):', "if False:")],
+    ("D10d", SESSION, [('if len({r["session"]["capture_id"] for r in runs}) != len(runs):', "if False:"),
+                       ('elif len({r["session"]["order"] for r in runs}) != len(runs) or ', "elif ")],
      "one capture counts as several runs", "analyzer"),
     ("D10e", SESSION, [("if wanted is not None and not analyze.same(content_001(frame), wanted):", "if False:")],
      "another firmware passes as the Experiment 001 image", "analyzer"),
@@ -101,6 +102,19 @@ MUTANTS = (
      "true is accepted as the number 1", "analyzer"),
     ("D12c", ANALYZE, [('if low[key] <= low[data.removesuffix("_ram"), "empty", block]:', "if False:")],
      "a filter as fast as the empty call is accepted", "analyzer"),
+    ("D16a", SESSION, [("            independent += proven\n", "            independent += proven or bool(more[\"inferred\"])\n")],
+     "a conclusion from the clocks counts as a proven reset", "analyzer"),
+    ("D16b", SESSION, [('proven and action == "power-cycle" and bool(flags & POWER_ON_RESET)', 'proven and action == "power-cycle"')],
+     "a power cycle without its reset flag is accepted", "analyzer"),
+    ("D16c", SESSION, [("    if abs(difference) > CLOCKS_AGREE:\n", "    if False:\n")],
+     "times are used although the clocks contradict each other", "analyzer"),
+    ("D17a", ANALYZE, [("    if seen != expected_calls(digest, series):\n",
+                        "    if not {WARMUP, calls - 1} < set(seen) or len(set(seen)) != len(seen):\n")],
+     "a missing or exchanged observation is accepted", "analyzer"),
+    ("D17b", ANALYZE, [("between.pop(draw % len(between))", "between[draw % len(between)]")],
+     "both inner calls can coincide", "analyzer"),
+    ("D17c", ANALYZE, [('if image is not None and begin.get("elf_sha256") != image:', "if False:")],
+     "a trace of another image is accepted", "analyzer"),
 )
 
 

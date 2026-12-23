@@ -767,10 +767,10 @@ def capture(port, seconds):
                         found = {"type": None}  # judged later, together with the whole record
                     parsed = end + 1
                     if begin and found["type"] == "end":
-                        mark = {"sequence": begin[0], "begin": begin[1], "end": time.time(), "bytes": parsed - begin[2]}
+                        mark = {"sequence": begin[0], "begin": begin[1], "end": time.monotonic(), "bytes": parsed - begin[2]}
                         return Attempt(bytes(raw), frames=[mark])
                     if found["type"] == "begin" and not begin:
-                        begin = found.get("sequence"), time.time(), parsed
+                        begin = found.get("sequence"), time.monotonic(), parsed
     except (serial.SerialException, KeyboardInterrupt) as error:
         problem = f"capture interrupted: {error!r}"
     return Attempt(bytes(raw), problem=problem, interrupted=problem is not None)
