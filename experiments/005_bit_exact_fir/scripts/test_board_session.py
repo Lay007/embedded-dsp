@@ -6,6 +6,7 @@ order of the steps and that each kind of failure stops the session. It cannot
 show how the real programmer or board behave.
 """
 
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -330,8 +331,15 @@ class BoardSessionTest(unittest.TestCase):
 
     def test_programs_that_do_not_end_or_start(self):
         self.step("check", approved=False)
-        for fault, reason in (("hang", "did not finish within 3 s"), ("question", "programmer")):
-            self.step("backup", "-MaximumSeconds", "3" if fault == "hang" else "60", fault=fault, stops=reason)
+        self.step("backup", "-MaximumSeconds", "3", fault="hang", stops="did not finish within 3 s")
+        self.step("backup", fault="question", stops="programmer")
+        if os.name == "nt":
+            # With this code page Windows PowerShell used to send a byte order mark, which answered the question.
+            console = ctypes.windll.kernel32
+            before = console.GetConsoleCP()
+            if console.SetConsoleCP(65001):
+                self.addCleanup(console.SetConsoleCP, before)
+            self.step("backup", fault="question", stops="programmer")
         self.step("backup")
         # Killing the programmer during a write is an interrupted write.
         self.step("program", "-Image", "exp001", "-MaximumSeconds", "3", fault="hang after writing", stops="did not finish")

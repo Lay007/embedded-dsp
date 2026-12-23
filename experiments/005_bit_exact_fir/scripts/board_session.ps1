@@ -81,7 +81,12 @@ function Invoke-Checked([string]$File, [string[]]$Arguments, [switch]$Private) {
     $start.WorkingDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $start.RedirectStandardOutput = $start.RedirectStandardError = $true
-    $process = [Diagnostics.Process]::Start($start)
+    # Windows PowerShell sends the byte order mark of the console encoding as input.
+    $console = [Console]::InputEncoding
+    $mark = $console.GetPreamble().Length
+    if ($mark) { [Console]::InputEncoding = New-Object Text.UTF8Encoding $false }
+    try { $process = [Diagnostics.Process]::Start($start) }
+    finally { if ($mark) { [Console]::InputEncoding = $console } }
     $code, $ended = $null, $false
     try {
         $process.StandardInput.Close()  # a question must not wait for an answer
@@ -192,8 +197,14 @@ function Read-Flash([string]$Probe, [string]$Path) {
     return Get-Sha $Path
 }
 
+# Two names can fall into the same tick of the clock.
 function Get-Stamped([string]$Name) {
-    return Join-Path $Work ('{0}-{1:yyyyMMdd-HHmmss-fff}.bin' -f $Name, (Get-Date))
+    do {
+        $path = Join-Path $Work ('{0}-{1:yyyyMMdd-HHmmss-fff}.bin' -f $Name, (Get-Date))
+        $used = Test-Path $path
+        if ($used) { Start-Sleep -Milliseconds 20 }
+    } while ($used)
+    return $path
 }
 
 # Both copies were equal, so one good copy is enough.

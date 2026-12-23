@@ -56,7 +56,7 @@ The external review of `2cbc923` returned FIX, and so did the second one, of `ea
 | D18 error messages with other spacing missed | fixed, with a time limit | `scripts/test_board_session.py` |
 | M27, shortcut in a call outside the sample | KNOWN LIMITATION | found in about 1 of 100 images |
 | Own finding: the `check` step accepted an image of an earlier commit | fixed, it builds first | `test_the_image_is_built_from_the_checked_commit` |
-| Own findings on the CI runner: hashing failed with two PowerShell versions installed; two Flash dumps in one second had one name | fixed | `scripts/test_board_session.py`, run in PowerShell 5.1 and 7 |
+| Own findings on the CI runner: hashing failed with two PowerShell versions installed; two Flash dumps in one second, later in one millisecond, had one name; with a UTF-8 console PowerShell 5.1 sent a byte order mark as an answer to a question of the programmer | fixed | `scripts/test_board_session.py`, run in PowerShell 5.1 and 7 |
 | Random RTL test never filled a long history | fixed | directed phase and mutant SV11 in zynq-sdr-course |
 | "Less than 0.4 dB from 10 bits" | corrected | full grid in `results/rounding_study.json` |
 | Other analyzer gaps, stale RTL report, tap placement | fixed | `EvidenceTest`, `tests/test_fir_q15_report.py` in zynq-sdr-course, `exp001` series |
