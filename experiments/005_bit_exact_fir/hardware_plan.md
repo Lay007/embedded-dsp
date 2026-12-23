@@ -2,7 +2,7 @@
 
 [Русский](hardware_plan_RU.md) · [Guide](README.md) · [Report](report.md) · [Status](status.md)
 
-**Not executed.** Every step that touches the board needs separate approval. The board currently holds the image used by Experiments 003 and 004.
+**Not executed.** Every step that touches the board needs approval; the [status](status.md#next-step) records what is approved. The board should hold the image used by Experiments 003 and 004, see the [state of the lab board](../../platforms/stm32f767zi/README.md#state-of-the-lab-board).
 
 ## Is Experiment 005 comparable with Experiment 001?
 
@@ -154,6 +154,15 @@ $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
    & $session check
    ```
 
+   The step needs the Python packages of `requirements.txt`. If the default interpreter lacks them, create an environment in the ignored build directory once and pass it to **every** call with `-Python`:
+
+   ```powershell
+   python -m venv experiments/005_bit_exact_fir/build/venv
+   $python = "$PWD/experiments/005_bit_exact_fir/build/venv/Scripts/python.exe"
+   & $python -m pip install -r experiments/005_bit_exact_fir/requirements.txt
+   & $session check -Python $python
+   ```
+
 3. Connect only the board of this experiment; a second ST-LINK stops the step. Read its identity and the complete Flash twice. This writes nothing but resets the board. The step stops unless both reads are equal and hold the Experiment 003 image. If the board holds something else, clarify that first; the two dumps remain.
 
    ```powershell
@@ -190,7 +199,7 @@ $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
    & $session judge
    ```
 
-8. Restore the Flash from the backup. The step checks the board, writes, reads the Flash again and compares the hashes. If one of the two copies was damaged, it uses the other. If something else changed the Flash since the last step, its contents are kept as `before-restore-*.bin` first. Then start `ready` and press RESET: the restored image must send its start record.
+8. Restore the Flash from the backup. The step checks the board, writes, reads the Flash again and compares the hashes. If one of the two copies was damaged, it uses the other. If something else changed the Flash since the last step, its contents are kept as `before-restore-*.bin` first. Then start `ready` and press RESET: the restored image must send its start record. Do not use a power cycle here. The image sends the record once, and the port appears too late to receive it.
 
    ```powershell
    & $session restore -Approved
@@ -207,7 +216,7 @@ A cache build is not part of this session. It needs its own directory and must n
 
 | | Before | |
 | --- | --- | --- |
-| ☐ | Experiment 004 is finished, approval is given for writing the Flash | |
+| ☐ | No Experiment 004 run is active, approval is given for writing the Flash | |
 | ☐ | `check` reports `done`; note commit and image hash | |
 | ☐ | Jumpers and modules are written down | |
 | ☐ | No other ST-LINK is connected; nothing will be exchanged until `restore` | |

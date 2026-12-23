@@ -4,6 +4,30 @@
 
 Updated 2026-12-23. The state is recorded here so that work can resume without other notes. PASS means executed with a passing result; NOT RUN means prepared but not executed. Building, simulation, emulation, routing and hardware are separate states.
 
+## Next step
+
+**Board session, stages A to E**, exactly as described in the [board plan](hardware_plan.md). No step that touches the board has been executed. Only `check` has been rehearsed; it has to run again for the session.
+
+- The owner of the board approved the complete session on 2026-12-23: backup, both images, resets, power cycles, captures and restoring the original image. Anything outside the plan needs a new approval, including option bytes, ST-LINK firmware and programming the Experiment 003 image by hand.
+- An operator has to be at the board for RESET and the power cycles. Agree on the start with them.
+- Read the [state of the lab board](../../platforms/stm32f767zi/README.md#state-of-the-lab-board) first. The `backup` step has to confirm it.
+- No independent review of the revision after the fourth one is recorded. Its findings are corrected, but the corrections were checked only by our own tests and CI.
+- After the session, update this file, the report, the [experiment state](../../docs/roadmap.md#experiment-state) and the state of the lab board. If `restore` or `ready` did not finish, write that first.
+
+## Decisions in force
+
+| Decision | Reason | Details |
+| --- | --- | --- |
+| Reference contract: Q1.15, exact accumulator, one rounding with ties away from zero, then saturation | It was the contract of the existing C and C++ code and vectors. Ties to even has less bias but is not better in every respect | [contract](numeric_contract.md), [study](report.md#3-how-does-rounding-affect-bias-and-spectrum) |
+| `arm_fir_q15` is compared with its own `floor` profile | It truncates, so equality with the reference is not expected | [CMSIS-DSP](report.md#cmsis-dsp) |
+| 31 taps are padded to 32 for `arm_fir_q15`, the zero belongs to the oldest sample | The function needs an even number of taps | [contract](numeric_contract.md#cmsis-dsp-profile) |
+| CMSIS-DSP stays at 1.16.2 | Same library as Experiment 001. Its C fallback of `SMLALD` is wrong on a PC, the instruction on the Cortex-M7 is not affected | [CMSIS-DSP](report.md#cmsis-dsp) |
+| Vectors belong to cpp-dsp-showcase; this repository keeps a locked copy | One source of expected values | [README](README.md) |
+| That the filter runs is shown by observing the original calls in the emulator | A hash shows only that the data are right, and a replay can take another path (M13, M14, M29) | [reviews](report.md#third-review) |
+| On the board only bounds of the duration are checked | The board cannot observe itself without changing the measured code | [board plan](hardware_plan.md#plausibility-of-the-durations) |
+| M27 stays a known limitation, M30 is refused | Observing all calls takes four times longer; SysTick is not modeled | [fourth review](report.md#fourth-review) |
+| Limits of stage A are fixed before the measurement | They must not follow the results | [acceptance](hardware_plan.md#acceptance-of-stage-a) |
+
 ## Phases
 
 | Phase | State | Evidence or blocker |
@@ -22,7 +46,7 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 | 5. Firmware build | PASS | 216 MHz, 16 MHz, and 216 MHz with caches |
 | 5. Emulated Cortex-M7 check | PASS | `results/emulated_m7_*.json`, `results/emulated_board_image_*.json`, including the outputs and an execution trace of all 42 timed series; the unmodified 216 MHz board image is traced as well |
 | 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`, several simulated boards; the real programmer, port and board are not covered |
-| 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready; needs Flash approval; the board belongs to Experiment 004 |
+| 5. Run on STM32F767ZI | NOT RUN | [Plan](hardware_plan.md) ready, session approved; the original image is needed by Experiment 004 |
 | 6. CI on GitHub, embedded-dsp | PASS | [Run 51261367818](https://github.com/Lay007/embedded-dsp/actions/runs/51261367818) on `f059639`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors |
 | 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
@@ -76,7 +100,7 @@ On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a V
 
 | Task | Requirement | Acceptance |
 | --- | --- | --- |
-| Numeric checks on the board | Approval to change Flash, restorable Experiment 004 image | Same hashes as on the PC, 0 Q15 mismatches |
+| Numeric checks on the board | Approved session, operator at the board, restored Experiment 003 image at the end | Same hashes as on the PC, 0 Q15 mismatches |
 | Cycle benchmark | Same session | `baseline.py` returns PASS for stage A before Q15 results are used |
 | Cache variant | Separate build | Reported separately |
 | FPGA board run | Board, wrapper, constraints with real I/O delays | Closed setup and hold; captured outputs equal the vectors |
