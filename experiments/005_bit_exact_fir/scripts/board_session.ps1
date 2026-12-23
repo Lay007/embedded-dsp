@@ -3,13 +3,17 @@
 One step of the board session described in hardware_plan.md.
 
 .DESCRIPTION
-Every step stops at the first failed command: a nonzero exit code, an "Error:"
-line of the programmer, a missing file or a different hash. A step that did not
-finish leaves no record that it did. Steps that touch the board need -Approved.
+Every step stops at the first problem: a program that fails, reports an error, does
+not finish in time or does not leave the expected result. A step that did not finish
+leaves no record that it did. Steps that touch the board need -Approved.
+
+The backup belongs to one board. Its ST-LINK and the ids of its microcontroller are
+kept in state.json, and nothing is written to a device with other ids. state.json,
+session.log and the Flash dumps identify the hardware: never publish them.
 
 check    Tools, free space, commit and images. Brings the Experiment 005 image up
          to date with the commit. Does not touch the board.
-backup   Reads the CPU id and the whole Flash twice, and identifies the image.
+backup   Identifies the only connected board, reads its Flash twice and the image.
 program  Writes and verifies -Image, then reads the Flash back and compares.
 capture  Records one UART frame after the operator action named by -Action.
 judge    Evaluates all captures again from their raw logs. Does not touch the board.
@@ -27,7 +31,8 @@ param(
     [string]$Programmer,
     [string]$Python = 'python',
     [string]$CMake = 'cmake',
-    [long]$MinimumFree = 200MB
+    [long]$MinimumFree = 200MB,
+    [int]$MaximumSeconds = 900
 )
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
@@ -44,8 +49,8 @@ $manifests = @{
     exp003 = Join-Path $root 'experiments/003_dac_adc/results/hardware/manifest.json'
 }
 $sources = 'experiments/005_bit_exact_fir', 'algorithms/fir', 'tests/vectors', 'experiments/000_bringup/exp000_bringup'
-$link = '-c', 'port=SWD', 'mode=UR', 'reset=HWrst', 'freq=950'
 $flashBytes = 2MB
+$Work = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Work)
 $statePath = Join-Path $Work 'state.json'
 $logPath = Join-Path $Work 'session.log'
 
@@ -53,23 +58,52 @@ function Assert($Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
-# A native command never throws by itself, so its result is checked here.
-function Invoke-Checked([string]$File, [string[]]$Arguments) {
-    $previous = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'  # Windows PowerShell turns redirected stderr into errors
+# Quoting rules of the C runtime. Windows PowerShell has no ArgumentList.
+function ConvertTo-Argument([string]$Text) {
+    if ($Text -and $Text -notmatch '[\s"]') { return $Text }
+    return '"' + ($Text -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"'
+}
+
+function Stop-Tree($Process) {
+    $ErrorActionPreference = 'Continue'  # a child that has just ended is no problem
+    if ($PSVersionTable.PSVersion.Major -ge 6) { $Process.Kill($true) }
+    else { $null = & "$env:SystemRoot\System32\taskkill.exe" /PID $Process.Id /T /F 2>&1 }
+    Assert ($Process.WaitForExit(10000)) "process $($Process.Id) cannot be stopped; stop it before any other step"
+}
+
+# Returns the output of a program that ended in time, with exit code 0 and without an
+# error message. That is necessary, not sufficient: the caller checks the result itself.
+function Invoke-Checked([string]$File, [string[]]$Arguments, [switch]$Private) {
+    $name = [IO.Path]::GetFileName($File)
+    $found = Get-Command $File -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    Assert $found "$name was not found"
+    $start = New-Object Diagnostics.ProcessStartInfo $found.Path, (@($Arguments | ForEach-Object { ConvertTo-Argument $_ }) -join ' ')
+    $start.WorkingDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
+    $start.UseShellExecute = $false
+    $start.RedirectStandardInput = $start.RedirectStandardOutput = $start.RedirectStandardError = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $code, $ended = $null, $false
     try {
-        $global:LASTEXITCODE = $null  # a command that never started must not keep an old 0
-        $lines = @(& $File @Arguments 2>&1 | ForEach-Object { "$_" })
-        $code = $global:LASTEXITCODE
+        $process.StandardInput.Close()  # a question must not wait for an answer
+        $streams = $process.StandardOutput.ReadToEndAsync(), $process.StandardError.ReadToEndAsync()
+        $ended = $process.WaitForExit($MaximumSeconds * 1000)
     } finally {
-        $ErrorActionPreference = $previous
+        if (-not $ended) { Stop-Tree $process }  # also after Ctrl+C
     }
+    $complete = [Threading.Tasks.Task]::WaitAll($streams, 10000)
+    if ($ended) { $code = $process.ExitCode }
+    $lines = @($streams | Where-Object { $_.IsCompleted } | ForEach-Object { $_.Result -split '\r\n|\n|\r' } |
+            ForEach-Object { $_ -replace '\x1b\[[0-9;]*[A-Za-z]' } | Where-Object { $_.Trim() })
     if (Test-Path $Work) {
         Add-Content -Path $logPath -Encoding UTF8 -Value (@("> $File $($Arguments -join ' ')") + $lines + "exit code $code")
     }
-    $lines | ForEach-Object { Write-Host "  $_" }
-    Assert ($code -eq 0) "$([IO.Path]::GetFileName($File)) failed with exit code '$code'"
-    Assert (-not ($lines -match '^\s*Error:')) "$([IO.Path]::GetFileName($File)) reported an error"
+    if ($Private) { Write-Host '  (ids of the device, see session.log)' }
+    else { $lines | ForEach-Object { Write-Host "  $($_ -replace '(ST-LINK SN\s*:\s*)\S+', '$1(see session.log)')" } }
+    Assert $ended "$name did not finish within $MaximumSeconds s and was stopped"
+    Assert $complete "$name left its output open"
+    Assert ($code -eq 0) "$name failed with exit code '$code'"
+    # The programmer holds "Error: " and "Error : ". A line that only contains the word is no error.
+    Assert (-not ($lines -match '^\s*Error\s*:')) "$name reported an error"
     return $lines
 }
 
@@ -89,7 +123,7 @@ function Get-State {
 
 function Set-State($State, [string]$Name, $Value) {
     $State | Add-Member -NotePropertyName $Name -NotePropertyValue $Value -Force
-    $State | ConvertTo-Json | Set-Content "$statePath.tmp" -Encoding ASCII
+    $State | ConvertTo-Json -Depth 4 | Set-Content "$statePath.tmp" -Encoding ASCII
     Move-Item "$statePath.tmp" $statePath -Force
 }
 
@@ -99,16 +133,88 @@ function Assert-Space {
     Assert ($drive.AvailableFreeSpace -gt $MinimumFree) "less than $([math]::Round($MinimumFree / 1MB)) MB free on $($drive.Name)"
 }
 
-function Read-Flash([string]$Path) {
+# ST-LINK serial numbers as printed by "-l" (UM2237, 3.2.9).
+function Get-Probe {
+    return @(Invoke-Checked $Programmer @('-l') | Where-Object { $_ -match '^\s*ST-LINK SN\s*:\s*([0-9A-F]{8,})\s*$' } |
+            ForEach-Object { $Matches[1].ToUpperInvariant() } | Select-Object -Unique)
+}
+
+# "sn" selects the ST-LINK in every call; without it the programmer takes the first one.
+function Get-Link([string]$Probe) {
+    return '-c', 'port=SWD', "sn=$Probe", 'mode=UR', 'reset=HWrst', 'freq=950'
+}
+
+# Rows look like "0x08000000 : 20000600 08006BA9" or "@0x08000000 : 0x20000600 ..." (UM2237, figure 119).
+function Read-Word([string]$Probe, [long]$Address, [int]$Count) {
+    $words = @()
+    foreach ($line in Invoke-Checked $Programmer ((Get-Link $Probe) + @('-r32', ('0x{0:X8}' -f $Address), ('0x{0:X}' -f (4 * $Count)))) -Private) {
+        if ($line -match '^\s*@?0x([0-9A-F]{8})\s*:((\s+(0x)?[0-9A-F]{8})+)\s*$' -and [Convert]::ToInt64($Matches[1], 16) -eq $Address + 4 * $words.Count) {
+            $words += @($Matches[2].Trim() -split '\s+' | ForEach-Object { ($_ -replace '^0x').ToUpperInvariant() })
+        }
+    }
+    Assert ($words.Count -eq $Count) ('no readable answer for address 0x{0:X8}' -f $Address)
+    return $words
+}
+
+# RM0410 Rev 5: 44.6.1 device id code, 45.1 unique id, 45.2 Flash size. CPUID is defined by Arm.
+function Get-Device([string]$Probe) {
+    $cpu = @(Read-Word $Probe 0xE000ED00L 1)[0]
+    Assert ($cpu -match '^411FC27') 'the CPU is not a Cortex-M7'
+    $code = @(Read-Word $Probe 0xE0042000L 1)[0]
+    Assert ($code -match '451$') 'the device is not an STM32F76x or STM32F77x'
+    $unique = @(Read-Word $Probe 0x1FF0F420L 3) -join ''
+    Assert ($unique -notmatch '^(0{24}|F{24})$') 'the device has no unique id'
+    # The size is the upper half of this word, address 0x1FF0F442.
+    $size = [Convert]::ToInt32((@(Read-Word $Probe 0x1FF0F440L 1)[0]).Substring(0, 4), 16)
+    Assert ($size * 1KB -eq $flashBytes) 'the device has another Flash size'
+    return New-Object PSObject -Property @{ probe = $Probe; cpu = $cpu; device = $code; unique = $unique; kilobytes = $size }
+}
+
+# Called directly before and after each write. The programmer cannot make a write depend
+# on an id, so a target exchanged behind the same ST-LINK within seconds is only noticed.
+function Assert-Board($State) {
+    Assert ($State.PSObject.Properties['board_ids']) 'run the step "backup" first'
+    $known = $State.board_ids
+    Assert (@(Get-Probe) -contains $known.probe) 'the ST-LINK of this session is not connected'
+    $device = Get-Device $known.probe
+    foreach ($id in 'cpu', 'device', 'unique', 'kilobytes') {
+        Assert ($device.$id -eq $known.$id) "the connected board is not the board of the backup, its '$id' differs"
+    }
+}
+
+function Read-Flash([string]$Probe, [string]$Path) {
     Assert (-not (Test-Path $Path)) "$Path exists; nothing is overwritten"
-    $null = Invoke-Checked $Programmer ($link + @('-u', '0x08000000', ('0x{0:X}' -f $flashBytes), $Path))
-    Assert ((Test-Path $Path) -and (Get-Item $Path).Length -eq $flashBytes) "the Flash dump $Path is incomplete"
+    $partial = Join-Path $Work "partial-$([IO.Path]::GetFileName($Path))"
+    if (Test-Path $partial) { Remove-Item $partial }  # left by a read that did not finish
+    $null = Invoke-Checked $Programmer ((Get-Link $Probe) + @('-u', '0x08000000', ('0x{0:X}' -f $flashBytes), $partial))
+    Assert ((Test-Path $partial) -and (Get-Item $partial).Length -eq $flashBytes) "the Flash dump $Path is incomplete"
+    Move-Item $partial $Path
     return Get-Sha $Path
 }
 
-function Assert-Backup($State) {
+function Get-Stamped([string]$Name) {
+    return Join-Path $Work ('{0}-{1:yyyyMMdd-HHmmss-fff}.bin' -f $Name, (Get-Date))
+}
+
+# Both copies were equal, so one good copy is enough.
+function Get-Backup($State) {
     Assert ($State.PSObject.Properties['backup']) 'run the step "backup" first'
-    Assert ((Get-Sha (Join-Path $Work 'backup-1.bin')) -eq $State.backup) 'backup-1.bin has changed since the backup'
+    foreach ($name in 'backup-1.bin', 'backup-2.bin') {
+        $path = Join-Path $Work $name
+        if ((Test-Path $path -PathType Leaf) -and (Get-Sha $path) -eq $State.backup) { return $path }
+        Write-Host "  $name is missing or has changed since the backup"
+    }
+    throw 'no copy of the backup is intact'
+}
+
+# Between the two marks the contents of the Flash are unknown, whatever interrupts the script.
+function Write-Flash($State, [string[]]$What) {
+    Assert-Board $State
+    Set-State $State 'board' 'unknown'
+    Set-State $State 'flash' ''
+    $null = Invoke-Checked $Programmer ((Get-Link $State.board_ids.probe) + @('-w') + $What + @('-v'))
+    try { Assert-Board $State }
+    catch { throw "another device may have been written: $($_.Exception.Message)" }
 }
 
 function Get-Captures([string]$Name) {
@@ -164,7 +270,8 @@ try {
             $digest = Get-Sha $images.exp005
             # The unmodified board image has to call every kernel in its timed intervals.
             $null = Invoke-Checked $Python @("$scripts/emulate_m7.py", $images.exp005, "$Work/trace.ndjson", '--benchmark-only')
-            $null = Invoke-Checked $Python @("$scripts/analyze.py", '--input', "$Work/trace.ndjson", '--benchmark-only', '--output', "$Work/trace")
+            $null = Invoke-Checked $Python @("$scripts/analyze.py", '--input', "$Work/trace.ndjson", '--benchmark-only',
+                '--image', $images.exp005, '--output', "$Work/trace")
             $state = New-Object PSObject
             Set-State $state 'commit' $commit
             Set-State $state 'exp005' $digest
@@ -172,30 +279,45 @@ try {
         'backup' {
             $state = Get-State
             Assert (-not $state.PSObject.Properties['backup']) 'the backup exists already'
-            $identity = Invoke-Checked $Programmer ($link + @('-r32', '0xE000ED00', '4'))
-            Assert ($identity -match '411FC27') 'the CPU is not a Cortex-M7'
-            $first, $second = 'backup-1.bin', 'backup-2.bin' | ForEach-Object { Read-Flash (Join-Path $Work $_) }
+            $probes = @(Get-Probe)
+            Assert ($probes.Count -gt 0) 'no ST-LINK with a serial number is connected'
+            Assert ($probes.Count -eq 1) "$($probes.Count) ST-LINK probes are connected; leave only the board of the experiment"
+            $device = Get-Device $probes[0]
+            foreach ($name in 'backup-1.bin', 'backup-2.bin') {
+                $old = Join-Path $Work $name  # of an attempt that was not registered
+                if (Test-Path $old) { Move-Item $old (Get-Stamped 'unregistered') }
+            }
+            $first, $second = 'backup-1.bin', 'backup-2.bin' | ForEach-Object { Read-Flash $device.probe (Join-Path $Work $_) }
             Assert ($first -eq $second) 'the two Flash reads differ'
             # Programming starts only from a known state. Another image needs a decision first.
             $null = Invoke-Checked $Python @("$scripts/session.py", 'compare', $images.exp003, "$Work/backup-1.bin")
+            Set-State $state 'board_ids' $device
+            Assert-Board $state  # still the same board after both reads
             Set-State $state 'board' 'exp003'
+            Set-State $state 'flash' $first
             Set-State $state 'backup' $first
         }
         'program' {
             Assert $Image 'name the image with -Image'
             $state = Get-State
-            Assert-Backup $state
+            $null = Get-Backup $state
             $file = $images[$Image]
             $wanted = if ($Image -eq 'exp005') { $state.exp005 } else { (Get-Content $manifests[$Image] -Raw | ConvertFrom-Json).executable_sha256 }
             Assert ((Get-Sha $file) -eq $wanted) "$Image has changed since the check"
             if ($Image -eq 'exp005') { Test-StageA }
-            Set-State $state 'board' 'unknown'
-            $null = Invoke-Checked $Programmer ($link + @('-w', $file, '-v'))
-            $dump = Join-Path $Work ('flash-{0}-{1:yyyyMMdd-HHmmss-fff}.bin' -f $Image, (Get-Date))
-            $null = Read-Flash $dump
+            Assert $state.flash 'an earlier write did not finish; run the step "restore" first'
+            Assert-Board $state
+            $current = Get-Stamped 'current'
+            Assert ((Read-Flash $state.board_ids.probe $current) -eq $state.flash) "the Flash has changed since the last step, see $current"
+            Remove-Item $current
+            Write-Flash $state $file
+            $dump = Get-Stamped "flash-$Image"
+            $flash = Read-Flash $state.board_ids.probe $dump
             $null = Invoke-Checked $Python @("$scripts/session.py", 'compare', $file, $dump)
-            $null = Invoke-Checked $Programmer ($link + @('-rst'))
+            Assert ((Get-Sha $file) -eq $wanted) "$Image has changed during the step"
             Set-State $state 'dump' $dump
+            Set-State $state 'flash' $flash
+            $null = Invoke-Checked $Programmer ((Get-Link $state.board_ids.probe) + @('-rst'))
             Set-State $state 'board' $Image
         }
         'capture' {
@@ -217,12 +339,19 @@ try {
         }
         'restore' {
             $state = Get-State
-            Assert-Backup $state
-            Set-State $state 'board' 'unknown'
-            $null = Invoke-Checked $Programmer ($link + @('-w', "$Work/backup-1.bin", '0x08000000', '-v'))
-            $after = Read-Flash (Join-Path $Work ('after-{0:yyyyMMdd-HHmmss-fff}.bin' -f (Get-Date)))
+            $backup = Get-Backup $state
+            Assert-Board $state
+            if ($state.flash) {
+                # An interrupted write leaves unknown contents and must not block the way back.
+                $current = Get-Stamped 'before-restore'
+                if ((Read-Flash $state.board_ids.probe $current) -eq $state.flash) { Remove-Item $current }
+                else { Write-Host "  the Flash was changed by something else; its contents are kept in $current" }
+            }
+            Write-Flash $state @($backup, '0x08000000')
+            $after = Read-Flash $state.board_ids.probe (Get-Stamped 'after')
             Assert ($after -eq $state.backup) 'the restored Flash differs from the backup'
-            $null = Invoke-Checked $Programmer ($link + @('-rst'))
+            Set-State $state 'flash' $after
+            $null = Invoke-Checked $Programmer ((Get-Link $state.board_ids.probe) + @('-rst'))
             Set-State $state 'board' 'exp003'
         }
         'ready' {

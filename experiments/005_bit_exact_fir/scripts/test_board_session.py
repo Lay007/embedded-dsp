@@ -9,6 +9,7 @@ show how the real programmer or board behave.
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -24,21 +25,49 @@ import vectors
 SHELL = shutil.which(os.environ.get("EXP005_SHELL", "")) or shutil.which("powershell") or shutil.which("pwsh")
 EXPERIMENT = "experiments/005_bit_exact_fir"
 
-# Acts like STM32_Programmer_CLI as far as board_session.ps1 uses it. The file
-# "fault" selects one defect.
+# Acts like STM32_Programmer_CLI as far as board_session.ps1 uses it. "boards" lists the
+# connected ones. The file "fault" selects a defect, after "@" the option it applies to.
+# Messages with "Error: " and "Error : " are in the executable of version 2.24.0. The
+# formats of -l and -r32 follow UM2237, figures 119 and 120. All other faults are made up.
 PROGRAMMER = '''
-import pathlib, struct, sys
+import json, pathlib, struct, sys, time
 here, a = pathlib.Path(__file__).parent, sys.argv[1:]
-flash, fault = here / "flash.bin", (here / "fault").read_text() if (here / "fault").exists() else ""
-(here / "calls").open("a").write(" ".join(a) + "\\n")
+fault, _, only = (here / "fault").read_text().partition("@") if (here / "fault").exists() else ("", "", "")
+if only and only not in a: fault = ""
+with (here / "calls").open("a") as calls: calls.write(" ".join(a) + "\\n")
+boards = json.loads((here / "boards").read_text())
+def leave(text, code=0, stream=sys.stdout):
+    print(text, file=stream); sys.exit(code)
 if fault == "exit code": sys.exit(1)
-if fault == "message": print("Error: ST-LINK error (DEV_TARGET_NOT_HALTED)"); sys.exit(0)
-if "-r32" in a: print("0xE000ED00 : " + ("410FC241" if fault == "cpu" else "411FC270"))
+if fault == "hang": time.sleep(300)
+if fault == "question": input("Continue? "); sys.exit(0)
+if fault == "stderr": leave("Error: ST-LINK error (DEV_USB_COMM_ERR)", stream=sys.stderr)
+if fault.startswith("says "): leave(fault[5:].replace("ESC", chr(27)))
+if fault == "harmless": print("Erase error counter: 0\\nno Error: none\\nWarning: Error correction is not available")
+if "-l" in a:
+    print("===== STLink Interface =====\\n-------- Connected ST-LINK Probes List --------")
+    for n, b in enumerate(boards): print(f"ST-Link Probe {n} :\\n   ST-LINK SN  : {b['probe']}\\n   ST-LINK FW  : V2J49M36")
+    sys.exit(0)
+probe = next((x[3:] for x in a if x.startswith("sn=")), None)
+board = next((b for b in boards if probe in (None, b["probe"])), None)
+if board is None: leave("Error: No debug probe detected.", 1)
+print(f"ST-LINK SN  : {board['probe']}\\nDevice ID   : 0x451")
+memory = {0xE000ED00: "411FC270", 0xE0042000: "10016451", 0x1FF0F440: "0800FFFF",
+          **{0x1FF0F420 + 4 * n: w for n, w in enumerate(board["unique"])}, **{int(k, 16): v for k, v in board.get("memory", {}).items()}}
+flash = here / board["flash"]
+if "-r32" in a:
+    start, size = (int(x, 16) for x in a[a.index("-r32") + 1:][:2])
+    words = [memory[start + n] for n in range(0, size, 4)]
+    if fault == "half answer": words = words[:-1]
+    if fault == "other address": start += 16
+    if fault != "no answer": print(f"@0x{start:08X} :  " + "  ".join("0x" + w for w in words) if board.get("old format") else
+                                   f"0x{start:08X} : " + " ".join(words))
 if "-u" in a:
     data = bytearray(flash.read_bytes())
     if fault == "second read" and a[-1].endswith("backup-2.bin"): data[77] ^= 1
-    pathlib.Path(a[-1]).write_bytes(data[:1000] if fault == "short read" else data)
-if "-w" in a:
+    if fault != "no file": pathlib.Path(a[-1]).write_bytes(data[:1000] if fault == "short read" else data)
+    if fault == "killed while reading": pathlib.Path(a[-1]).write_bytes(data[:5000]); sys.exit(3)
+if "-w" in a and fault != "writes nothing":
     data, new = bytearray(flash.read_bytes()), pathlib.Path(a[a.index("-w") + 1]).read_bytes()
     if new[:4] == b"\\x7fELF":
         (offset, _, address, size), new = struct.unpack("<4I", new[56:72]), new
@@ -46,9 +75,14 @@ if "-w" in a:
     else:
         data[:] = new
     if fault == "write": data[600] ^= 1
+    if fault == "power lost while writing": data[700:] = b"\\xff" * len(data[700:])
     flash.write_bytes(data)
     if fault == "power lost while writing": sys.exit(3)
+    if fault == "hang after writing": time.sleep(300)
+    if fault == "target exchanged": boards[0]["unique"][2] = "0BADC0DE"; (here / "boards").write_text(json.dumps(boards))
 '''
+A = {"probe": "066AFF000000000000000001", "unique": ["00310041", "3137510B", "35363437"], "flash": "flash.bin"}
+B = {"probe": "066AFF000000000000000002", "unique": ["00280033", "3137510B", "35363437"], "flash": "other.bin"}
 
 # Acts like "cmake --build": afterwards the image belongs to the sources.
 CMAKE = '''
@@ -98,8 +132,8 @@ class Serial:
 TRACE = '''
 import sys
 sys.path.insert(0, {scripts!r})
-import test_analyze
-open(sys.argv[2], "wb").write(test_analyze.benchmark_record())
+import pathlib, test_analyze, vectors
+open(sys.argv[2], "wb").write(test_analyze.benchmark_record(image=vectors.digest(pathlib.Path(sys.argv[1]))))
 '''
 
 
@@ -159,6 +193,9 @@ class BoardSessionTest(unittest.TestCase):
         flash[5000:5010] = b"other data"
         self.initial = bytes(flash)
         (self.tools / "flash.bin").write_bytes(flash)
+        self.other = b"other board" + b"\x55" * ((2 << 20) - 11)
+        (self.tools / "other.bin").write_bytes(self.other)
+        self.connect(A)
         # With two PowerShell versions installed, 5.1 can find the module of 7 first. It
         # lists Get-FileHash as a cmdlet, but the library of 5.1 holds no such cmdlet.
         foreign = self.tools / "modules/Microsoft.PowerShell.Utility"
@@ -168,6 +205,15 @@ class BoardSessionTest(unittest.TestCase):
             "FunctionsToExport=@(); CmdletsToExport='Add-Member','ConvertFrom-Json','ConvertTo-Json','Get-Date','Get-FileHash',"
             "'New-Object','Select-Object','Sort-Object','Write-Host'}")
         self.programmer, self.cmake = self.command("programmer"), self.command("cmake")
+
+    def connect(self, *boards):
+        (self.tools / "boards").write_text(json.dumps(boards))
+
+    def flash(self):
+        return (self.tools / "flash.bin").read_bytes()
+
+    def writes(self):
+        return [c for c in self.calls() if "-w" in c.split()]
 
     def command(self, name):
         if os.name == "nt":
@@ -192,7 +238,7 @@ class BoardSessionTest(unittest.TestCase):
                                *["-Approved"] * approved], capture_output=True, text=True, env=environment, timeout=120, cwd=self.tools)
         text = done.stdout + done.stderr
         self.assertEqual(done.returncode, 0 if stops is None else 1, text)
-        self.assertIn(f"step {name}: done" if stops is None else f"STOPPED: {stops}", text)
+        self.assertRegex(text, f"step {name}: done" if stops is None else f"step {name}: STOPPED: .*{re.escape(stops)}")
         return text
 
     def calls(self):
@@ -221,7 +267,7 @@ class BoardSessionTest(unittest.TestCase):
         self.prepare()
         for action in ("program", "reset", "power-cycle"):
             self.capture(action)
-        self.assertIn("stage A: PASS, 3 runs", self.step("judge", approved=False))
+        self.assertIn("stage A: PASS, 3 independent runs", self.step("judge", approved=False))
         self.step("program", "-Image", "exp005")
         self.assertEqual(self.board(), "exp005")
         self.step("restore")
@@ -231,6 +277,12 @@ class BoardSessionTest(unittest.TestCase):
         (self.tools / "uart").write_bytes(b'{"type":"ready","experiment":3,"setup":false}\n')
         self.step("ready", "-Port", "COM0", stops="")
         self.assertGreater(len((self.work / "session.log").read_text(encoding="utf-8-sig")), 1000)
+        # Every call that reaches a target names the ST-LINK.
+        self.assertTrue(all(f"sn={A['probe']}" in c for c in self.calls() if "-c" in c.split()))
+        # Files that may be published later hold no id of the hardware.
+        for path in (*self.work.glob("exp00*/*"), self.work / "report.json"):
+            for secret in (A["probe"], *A["unique"][:2], "".join(A["unique"])):
+                self.assertNotIn(secret, path.read_text(encoding="utf-8", errors="replace"))
 
     def test_nothing_reaches_the_board_without_approval_or_order(self):
         for name in ("backup", "program", "capture", "restore", "ready"):
@@ -244,33 +296,157 @@ class BoardSessionTest(unittest.TestCase):
 
     def test_failures_of_the_backup_stop_the_session(self):
         self.step("check", approved=False)
-        for fault, reason in (("exit code", "programmer"), ("message", "programmer"), ("cpu", "the CPU is not a Cortex-M7"),
-                              ("short read", "the Flash dump"), ("second read", "the two Flash reads differ")):
+        for fault, reason in (("short read", "the Flash dump"), ("no file", "the Flash dump"), ("killed while reading", "programmer"),
+                              ("second read", "the two Flash reads differ")):
             with self.subTest(fault):
                 self.step("backup", fault=fault, stops=reason)
-                for path in self.work.glob("backup-*.bin"):
-                    path.unlink()
                 self.step("program", "-Image", "exp001", stops="run the step \"backup\" first")
-        self.assertFalse([c for c in self.calls() if "-w" in c.split()])
+        self.assertEqual(self.writes(), [])
         # An unknown image on the board needs a decision.
         (self.tools / "flash.bin").write_bytes(b"\xff" * (2 << 20))
         self.step("backup", stops="")
         self.step("program", "-Image", "exp001", stops="run the step \"backup\" first")
+        # Dumps of failed attempts were moved aside, so the step can be repeated.
+        (self.tools / "flash.bin").write_bytes(self.initial)
+        self.step("backup")
+        self.assertTrue(list(self.work.glob("unregistered-*.bin")))
+
+    def test_messages_of_the_programmer(self):
+        """D18: "Error : reset failed" with exit code 0 was accepted."""
+        self.step("check", approved=False)
+        for fault in ("exit code", "stderr", "says Error: ST-LINK error", "says Error : reset failed", "says ERROR: target", "says error :x",
+                      "says   Error: indented", "says ESC[31mError: colored"):
+            with self.subTest(fault):
+                self.step("backup", fault=fault, stops="programmer")
+        self.step("backup", fault="harmless")
+        # The write and its check were good, the reset was not: the image is known, but not running.
+        self.step("program", "-Image", "exp001", fault="says Error : reset failed@-rst", stops="programmer")
+        self.capture("reset", stops="the board holds 'unknown'")
+        self.step("program", "-Image", "exp001")
+        self.assertEqual(self.board(), "exp001")
+        self.step("restore", fault="says Error : reset failed@-rst", stops="programmer")
+        self.step("restore")
+        self.assertEqual((self.flash(), self.board()), (self.initial, "exp003"))
+
+    def test_programs_that_do_not_end_or_start(self):
+        self.step("check", approved=False)
+        for fault, reason in (("hang", "did not finish within 3 s"), ("question", "programmer")):
+            self.step("backup", "-MaximumSeconds", "3" if fault == "hang" else "60", fault=fault, stops=reason)
+        self.step("backup")
+        # Killing the programmer during a write is an interrupted write.
+        self.step("program", "-Image", "exp001", "-MaximumSeconds", "3", fault="hang after writing", stops="did not finish")
+        self.assertEqual(self.board(), "unknown")
+        good, self.programmer = self.programmer, self.tools / "missing.exe"
+        self.step("restore", stops="STM32_Programmer_CLI was not found")
+        self.programmer = self.tools / "damaged.exe"
+        self.programmer.write_bytes(b"no program")
+        self.step("restore", stops="")
+        self.programmer = good
+        self.step("restore")
+        self.assertEqual(self.flash(), self.initial)
+
+    def test_identification(self):
+        """D15: without complete ids there is no backup and later no write."""
+        self.step("check", approved=False)
+        for boards, reason in (([], "no ST-LINK"), ([{**A, "probe": "-"}], "no ST-LINK"), ([A, B], "2 ST-LINK probes are connected"),
+                               ([{**A, "unique": ["FFFFFFFF"] * 3}], "no unique id"), ([{**A, "unique": ["00000000"] * 3}], "no unique id"),
+                               ([{**A, "memory": {"0xE000ED00": "410FC241"}}], "the CPU is not a Cortex-M7"),
+                               ([{**A, "memory": {"0xE0042000": "10006449"}}], "not an STM32F76x"),
+                               ([{**A, "memory": {"0x1FF0F440": "0400FFFF"}}], "another Flash size")):
+            with self.subTest(reason):
+                self.connect(*boards)
+                self.step("backup", stops=reason)
+
+    def test_unreadable_ids(self):
+        self.step("check", approved=False)
+        for fault in ("no answer", "half answer", "other address"):
+            with self.subTest(fault):
+                self.step("backup", fault=fault, stops="no readable answer")
+        self.connect({**A, "old format": True})
+        text = self.step("backup")
+        for secret in (A["probe"], *A["unique"]):
+            self.assertNotIn(secret, text)  # a console may be copied into a report
+        for step in (("program", "-Image", "exp001"), ("restore",)):
+            for fault in ("no answer", "half answer", "exit code@-r32"):
+                self.step(*step, fault=fault, stops="")
+        self.assertEqual(self.writes(), [])
+
+    def test_another_board(self):
+        """D15: a board connected after the backup was programmed, although its Flash was not saved."""
+        self.step("check", approved=False)
+        self.step("backup")
+        exchanged = ([B], "the ST-LINK of this session"), ([{**B, "probe": A["probe"]}], "its 'unique' differs"), \
+            ([{**A, "probe": B["probe"]}], "the ST-LINK of this session"), ([], "the ST-LINK of this session")
+        for step in (("program", "-Image", "exp001"), ("restore",)):
+            for boards, reason in exchanged:
+                with self.subTest((step, reason)):
+                    self.connect(*boards)
+                    self.step(*step, stops=reason)
+        self.assertEqual(self.writes(), [])
+        self.assertEqual(((self.tools / "other.bin").read_bytes(), self.flash()), (self.other, self.initial))
+        # A second probe is no obstacle, whatever its place in the list: "sn" selects.
+        self.connect(B, A)
+        self.step("program", "-Image", "exp001")
+        # The same after an interrupted write: the way back exists only for the known board.
+        self.step("restore", fault="power lost while writing", stops="")
+        self.connect(B)
+        self.step("restore", stops="the ST-LINK of this session")
+        self.connect(A, B)
+        self.step("restore")
+        self.assertEqual(((self.tools / "other.bin").read_bytes(), self.flash()), (self.other, self.initial))
+
+    def test_target_exchanged_during_the_write(self):
+        """The programmer cannot prevent this. The step must at least not end well."""
+        self.step("check", approved=False)
+        self.step("backup")
+        self.step("program", "-Image", "exp001", fault="target exchanged", stops="another device may have been written")
+        self.assertEqual(self.board(), "unknown")
+
+    def test_flash_changed_by_something_else(self):
+        self.step("check", approved=False)
+        self.step("backup")
+        changed = self.initial[:5000] + b"new" + self.initial[5003:]
+        (self.tools / "flash.bin").write_bytes(changed)
+        self.step("program", "-Image", "exp001", stops="the Flash has changed since the last step")
+        self.assertEqual(self.writes(), [])
+        # Returning to the backup is allowed, but the unknown contents are kept.
+        self.step("restore")
+        self.assertEqual(self.flash(), self.initial)
+        kept, = self.work.glob("before-restore-*.bin")
+        self.assertEqual(kept.read_bytes(), changed)
+        self.step("program", "-Image", "exp001")
+        (self.tools / "flash.bin").write_bytes(self.initial)
+        self.step("program", "-Image", "exp001", stops="the Flash has changed since the last step")
 
     def test_failures_while_writing_leave_a_way_back(self):
         self.step("check", approved=False)
         self.step("backup")
-        for fault in ("exit code", "message", "write", "power lost while writing"):
+        for fault in ("exit code@-w", "says Error : flash@-w", "write", "power lost while writing", "writes nothing"):
             with self.subTest(fault):
                 self.assertIn("-Step restore", self.step("program", "-Image", "exp001", fault=fault, stops=""))
                 self.assertEqual(self.board(), "unknown")
                 self.capture("reset", stops="the board holds 'unknown'")
+                self.step("program", "-Image", "exp001", stops="an earlier write did not finish")
+                self.step("restore")
+                self.assertEqual(self.flash(), self.initial)
+        self.step("program", "-Image", "exp001")
         self.step("restore", fault="write", stops="the restored Flash differs")
+        self.step("restore", fault="power lost while writing", stops="")
         self.step("restore")
-        self.assertEqual((self.tools / "flash.bin").read_bytes(), self.initial)
+        self.assertEqual(self.flash(), self.initial)
+
+    def test_damaged_backup(self):
+        self.step("check", approved=False)
+        self.step("backup")
         (self.work / "backup-1.bin").write_bytes(b"changed")
-        self.step("restore", stops="backup-1.bin has changed")
-        self.assertEqual((self.tools / "flash.bin").read_bytes(), self.initial)
+        self.step("program", "-Image", "exp001")
+        self.assertIn("backup-1.bin is missing or has changed", self.step("restore"))
+        self.assertEqual(self.flash(), self.initial)
+        (self.work / "backup-2.bin").unlink()
+        count = len(self.calls())
+        for step in (("program", "-Image", "exp001"), ("restore",)):
+            self.step(*step, stops="no copy of the backup is intact")
+        self.assertEqual(len(self.calls()), count)
 
     def test_only_a_passed_stage_a_leads_to_experiment_005(self):
         self.prepare()
@@ -293,7 +469,7 @@ class BoardSessionTest(unittest.TestCase):
         self.step("backup", *full, stops="less than")
         self.step("backup")
         self.step("program", "-Image", "exp001", *full, stops="less than")
-        self.assertFalse([c for c in self.calls() if "-w" in c.split()])
+        self.assertEqual(self.writes(), [])
 
     def test_the_image_is_built_from_the_checked_commit(self):
         self.images[5].write_bytes(image(b"\7" * 900))
