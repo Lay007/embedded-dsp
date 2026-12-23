@@ -11,7 +11,7 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 - The owner of the board approved the complete session on 2026-12-23: backup, both images, resets, power cycles, captures and restoring the original image. Anything outside the plan needs a new approval, including option bytes, ST-LINK firmware and programming the Experiment 003 image by hand.
 - An operator has to be at the board for RESET and the power cycles. Agree on the start with them.
 - Read the [state of the lab board](../../platforms/stm32f767zi/README.md#state-of-the-lab-board) first. The `backup` step has to confirm it.
-- No independent review of the revision after the fourth one is recorded. Its findings are corrected, but the corrections were checked only by our own tests and CI.
+- An independent [regression review](report.md#regression-review-of-the-fourth-corrections) of `6512e7d` with Codex confirmed the corrections of D14 to D17 and found a remaining gap in D18. The gap is closed in `868c186`; that change was checked only by our own tests.
 - After the session, update this file, the report, the [experiment state](../../docs/roadmap.md#experiment-state) and the state of the lab board. If `restore` or `ready` did not finish, write that first.
 
 ## Decisions in force

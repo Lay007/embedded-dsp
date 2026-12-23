@@ -217,6 +217,23 @@ The good images execute the same instructions, multiplications and products as i
 
 **Error messages.** ST documents the options and the output formats of the programmer, but no list of error formats or exit codes was found in UM2237 Rev 21. The program itself (2.24.0) contains both `Error: ` and `Error : `. The other variants in the tests are synthetic. Missing messages are covered by checks of the result: every write is read back and compared.
 
+### Regression review of the fourth corrections
+
+An independent regression review of `6512e7d` was done with Codex. It covered only the mechanisms changed for D14 to D18 and used no board.
+
+| Checked | Outcome |
+| --- | --- |
+| The former M29 ELF | detected |
+| Trace of the good image | 34,000 timed calls traced correctly, 168 of them observed by instruction |
+| The two implementations of the call selection | equal for 20,000 examples |
+| Shortened trace; trace of another ELF | rejected |
+| Exchanged unique id of the microcontroller | write blocked |
+| Changed PC clock | no false PASS any more |
+| `Error : reset failed` with exit code 0 | the step stops |
+| `Error while resetting target` with exit code 0 from `-rst` during `restore` | **defect**: `step restore: done` |
+
+The last row was the rest of D18: the pattern required a colon after `Error`. It was reproduced with the simulated programmer and corrected in `868c186`; `test_failed_reset_without_a_colon` failed before the correction. The contents of the Flash were not at risk, because `restore` compares them separately. Only the statement that the board had been reset was wrong. The correction itself has been checked only by our own tests. The review did not repeat the earlier full audits, and it does not cover the real programmer, ST-LINK, port or board.
+
 ## Which differences were found
 
 ### Rounding
