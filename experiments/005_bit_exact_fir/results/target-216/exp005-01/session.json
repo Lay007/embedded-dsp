@@ -1,0 +1,25 @@
+{
+ "type": "session",
+ "schema": 2,
+ "capture_id": "06d3946c1dff47e49e04e6133ec13b92",
+ "series": "506763fc51334ea8965256af69492c07",
+ "order": 4,
+ "experiment": 5,
+ "operator_action": "program",
+ "image_sha256": "9418e84b26993bb195d6fe17b09a8f02f6049bca323bde2b394ed98d3dfca8d5",
+ "flash_dump_sha256": "68919930d3c0ec1b7d29595df1265c6bde1cc72cdf9179431e0345420fe57506",
+ "flash_matches_image": true,
+ "started": 97474.0396537,
+ "calendar_started": 1798012184.2314775,
+ "finished": 97547.4981289,
+ "calendar_finished": 1798012257.6899493,
+ "frames": [
+  {
+   "sequence": 0,
+   "begin": 97476.3089926,
+   "end": 97547.4975444,
+   "bytes": 654412
+  }
+ ],
+ "raw_sha256": "e6bff387514ef13deffe3f703b4f76b21714861ef3a3a9228e747418ba60fe7e"
+}

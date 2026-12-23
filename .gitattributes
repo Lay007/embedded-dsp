@@ -29,3 +29,5 @@
 /experiments/005_bit_exact_fir/** text eol=lf
 # The lock file stores SHA-256 of the LF bytes.
 /tests/vectors/005_bit_exact_fir/** text eol=lf
+# The manifest hashes the captures byte for byte.
+/experiments/005_bit_exact_fir/results/target-216/** -text

@@ -1,0 +1,25 @@
+{
+ "type": "session",
+ "schema": 2,
+ "capture_id": "0784c4f2ec8c47d79de9546984877bd4",
+ "series": "506763fc51334ea8965256af69492c07",
+ "order": 3,
+ "experiment": 1,
+ "operator_action": "power-cycle",
+ "image_sha256": "093bd555dd25435124edc791f39aa7b39feec0d7fea83efee59d544393e401c4",
+ "flash_dump_sha256": "504daa4fd08a8a2a9b2ce0ce1f46209ffd3d9d8b6dea510d33b67cf4865c0042",
+ "flash_matches_image": true,
+ "started": 97349.639297,
+ "calendar_started": 1798012059.8311198,
+ "finished": 97383.578761,
+ "calendar_finished": 1798012093.7705815,
+ "frames": [
+  {
+   "sequence": 0,
+   "begin": 97350.9134835,
+   "end": 97383.5782093,
+   "bytes": 378570
+  }
+ ],
+ "raw_sha256": "e88acc0ac379ab1b2bf28694f9202329aa071799ccabfb5a34098407c91992e3"
+}

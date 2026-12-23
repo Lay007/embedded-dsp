@@ -1,0 +1,99 @@
+{
+ "status": "PASS",
+ "evidence_level": "TARGET",
+ "configuration": {
+  "type": "begin",
+  "experiment": 1,
+  "protocol": 1,
+  "platform": "NUCLEO-F767ZI",
+  "sequence": 0,
+  "clock_ok": true,
+  "compiler": "15.3.1 20260627",
+  "fixture_sha256": "35b883155d64c6ff6553d3bd97beaba443b726f42a6d3efbd651eeba16fc66c2",
+  "core_hz": 216000000,
+  "reset_flags": 67108864,
+  "rcc_cr": 50364803,
+  "rcc_pllcfgr": 687893520,
+  "rcc_cfgr": 37898,
+  "pwr_cr1": 245760,
+  "pwr_csr1": 212992,
+  "flash_acr": 7,
+  "scb_ccr": 262656,
+  "scb_cpacr": 15728640,
+  "systick_ctrl": 65543,
+  "systick_load": 215999,
+  "dwt_ctrl": 1073741825,
+  "primask": 0,
+  "backend_bytes": 792,
+  "benchmark_buffers_bytes": 1024
+ },
+ "complete_frames": 1,
+ "timings": [
+  [
+   {
+    "implementation": "empty",
+    "block": 16,
+    "median": 116,
+    "min": 116,
+    "max": 197
+   },
+   {
+    "implementation": "c",
+    "block": 16,
+    "median": 18205,
+    "min": 18205,
+    "max": 18314
+   },
+   {
+    "implementation": "cmsis",
+    "block": 16,
+    "median": 3559,
+    "min": 3559,
+    "max": 3649
+   },
+   {
+    "implementation": "empty",
+    "block": 64,
+    "median": 116,
+    "min": 116,
+    "max": 116
+   },
+   {
+    "implementation": "c",
+    "block": 64,
+    "median": 70739,
+    "min": 70739,
+    "max": 70847
+   },
+   {
+    "implementation": "cmsis",
+    "block": 64,
+    "median": 12641,
+    "min": 12641,
+    "max": 12733
+   },
+   {
+    "implementation": "empty",
+    "block": 128,
+    "median": 116,
+    "min": 116,
+    "max": 116
+   },
+   {
+    "implementation": "c",
+    "block": 128,
+    "median": 140840,
+    "min": 140747,
+    "max": 140856
+   },
+   {
+    "implementation": "cmsis",
+    "block": 128,
+    "median": 24745,
+    "min": 24745,
+    "max": 24836
+   }
+  ]
+ ],
+ "raw_sha256": "36edd79b525c845d5b0cde81d7b5c6cce3f09f8dd13fff480b568b8e6a16a7bc"
+}

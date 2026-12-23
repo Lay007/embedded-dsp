@@ -1,0 +1,229 @@
+{
+ "schema": 1,
+ "experiment": 5,
+ "session_date": "2026-12-23",
+ "evidence_level": "TARGET",
+ "images": {
+  "exp001": {
+   "source_commit": "748bd96cd69d37622139a6d2bb82966e3e1d18cd",
+   "elf_sha256": "093bd555dd25435124edc791f39aa7b39feec0d7fea83efee59d544393e401c4",
+   "loadable_sha256": "46853da99532c049d3a1ef0d746e1b1aaa1040e0dfa099bfce2b746ff3aca3ab",
+   "loadable_bytes": 119548,
+   "definitions": "ARM_MATH_LOOPUNROLL EXP000_CLOCK_MHZ=216 STM32F767xx",
+   "configure": "-G Ninja -DEXP001_TARGET=ON",
+   "recorded_in": "../../../001_fir/results/target-216/manifest.json"
+  },
+  "exp005": {
+   "source_commit": "868c1867df2a2dbb9700aeb03a41bd1b693c7134",
+   "last_commit_that_changed_the_firmware_sources": "5bd3820fd428f85686d28e2d76b1c6d14996cfc1",
+   "elf_sha256": "9418e84b26993bb195d6fe17b09a8f02f6049bca323bde2b394ed98d3dfca8d5",
+   "loadable_sha256": "9212817a2856b3be76b5f14b6c27467af1171af2fcae68430cef13d4aaea1eec",
+   "loadable_bytes": 122372,
+   "definitions": "ARM_MATH_LOOPUNROLL EXP000_CLOCK_MHZ=216 EXP005_CACHES=0 STM32F767xx",
+   "configure": "-G Ninja -DEXP005_TARGET=ON"
+  }
+ },
+ "image_notes": [
+  "loadable_sha256 is the hash of `arm-none-eabi-objcopy -O binary`. It was reproduced from an export of every commit named here, in another directory.",
+  "elf_sha256 depends on the build directory, because the debug information holds paths. The ELF is not published for that reason.",
+  "The Experiment 001 image was built before its sources were committed. Its recorded source hashes equal the named commit, apart from the line endings of the linker script."
+ ],
+ "tools": {
+  "compiler": "arm-none-eabi-gcc 15.3.1 20260627, GNU Tools for STM32 15.3.rel2.20261015-0600",
+  "cmake": "4.4.4",
+  "ninja": "1.13.2",
+  "programmer": "STM32CubeProgrammer 2.24.0",
+  "st_link_firmware": "V2J49M36",
+  "python": "3.13.17",
+  "python_packages": "requirements.txt",
+  "powershell": "5.1"
+ },
+ "compiler_flags": "-O2 -g -ffp-contract=off -fno-fast-math -fno-lto -ffunction-sections -fdata-sections -std=gnu11 -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -mlittle-endian -mthumb",
+ "dependencies": {
+  "CMSIS-DSP": "1.16.2, d5717e454fec0337bef114a21f1d2d01d74f2701",
+  "CMSIS-Core": "5.9.0, 2b7495b8535bdcb306dac29b9ded4cfb679d7e5c",
+  "cmsis_device_f7": "1.2.10, 2352e888e821aa0f4fe549bd5ea81d29c67a3222"
+ },
+ "target": {
+  "board": "NUCLEO-F767ZI",
+  "microcontroller": "STM32F767ZIT6, Cortex-M7, revision Z",
+  "supply_volts_reported_by_the_programmer": 3.22
+ },
+ "configuration": {
+  "core_hz_nominal": 216000000,
+  "clock_source": "HSI through the PLL, absolute frequency not measured",
+  "flash_wait_states": 7,
+  "flash_accelerator": false,
+  "flash_prefetch": false,
+  "instruction_cache": false,
+  "data_cache": false,
+  "code_memory": "Flash, 0x08000000",
+  "data_memory": "RAM, except the taps of exp001/c_f32",
+  "systick": {
+   "enabled": true,
+   "interrupt": true,
+   "clock": "core",
+   "period_cycles": 216000
+  },
+  "dma": false,
+  "timer": "DWT cycle counter"
+ },
+ "registers": {
+  "core_hz": 216000000,
+  "rcc_cr": 50364803,
+  "rcc_pllcfgr": 687893520,
+  "rcc_cfgr": 37898,
+  "pwr_cr1": 245760,
+  "pwr_csr1": 212992,
+  "flash_acr": 7,
+  "scb_ccr": 262656,
+  "scb_cpacr": 15728640,
+  "systick_ctrl": 65543,
+  "systick_load": 215999,
+  "dwt_ctrl": 1073741825,
+  "primask": 0
+ },
+ "filter": {
+  "taps": 31,
+  "taps_computed_by_cmsis_q15": 32,
+  "sample_rate_hz": 48000,
+  "sample_rate_note": "A model parameter for the load and the margin. No converter was running.",
+  "blocks": {
+   "exp001 image": [
+    16,
+    64,
+    128
+   ],
+   "q15_taps": [
+    16,
+    32,
+    64,
+    128,
+    256
+   ],
+   "exp001 and exp001_ram series": [
+    16,
+    64,
+    128
+   ]
+  }
+ },
+ "calls_per_series": {
+  "exp001 image": {
+   "warmup": 8,
+   "measured": 101
+  },
+  "exp005 image": {
+   "warmup": 8,
+   "measured": 1000
+  }
+ },
+ "numeric_contracts": {
+  "c_q15": "half_away",
+  "dual_q15": "half_away",
+  "cmsis_q15": "floor",
+  "c_f32": "float32 against binary64",
+  "cmsis_f32": "float32 against binary64",
+  "definition": "../../numeric_contract.md"
+ },
+ "runs": {
+  "01": "after programming",
+  "02": "after RESET",
+  "03": "after a supply interruption"
+ },
+ "redaction": {
+  "changed_files": [],
+  "left_out": [
+   "Flash dumps",
+   "state.json and session.log, which hold the ids of the hardware",
+   "ELF and map files, which hold local paths"
+  ],
+  "note": "The published raw.ndjson, session.json, summary.json and report.json are byte for byte the files of the session."
+ },
+ "files": {
+  "derived.json": {
+   "bytes": 3236,
+   "sha256": "65381fc3632b25677d828265b0a4cc788ed4eb1e4d03534e0324b9e2989e05c8"
+  },
+  "exp001-01/raw.ndjson": {
+   "bytes": 379101,
+   "sha256": "36edd79b525c845d5b0cde81d7b5c6cce3f09f8dd13fff480b568b8e6a16a7bc"
+  },
+  "exp001-01/session.json": {
+   "bytes": 734,
+   "sha256": "c3f9ae70d00d3c0ab3fbe259f2da0b8a90f96d63b1eb533dfc414597070daf74"
+  },
+  "exp001-01/summary.json": {
+   "bytes": 1838,
+   "sha256": "c9f6daa56399ec63d4d20c8cbc20a54d8d796ec68c0c7169e1c0627c6e6abde8"
+  },
+  "exp001-02/raw.ndjson": {
+   "bytes": 379101,
+   "sha256": "36edd79b525c845d5b0cde81d7b5c6cce3f09f8dd13fff480b568b8e6a16a7bc"
+  },
+  "exp001-02/session.json": {
+   "bytes": 735,
+   "sha256": "1e76fc70d6f74c68e7d53ba5ea2e7ba0dc0e68a740522b345e7dce50b02104fb"
+  },
+  "exp001-02/summary.json": {
+   "bytes": 1838,
+   "sha256": "c9f6daa56399ec63d4d20c8cbc20a54d8d796ec68c0c7169e1c0627c6e6abde8"
+  },
+  "exp001-03/raw.ndjson": {
+   "bytes": 379102,
+   "sha256": "e88acc0ac379ab1b2bf28694f9202329aa071799ccabfb5a34098407c91992e3"
+  },
+  "exp001-03/session.json": {
+   "bytes": 739,
+   "sha256": "d35469ae5e6fa1efa5761a8b66e00256a5dccdadd449317379f71499aa4c0ee4"
+  },
+  "exp001-03/summary.json": {
+   "bytes": 1839,
+   "sha256": "a54774b0160befbde7e5430cf31cd2a5737a978fd3912af2313634f1438331b5"
+  },
+  "exp005-01/raw.ndjson": {
+   "bytes": 654956,
+   "sha256": "e6bff387514ef13deffe3f703b4f76b21714861ef3a3a9228e747418ba60fe7e"
+  },
+  "exp005-01/session.json": {
+   "bytes": 737,
+   "sha256": "f36205cade2963fdf3177bfd63a9d787f0f400f0f22ea80822a1149c4b682688"
+  },
+  "exp005-01/summary.json": {
+   "bytes": 20144,
+   "sha256": "4e38520295199ca83f943f74c18c9e6bd431b426ac448420bded4efff16186c6"
+  },
+  "exp005-02/raw.ndjson": {
+   "bytes": 654956,
+   "sha256": "e6bff387514ef13deffe3f703b4f76b21714861ef3a3a9228e747418ba60fe7e"
+  },
+  "exp005-02/session.json": {
+   "bytes": 734,
+   "sha256": "62b13a3d377d03b581e669ccf61e3bcb25b6cb84dea805b33f09a57d82035c11"
+  },
+  "exp005-02/summary.json": {
+   "bytes": 20144,
+   "sha256": "4e38520295199ca83f943f74c18c9e6bd431b426ac448420bded4efff16186c6"
+  },
+  "exp005-03/raw.ndjson": {
+   "bytes": 654957,
+   "sha256": "e6762c9d42d6852341f067393ed038165d90aa31b52562da8b4dc2fcfa0d6b90"
+  },
+  "exp005-03/session.json": {
+   "bytes": 741,
+   "sha256": "2fc76575ec3f8d6edffb588f9953cd84da0d6788b1a79578f47e1f9fe07776c5"
+  },
+  "exp005-03/summary.json": {
+   "bytes": 20178,
+   "sha256": "0bd2d7fb09b7cab9bee56aa94c611097b981dcc828e5c6e710fd39ec76bc2c65"
+  },
+  "flash_lines.ndjson": {
+   "bytes": 5846,
+   "sha256": "021ef613df70659b3667b26879233d7cda9193348e166a497c4445a8a8352e5f"
+  },
+  "report.json": {
+   "bytes": 12448,
+   "sha256": "98350ce0a8cbbc28096b3370de50c6128554391a3d9189a93ab7ba96cbdfbfdf"
+  }
+ }
+}

@@ -1,0 +1,602 @@
+[
+ {
+  "stage": "A",
+  "status": "PASS",
+  "captures": 3,
+  "independent_runs": 3,
+  "largest_percent": 0.0,
+  "runs": {
+   "exp001-01": {
+    "largest_percent": 0.0,
+    "exact": "0",
+    "series": "c/block=16/median"
+   },
+   "exp001-02": {
+    "largest_percent": 0.0,
+    "exact": "0",
+    "series": "c/block=16/median"
+   },
+   "exp001-03": {
+    "largest_percent": 0.0,
+    "exact": "0",
+    "series": "c/block=16/median"
+   }
+  },
+  "verified": [
+   "exp001-01 and exp001-02: the board started again: the frame counter went from 0 to 0",
+   "exp001-03: the reset flags show a power-on reset",
+   "exp001-02 and exp001-03: the board started again: the frame counter went from 0 to 0 and the reset flags differ"
+  ],
+  "inferred": [],
+  "stated_by_operator": [
+   "exp001-01: program",
+   "exp001-02: reset",
+   "exp001-03: power-cycle"
+  ],
+  "explain": [
+   "two runs hold the same frame byte for byte; possible after a reset"
+  ],
+  "problems": []
+ },
+ {
+  "stage": "A2 to E",
+  "status": "PASS",
+  "captures": 3,
+  "independent_runs": 3,
+  "largest_percent_between_runs": 0.0081,
+  "verified": [
+   "exp005-01 and exp005-02: the board started again: the frame counter went from 0 to 0",
+   "exp005-03: the reset flags show a power-on reset",
+   "exp005-02 and exp005-03: the board started again: the frame counter went from 0 to 0 and the reset flags differ"
+  ],
+  "inferred": [],
+  "stated_by_operator": [
+   "exp005-01: program",
+   "exp005-02: reset",
+   "exp005-03: power-cycle"
+  ],
+  "explain": [
+   "two runs hold the same frame byte for byte; possible after a reset"
+  ],
+  "problems": [],
+  "comparisons": {
+   "A2 layout and measurement code": [
+    {
+     "series": "exp001/c_f32",
+     "reference": "Experiment 001 c",
+     "block": 16,
+     "median": {
+      "cycles": 17703,
+      "reference": 18205,
+      "percent": -2.757
+     },
+     "minimum": {
+      "cycles": 17673,
+      "reference": 18205,
+      "percent": -2.922
+     }
+    },
+    {
+     "series": "exp001/c_f32",
+     "reference": "Experiment 001 c",
+     "block": 64,
+     "median": {
+      "cycles": 68688,
+      "reference": 70739,
+      "percent": -2.899
+     },
+     "minimum": {
+      "cycles": 68623,
+      "reference": 70739,
+      "percent": -2.991
+     }
+    },
+    {
+     "series": "exp001/c_f32",
+     "reference": "Experiment 001 c",
+     "block": 128,
+     "median": {
+      "cycles": 136605,
+      "reference": 140840,
+      "percent": -3.007
+     },
+     "minimum": {
+      "cycles": 136519,
+      "reference": 140747,
+      "percent": -3.004
+     }
+    },
+    {
+     "series": "exp001/cmsis_f32",
+     "reference": "Experiment 001 cmsis",
+     "block": 16,
+     "median": {
+      "cycles": 3516,
+      "reference": 3559,
+      "percent": -1.208
+     },
+     "minimum": {
+      "cycles": 3516,
+      "reference": 3559,
+      "percent": -1.208
+     }
+    },
+    {
+     "series": "exp001/cmsis_f32",
+     "reference": "Experiment 001 cmsis",
+     "block": 64,
+     "median": {
+      "cycles": 12396,
+      "reference": 12641,
+      "percent": -1.938
+     },
+     "minimum": {
+      "cycles": 12396,
+      "reference": 12641,
+      "percent": -1.938
+     }
+    },
+    {
+     "series": "exp001/cmsis_f32",
+     "reference": "Experiment 001 cmsis",
+     "block": 128,
+     "median": {
+      "cycles": 24220,
+      "reference": 24745,
+      "percent": -2.122
+     },
+     "minimum": {
+      "cycles": 24220,
+      "reference": 24745,
+      "percent": -2.122
+     }
+    }
+   ],
+   "A3 tap memory": [
+    {
+     "series": "exp001_ram/c_f32",
+     "reference": "exp001/c_f32",
+     "block": 16,
+     "median": {
+      "cycles": 16215.0,
+      "reference": 17703.0,
+      "percent": -8.405
+     },
+     "minimum": {
+      "cycles": 16185,
+      "reference": 17673,
+      "percent": -8.42
+     }
+    },
+    {
+     "series": "exp001_ram/c_f32",
+     "reference": "exp001/c_f32",
+     "block": 64,
+     "median": {
+      "cycles": 62736.0,
+      "reference": 68688.0,
+      "percent": -8.665
+     },
+     "minimum": {
+      "cycles": 62671,
+      "reference": 68623,
+      "percent": -8.673
+     }
+    },
+    {
+     "series": "exp001_ram/c_f32",
+     "reference": "exp001/c_f32",
+     "block": 128,
+     "median": {
+      "cycles": 124681.0,
+      "reference": 136604.0,
+      "percent": -8.728
+     },
+     "minimum": {
+      "cycles": 124615,
+      "reference": 136519,
+      "percent": -8.72
+     }
+    }
+   ],
+   "B coefficients and input": [
+    {
+     "series": "q15_taps/c_f32",
+     "reference": "exp001_ram/c_f32",
+     "block": 16,
+     "median": {
+      "cycles": 16280.0,
+      "reference": 16215.0,
+      "percent": 0.401
+     },
+     "minimum": {
+      "cycles": 16203,
+      "reference": 16185,
+      "percent": 0.111
+     }
+    },
+    {
+     "series": "q15_taps/c_f32",
+     "reference": "exp001_ram/c_f32",
+     "block": 64,
+     "median": {
+      "cycles": 62766.0,
+      "reference": 62736.0,
+      "percent": 0.048
+     },
+     "minimum": {
+      "cycles": 62755,
+      "reference": 62671,
+      "percent": 0.134
+     }
+    },
+    {
+     "series": "q15_taps/c_f32",
+     "reference": "exp001_ram/c_f32",
+     "block": 128,
+     "median": {
+      "cycles": 124775.0,
+      "reference": 124681.0,
+      "percent": 0.075
+     },
+     "minimum": {
+      "cycles": 124633,
+      "reference": 124615,
+      "percent": 0.014
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_f32",
+     "reference": "exp001/cmsis_f32",
+     "block": 16,
+     "median": {
+      "cycles": 3516.0,
+      "reference": 3516.0,
+      "percent": 0.0
+     },
+     "minimum": {
+      "cycles": 3516,
+      "reference": 3516,
+      "percent": 0.0
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_f32",
+     "reference": "exp001/cmsis_f32",
+     "block": 64,
+     "median": {
+      "cycles": 12396.0,
+      "reference": 12396.0,
+      "percent": 0.0
+     },
+     "minimum": {
+      "cycles": 12396,
+      "reference": 12396,
+      "percent": 0.0
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_f32",
+     "reference": "exp001/cmsis_f32",
+     "block": 128,
+     "median": {
+      "cycles": 24220.0,
+      "reference": 24220.0,
+      "percent": 0.0
+     },
+     "minimum": {
+      "cycles": 24220,
+      "reference": 24220,
+      "percent": 0.0
+     }
+    }
+   ],
+   "C number format": [
+    {
+     "series": "q15_taps/c_q15",
+     "reference": "q15_taps/c_f32",
+     "block": 16,
+     "median": {
+      "cycles": 16889.0,
+      "reference": 16280.0,
+      "percent": 3.741
+     },
+     "minimum": {
+      "cycles": 16889,
+      "reference": 16203,
+      "percent": 4.234
+     }
+    },
+    {
+     "series": "q15_taps/c_q15",
+     "reference": "q15_taps/c_f32",
+     "block": 32,
+     "median": {
+      "cycles": 32935.0,
+      "reference": 31779.0,
+      "percent": 3.638
+     },
+     "minimum": {
+      "cycles": 32935,
+      "reference": 31702,
+      "percent": 3.889
+     }
+    },
+    {
+     "series": "q15_taps/c_q15",
+     "reference": "q15_taps/c_f32",
+     "block": 64,
+     "median": {
+      "cycles": 64984.0,
+      "reference": 62766.0,
+      "percent": 3.534
+     },
+     "minimum": {
+      "cycles": 64984,
+      "reference": 62755,
+      "percent": 3.552
+     }
+    },
+    {
+     "series": "q15_taps/c_q15",
+     "reference": "q15_taps/c_f32",
+     "block": 128,
+     "median": {
+      "cycles": 128589.0,
+      "reference": 124775.0,
+      "percent": 3.057
+     },
+     "minimum": {
+      "cycles": 128526,
+      "reference": 124633,
+      "percent": 3.124
+     }
+    },
+    {
+     "series": "q15_taps/c_q15",
+     "reference": "q15_taps/c_f32",
+     "block": 256,
+     "median": {
+      "cycles": 257044.0,
+      "reference": 248665.0,
+      "percent": 3.37
+     },
+     "minimum": {
+      "cycles": 257027,
+      "reference": 248601,
+      "percent": 3.389
+     }
+    }
+   ],
+   "D library kernel": [
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 16,
+     "median": {
+      "cycles": 2753.0,
+      "reference": 16889.0,
+      "percent": -83.699
+     },
+     "minimum": {
+      "cycles": 2753,
+      "reference": 16889,
+      "percent": -83.699
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 32,
+     "median": {
+      "cycles": 4865.0,
+      "reference": 32935.0,
+      "percent": -85.228
+     },
+     "minimum": {
+      "cycles": 4865,
+      "reference": 32935,
+      "percent": -85.228
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 64,
+     "median": {
+      "cycles": 9089.0,
+      "reference": 64984.0,
+      "percent": -86.013
+     },
+     "minimum": {
+      "cycles": 9089,
+      "reference": 64984,
+      "percent": -86.013
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 128,
+     "median": {
+      "cycles": 17537.0,
+      "reference": 128589.0,
+      "percent": -86.362
+     },
+     "minimum": {
+      "cycles": 17537,
+      "reference": 128526,
+      "percent": -86.355
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 256,
+     "median": {
+      "cycles": 34433.0,
+      "reference": 257044.0,
+      "percent": -86.604
+     },
+     "minimum": {
+      "cycles": 34433,
+      "reference": 257027,
+      "percent": -86.603
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/dual_q15",
+     "block": 16,
+     "median": {
+      "cycles": 2753.0,
+      "reference": 6600.0,
+      "percent": -58.288
+     },
+     "minimum": {
+      "cycles": 2753,
+      "reference": 6584,
+      "percent": -58.187
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/dual_q15",
+     "block": 32,
+     "median": {
+      "cycles": 4865.0,
+      "reference": 12424.0,
+      "percent": -60.842
+     },
+     "minimum": {
+      "cycles": 4865,
+      "reference": 12408,
+      "percent": -60.791
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/dual_q15",
+     "block": 64,
+     "median": {
+      "cycles": 9089.0,
+      "reference": 23975.0,
+      "percent": -62.09
+     },
+     "minimum": {
+      "cycles": 9089,
+      "reference": 23959,
+      "percent": -62.064
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/dual_q15",
+     "block": 128,
+     "median": {
+      "cycles": 17537.0,
+      "reference": 47006.0,
+      "percent": -62.692
+     },
+     "minimum": {
+      "cycles": 17537,
+      "reference": 46990,
+      "percent": -62.679
+     }
+    },
+    {
+     "series": "q15_taps/cmsis_q15",
+     "reference": "q15_taps/dual_q15",
+     "block": 256,
+     "median": {
+      "cycles": 34433.0,
+      "reference": 93696.0,
+      "percent": -63.25
+     },
+     "minimum": {
+      "cycles": 34433,
+      "reference": 93630,
+      "percent": -63.224
+     }
+    }
+   ],
+   "E two products per instruction": [
+    {
+     "series": "q15_taps/dual_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 16,
+     "median": {
+      "cycles": 6600.0,
+      "reference": 16889.0,
+      "percent": -60.921
+     },
+     "minimum": {
+      "cycles": 6584,
+      "reference": 16889,
+      "percent": -61.016
+     }
+    },
+    {
+     "series": "q15_taps/dual_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 32,
+     "median": {
+      "cycles": 12424.0,
+      "reference": 32935.0,
+      "percent": -62.277
+     },
+     "minimum": {
+      "cycles": 12408,
+      "reference": 32935,
+      "percent": -62.326
+     }
+    },
+    {
+     "series": "q15_taps/dual_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 64,
+     "median": {
+      "cycles": 23975.0,
+      "reference": 64984.0,
+      "percent": -63.106
+     },
+     "minimum": {
+      "cycles": 23959,
+      "reference": 64984,
+      "percent": -63.131
+     }
+    },
+    {
+     "series": "q15_taps/dual_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 128,
+     "median": {
+      "cycles": 47006.0,
+      "reference": 128589.0,
+      "percent": -63.445
+     },
+     "minimum": {
+      "cycles": 46990,
+      "reference": 128526,
+      "percent": -63.439
+     }
+    },
+    {
+     "series": "q15_taps/dual_q15",
+     "reference": "q15_taps/c_q15",
+     "block": 256,
+     "median": {
+      "cycles": 93696.0,
+      "reference": 257044.0,
+      "percent": -63.549
+     },
+     "minimum": {
+      "cycles": 93630,
+      "reference": 257027,
+      "percent": -63.572
+     }
+    }
+   ]
+  }
+ }
+]
