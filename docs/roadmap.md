@@ -17,18 +17,43 @@ All milestones below are planned unless linked evidence explicitly states otherw
 | M8 Cross-platform research | CPU, MCU, FPGA | Common fixtures, workload and comparable metrics |
 | M9 Publications | Educational materials and papers | Reports based on validated results |
 
+## Experiment state
+
+Updated 2026-12-23. Details and raw data are in the linked reports.
+
+| Experiment | Purpose | State and main result | Not shown |
+| --- | --- | --- | --- |
+| [000 bring-up](../experiments/000_bringup/results/README.md) | Trustworthy clock, UART, DWT and DSP instructions | PASS at nominal 16 and 216 MHz; 612 s without errors | Absolute clock accuracy; DWT and SysTick share one clock |
+| [001 FIR](../experiments/001_fir/results/README.md) | Portable C and CMSIS-DSP float32 FIR against one reference | PASS; CMSIS-DSP needs about 5 times fewer cycles at 216 MHz | Repeatability between sessions: one run of one image |
+| [002 ADC and DMA](../experiments/002_adc_dma/results/README.md) | Streaming without loss, detection of overload | PASS; 600 s without a lost block, forced overload detected | External analog input, caches, worst-case time |
+| [003 DAC to ADC loopback](../experiments/003_dac_adc/results/README.md) | Real changing input for the same FIR | PASS; 12,288 outputs match binary64, delay 15 samples, 12 kHz at -59.07 dB | Absolute analog accuracy |
+| [003 oscilloscope study](../experiments/003_dac_adc/results/scope-study/final_report.md) | Effect of the DSO-TC3 on the loop | 20 of 20 runs PASS; residual RMS 4.19 to 4.35 dB higher with the probe | Mechanism; one ordered cycle only |
+| [004 startup transient](../experiments/004_dac_adc_startup/pilot_results.md) | Origin of the first ADC sample of about 1630 for code 1024 | Four pilots done, main series of 60 sessions **blocked** | Physical cause |
+| [005 bit-exact FIR](../experiments/005_bit_exact_fir/status.md) | One Q15 contract in C, C++, CMSIS-DSP and RTL | PASS on a PC, in emulation and in RTL simulation; **board session not run** | Every timing on the board |
+
+The experiments build on each other. 001 uses the clock, UART and DWT checked in 000. 002 streams through the filter of 001. 003 replaces the constant input of 002 by the DAC. 004 uses the unchanged 003 image, so its records stay comparable. 005 takes the 001 image as its timing baseline and restores the 003 image afterwards.
+
+### Confirmed, rejected and open
+
+| Question | State |
+| --- | --- |
+| Does the filter compute correctly on real ADC data? | Confirmed. The reference uses the codes that the ADC delivered, so analog errors cannot hide or cause a mismatch |
+| Does the oscilloscope change the measurement? | Confirmed for tip and ground together. Ground alone does not raise the residual. Probe load, capacitive coupling, interference and reference or supply effects are **not** separated |
+| Did the loop return exactly to its initial state after the probe was removed? | No. The residual ended 0.56 to 0.69 dB below the start; unexplained |
+| Is the early failure with the probe (residual RMS 33.3 to 33.9 against a limit of 32) an error of the filter? | No. The numerical check passed. The failed record and the limit stay unchanged |
+| Does the first-sample excursion need a power cycle directly before it? | Rejected. It appeared after RESET with the supply on, 2 of 2. Each of these RESETs still followed a power cycle without an `R` in between, so a RESET after earlier acquisitions is **not tested** |
+| Does it need the oscilloscope? | Rejected. It also appears with both scope contacts removed |
+| Is it the DAC start, the first ADC conversion, the trigger and DMA order, or the supply? | Open. The step is always the first signal after a start, so signal and order are not separated either |
+| Is `ready` sent after a power cycle? | Unknown. The virtual COM port returned after 7.6 and 9.7 s and `ready` was missed 2 of 2; after RESET it arrived 2 of 2. The likely explanation is loss in the USB path, not a silent firmware |
+| Which rounding rule explains the differences between FIR implementations? | Confirmed: four rules, see the [Experiment 005 report](../experiments/005_bit_exact_fir/report.md) |
+
+A power cycle and a RESET are different events: `reset_flags` were `0x0E000000` after power-on and `0x04000000` after RESET. Never replace one by the other in a record.
+
 ## Immediate priorities
 
-The [Experiment 001 report](../experiments/001_fir/results/README.md) records the first FIR host/target comparison and DWT timings at 16 and 216 MHz. [Experiment 002](../experiments/002_adc_dma/results/README.md) validates internal ADC/DMA/FIR streaming and overload detection; audio-interface tests remain pending.
-
-The dynamic-input check passed in [Experiment 003](../experiments/003_dac_adc/results/README.md): physical DAC/ADC loopback, complete-record numerical verification and response/delay checks on three finite captures. Its [engineering plan](../experiments/003_dac_adc/plan.md) preceded implementation; absolute analog calibration, enabled-cache tests and audio interfaces remain separate work.
-
-The [four-stage DSO-TC3 study](../experiments/003_dac_adc/results/scope-study/final_report.md) and [Experiment 003 audit](../experiments/003_dac_adc/audit.md) are complete. All 20 runs in one cycle passed the original gates. RMS fell below the starting level after tip and ground removal. Exact return and mechanism remain unresolved.
-
-The [Startup Transient proposal](../experiments/003_dac_adc/startup_plan.md) now has separate [Experiment 004 pilots](../experiments/004_dac_adc_startup/pilot_results.md). Two powered hardware RESET events reproduced the first-sample excursion. Two power events missed ready through VCP. Next, qualify the [independent USART3 receiver and access point](../experiments/004_dac_adc_startup/usart3_observation.md), measure power-off loading and validate event synchronization. Review those pilots and freeze ready-to-R timing before authorizing the main 60-session series. Firmware variants still require a separate contract and Flash approval.
-
-DSP priorities include FFT, numerical formats and audio interfaces.
-
-[Experiment 005](../experiments/005_bit_exact_fir/README.md) compares Q15 rounding contracts across C, C++, emulated Cortex-M7 code and RTL simulation. The findings of two external reviews were addressed. The [board plan](../experiments/005_bit_exact_fir/hardware_plan.md) is ready and needs Flash approval.
+1. **Experiment 005 on the board**, following its [board plan](../experiments/005_bit_exact_fir/hardware_plan.md). Read the [state of the lab board](../platforms/stm32f767zi/README.md#state-of-the-lab-board) first.
+2. **Experiment 004.** Choose and qualify an [independent USART3 recorder](../experiments/004_dac_adc_startup/usart3_observation.md), check its load on the unpowered board, resolve the contradiction about SB5 and SB7, and freeze the delay between `ready` and `R`. Only then start the main series. Variants of the firmware need their own contract and approval.
+3. **FIR on an FPGA board** with the same vectors: planned in [zynq-sdr-course](https://github.com/Lay007/zynq-sdr-course), needs a wrapper with real I/O constraints.
+4. Further DSP work: FFT, other numerical formats, enabled caches, audio interfaces.
 
 See [Issues](https://github.com/Lay007/embedded-dsp/issues) for actionable tasks. Scope and sequence may change with experimental evidence.
