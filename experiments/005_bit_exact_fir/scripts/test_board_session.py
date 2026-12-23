@@ -81,8 +81,8 @@ if "-w" in a and fault != "writes nothing":
     if fault == "hang after writing": time.sleep(300)
     if fault == "target exchanged": boards[0]["unique"][2] = "0BADC0DE"; (here / "boards").write_text(json.dumps(boards))
 '''
-A = {"probe": "066AFF000000000000000001", "unique": ["00310041", "3137510B", "35363437"], "flash": "flash.bin"}
-B = {"probe": "066AFF000000000000000002", "unique": ["00280033", "3137510B", "35363437"], "flash": "other.bin"}
+A = {"probe": "066AFF000000000000000001", "unique": ["000000A1", "000000A2", "000000A3"], "flash": "flash.bin"}
+B = {"probe": "066AFF000000000000000002", "unique": ["000000B1", "000000A2", "000000A3"], "flash": "other.bin"}
 
 # Acts like "cmake --build": afterwards the image belongs to the sources.
 CMAKE = '''
