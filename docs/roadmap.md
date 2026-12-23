@@ -53,7 +53,7 @@ A power cycle and a RESET are different events: `reset_flags` were `0x0E000000` 
 
 1. **Experiment 005 on the board**, following its [board plan](../experiments/005_bit_exact_fir/hardware_plan.md). Read the [state of the lab board](../platforms/stm32f767zi/README.md#state-of-the-lab-board) first.
 2. **Experiment 004.** Choose and qualify an [independent USART3 recorder](../experiments/004_dac_adc_startup/usart3_observation.md), check its load on the unpowered board, resolve the contradiction about SB5 and SB7, and freeze the delay between `ready` and `R`. Only then start the main series. Variants of the firmware need their own contract and approval.
-3. **FIR on an FPGA board** with the same vectors: planned in [zynq-sdr-course](https://github.com/Lay007/zynq-sdr-course), needs a wrapper with real I/O constraints.
+3. **FIR on an FPGA board** with the same vectors: planned in [zynq-sdr-course](https://github.com/Lay007/zynq-sdr-course), needs a registered wrapper and closed setup and hold in a complete design. Items 2 and 3 do not depend on each other.
 4. Further DSP work: FFT, other numerical formats, enabled caches, audio interfaces.
 
 See [Issues](https://github.com/Lay007/embedded-dsp/issues) for actionable tasks. Scope and sequence may change with experimental evidence.

@@ -363,7 +363,7 @@ With real unipolar input the rounding contracts are nearly indistinguishable exc
 ## Limitations
 
 - Emulation covers instruction results, not timing, caches or peripherals. The cycle numbers it writes are placeholders.
-- The mutation score covers the listed defects only. It is not a measure of all possible defects. All three reviews found defects that the tests of their time had accepted.
+- The mutation score covers the listed defects only. It is not a measure of all possible defects. All four reviews found defects that the tests of their time had accepted.
 - The execution trace exists only in the emulator. It covers every kernel entry, but the arithmetic of only four calls in 1000. On the board, lower limits of the duration are the only evidence of execution, and they have not seen real data.
 - The limits of stage A at 1 and 3 % are a convention until a second session shows the real spread.
 - Routing is out of context with zero external delays. All variants show input hold violations in this model, so none has full timing closure. The parallel schedule also fails setup at all three lengths. One clock constraint was used; there is no Fmax claim.

@@ -193,13 +193,13 @@ $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
    & $session capture -Image exp005 -Action power-cycle -Port COMx -Approved
    ```
 
-7. Judge both stages. Look at A2 before B to E. `report.json` holds all comparisons.
+7. Judge both stages. `A2 to E: PASS` means only that the runs of Experiment 005 agree with each other within the limits of stage A and that enough independent runs exist. The comparisons themselves have no limits; they are results. Look at A2 before B to E. `report.json` holds all comparisons.
 
    ```powershell
    & $session judge
    ```
 
-8. Restore the Flash from the backup. The step checks the board, writes, reads the Flash again and compares the hashes. If one of the two copies was damaged, it uses the other. If something else changed the Flash since the last step, its contents are kept as `before-restore-*.bin` first. Then start `ready` and press RESET: the restored image must send its start record. Do not use a power cycle here. The image sends the record once, and the port appears too late to receive it.
+8. Restore the Flash from the backup. The step checks the board, writes, reads the Flash again and compares the hashes. If one of the two copies was damaged, it uses the other. If something else changed the Flash since the last step, its contents are kept as `before-restore-*.bin` first. Then start `ready` and press RESET: the restored image must send its start record. Do not use a power cycle here. The image sends the record once, and the port appears too late to receive it. Press RESET a few seconds after the prompt, when the port is open. If no record arrives within 60 seconds, repeat `ready`; this alone does not mean that the restore failed.
 
    ```powershell
    & $session restore -Approved
@@ -208,7 +208,7 @@ $session = 'experiments/005_bit_exact_fir/scripts/board_session.ps1'
 
 9. Archive the session directory. Copy raw logs, `session.json`, summaries and `report.json` into `results/` only after a separate review. Flash dumps, `state.json` and `session.log` identify the hardware and stay outside the repository.
 
-**If something fails.** `STOP`, `FAIL`, an interrupted write or a full disk end the measurements. The script names the image that the board holds; after an interrupted write this is `unknown`, and only `restore` is accepted as the next write. Step 8 is available at any time after the backup. An interrupted capture is stored as `INCOMPLETE`, named and left out by `judge`; repeat it. A capture with `FAIL` stays in the evaluation and blocks it. If the backup is unusable, program the Experiment 003 image from the table above by hand, after a new approval.
+**If something fails.** `STOP`, `FAIL`, an interrupted write or a full disk end the measurements. The script names the image that the board holds; after an interrupted write this is `unknown`, and only `restore` is accepted as the next write. Step 8 is available at any time after the backup. An interrupted capture is stored as `INCOMPLETE`, named and left out by `judge`; repeat it. A capture with `FAIL` stays in the evaluation and blocks it. If the backup is unusable, program the Experiment 003 image from the table above by hand, after a new approval. The command form is in [Experiment 000](../000_bringup/README.md); use the ELF of Experiment 003 and name the ST-LINK with `sn=`.
 
 A cache build is not part of this session. It needs its own directory and must not be passed to `baseline.py`, which refuses it.
 

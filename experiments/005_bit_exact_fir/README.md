@@ -132,6 +132,6 @@ Unicorn's Cortex-M7 has no double-precision FPU. The emulation image therefore u
 
 ## Board run (not performed)
 
-Follow the [board plan](hardware_plan.md). It needs approval, a Flash backup and a repeated Experiment 001 measurement before any Q15 timing is used.
+Follow the [board plan](hardware_plan.md). It needs approval (see the [status](status.md#next-step)), a Flash backup and a repeated Experiment 001 measurement before any Q15 timing is used.
 
 The firmware repeats a complete frame: numeric checks, then 1000 timed calls after eight warm-up calls in each series. The `q15_taps` series run an empty call and five kernels at blocks 16, 32, 64, 128 and 256 with the Experiment 001 low-pass filter quantized to Q1.15. The `exp001` series use the original float taps and noise at 16, 64 and 128 samples. Before every call the firmware complements the output buffer, and after it hashes the call number and all output bytes with FNV-1a. Both happen outside the timed interval. The PC recomputes the hash from the reference outputs. This shows that every call left the correct output, not that the processor executed particular instructions; see the [report](report.md#third-review). Records of protocol 2, which used a weaker checksum, are refused. `-DEXP005_CACHES=ON` builds a separate variant with both caches enabled; do not compare it with Experiment 001.

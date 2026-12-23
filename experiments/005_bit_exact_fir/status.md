@@ -52,7 +52,7 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
 | 7. Report | PASS, without target timing | [report.md](report.md) |
-| RTL on an FPGA board | PLANNED | Needs a wrapper with real I/O constraints |
+| RTL on an FPGA board | PLANNED | Needs a complete design with a registered wrapper |
 
 ## Review corrections
 
@@ -103,7 +103,7 @@ On Windows, one Experiment 001 unit test compiles C code with `cl` and needs a V
 | Numeric checks on the board | Approved session, operator at the board, restored Experiment 003 image at the end | Same hashes as on the PC, 0 Q15 mismatches |
 | Cycle benchmark | Same session | `baseline.py` returns PASS for stage A before Q15 results are used |
 | Cache variant | Separate build | Reported separately |
-| FPGA board run | Board, wrapper, constraints with real I/O delays | Closed setup and hold; captured outputs equal the vectors |
+| FPGA board run | Board, registered wrapper, no unconstrained paths | Closed setup and hold; captured outputs equal the vectors |
 | Power comparison | Current measurement on both boards | Same numeric contract and sample rate |
 
 ## Open questions
