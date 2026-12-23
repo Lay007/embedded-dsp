@@ -6,7 +6,7 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 
 ## Next step
 
-**Independent check of the [board results](board_results.md)**.
+**Independent check of the [board results](board_results.md)** with the [task for the reviewer](codex_brief.md).
 
 - The board session of 2026-12-23 is complete: stages A to E passed and the Experiment 003 image is restored and started. The approval of that session is used up. Every new write to the Flash needs its own approval.
 - The raw logs, the comparison and the manifest are published in [results/target-216](results/target-216/README.md). `python scripts/board_evidence.py` checks them without a board, also in CI. Flash dumps and ids of the hardware stay on the lab PC.
@@ -47,7 +47,7 @@ Updated 2026-12-23. The state is recorded here so that work can resume without o
 | 5. Board procedure with simulated tools | PASS | `scripts/test_board_session.py`, several simulated boards; the real programmer, port and board worked with it on 2026-12-23 |
 | 5. Run on STM32F767ZI, 216 MHz, no caches | PASS | [Board results](board_results.md): stages A to E, three independent runs each, 0 Q15 mismatches; [raw data](results/target-216/README.md); original image restored |
 | 5. Run with caches on the board | NOT RUN | Separate series, needs a plan and an approval |
-| 6. CI on GitHub, embedded-dsp | PASS | [Run 51261367818](https://github.com/Lay007/embedded-dsp/actions/runs/51261367818) on `f059639`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors |
+| 6. CI on GitHub, embedded-dsp | PASS | [Run 51284922339](https://github.com/Lay007/embedded-dsp/actions/runs/51284922339) on `c6b54d6`: host with GCC, Clang, MSVC and sanitizers, injected defects, firmware builds, emulation, trace of the board image, broken benchmark images, board procedure in PowerShell 5.1 and 7, vectors, repeated evaluation of the published board run |
 | 6. CI on GitHub, zynq-sdr-course | PASS | [Run 51057902181](https://github.com/Lay007/zynq-sdr-course/actions/runs/51057902181) on `768905d`: directed set, randomized scoreboard and injected defects in Icarus |
 | 6. CI on GitHub, cpp-dsp-showcase | NOT RUN | Its workflows start only for `main` and pull requests; local results are in phase 3 |
 | 6. Clang with sanitizers | PASS | CI job `host (clang-sanitizers)` in the same embedded-dsp run |
